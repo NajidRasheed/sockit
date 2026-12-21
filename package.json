@@ -1,1 +1,1 @@
-{ "name": "sockit", "private": true, "type": "module", "scripts": { "test": "node --test tests/" } }
+{ "name": "sockit", "private": true, "type": "module", "scripts": { "test": "node --test \"tests/*.test.mjs\"" } }
