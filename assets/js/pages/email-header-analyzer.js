@@ -3,11 +3,11 @@ import { $, empty, findingsList, h, live, pill } from "../ui.js";
 
 const SAMPLE = `Received: from mail.corp.example (mail.corp.example [10.0.0.25])
 	by mx01.corp.example with ESMTPS; Mon, 3 Nov 2026 09:00:40 +0000
-Received: from sender.bulk-host.example (unknown [185.220.101.4])
+Received: from sender.bulk-host.example (unknown [203.0.113.66])
 	by mail.corp.example with ESMTP id 4f1c; Mon, 3 Nov 2026 09:00:05 +0000
 Authentication-Results: mx01.corp.example; spf=fail smtp.mailfrom=bulk-host.example;
- dkim=none; dmarc=fail action=quarantine header.from=paypa1-secure.example
-From: "PayPal <service@paypal.com>" <alerts@paypa1-secure.example>
+ dkim=none; dmarc=fail action=quarantine header.from=acmebank-secure.example
+From: "Acme Bank <service@acmebank.example>" <alerts@acmebank-secure.example>
 Reply-To: billing@another-domain.example
 Return-Path: <bounce@bulk-host.example>
 To: j.doe@corp.example
