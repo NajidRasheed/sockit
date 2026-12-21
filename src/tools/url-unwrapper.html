@@ -1,0 +1,19 @@
+<div class="panel">
+  <label for="input">Paste a link <span class="hint">Safe Links, Proofpoint URL Defense, Google / LinkedIn / Facebook redirects, or any URL. Defanged is fine.</span></label>
+  <textarea id="input" class="short" spellcheck="false" placeholder="https://nam02.safelinks.protection.outlook.com/?url=https%3A%2F%2F…"></textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" id="sample">Load sample</button>
+    <button type="button" class="ghost" id="clear">Clear</button>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>How it works</h2>
+  <p>Email security gateways rewrite links so they can scan them at click time. That hides the real destination from the analyst. This tool reverses the rewriting offline, without visiting either the wrapper or the target:</p>
+  <ul>
+    <li><strong>Microsoft Defender Safe Links</strong> (<code>*.safelinks.protection.outlook.com</code>)</li>
+    <li><strong>Proofpoint URL Defense</strong> v1, v2 and v3, including v3's encoded-character runs</li>
+    <li><strong>Google, LinkedIn and Facebook redirectors</strong>, and any nesting of these</li>
+  </ul>
+  <p>It then flags traits common in phishing links: raw IP hosts, <code>user@host</code> tricks, punycode, shorteners, abused TLDs, brand names on the wrong domain, and direct links to executables. Mimecast links use opaque tokens and cannot be decoded offline.</p>
+</section>

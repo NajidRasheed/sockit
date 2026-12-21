@@ -1,0 +1,32 @@
+<div class="panel">
+  <div class="cols">
+    <div>
+      <label for="q">Search <span class="hint">an ID (4625), a code (0xC000006A) or a word (kerberoast, lsass, rdp)</span></label>
+      <input type="search" id="q" autocomplete="off" spellcheck="false" placeholder="4625">
+    </div>
+    <div>
+      <label for="kind">Type</label>
+      <select id="kind">
+        <option value="">Everything</option>
+        <option>Event ID</option>
+        <option>Logon type</option>
+        <option>Failure code</option>
+        <option>Kerberos code</option>
+        <option>Kerberos encryption</option>
+      </select>
+    </div>
+  </div>
+</div>
+<div class="panel">
+  <p class="hint" id="count" aria-live="polite"></p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Code</th><th>Source</th><th>Meaning</th><th>What to check</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+<section class="about-tool">
+  <h2>Coverage</h2>
+  <p>The Windows Security, System, PowerShell, Defender and Sysmon events that matter most in triage, plus logon types, the 4625 / 4776 status and sub-status codes, and Kerberos result and encryption codes. Each entry says what to look at next. Several assume the right audit policy is enabled: process command lines (4688) and object access (4663) are off by default.</p>
+</section>

@@ -1,0 +1,16 @@
+<div class="panel">
+  <label for="input">Timestamp <span class="hint">epoch seconds / ms / µs, 18-digit FILETIME or LDAP, hex FILETIME, WebKit, or a date string</span></label>
+  <input type="text" id="input" spellcheck="false" autocomplete="off" placeholder="1762160400  ·  134066340000000000  ·  0x01DC4CA03C096800  ·  2026-11-03 09:00:00Z">
+  <div class="toolbar"><button type="button" class="ghost" id="now">Use current time</button></div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>Where these formats show up</h2>
+  <ul>
+    <li><strong>Unix epoch</strong> (seconds or milliseconds): Linux logs, most APIs, JSON exports, Splunk <code>_time</code>.</li>
+    <li><strong>Windows FILETIME / LDAP</strong> (100-ns ticks since 1601): Active Directory <code>lastLogonTimestamp</code>, <code>pwdLastSet</code> and <code>accountExpires</code>, registry and NTFS timestamps.</li>
+    <li><strong>Chrome / WebKit</strong> (µs since 1601): Chrome and Edge history databases.</li>
+    <li><strong>Apple Cocoa</strong> (seconds since 2001): macOS and iOS artefacts.</li>
+  </ul>
+  <p>A bare number can fit more than one format. Every interpretation that lands between 1990 and 2100 is shown, so you can pick the one that makes sense.</p>
+</section>

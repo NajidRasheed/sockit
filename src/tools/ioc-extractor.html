@@ -1,0 +1,33 @@
+<div class="cols">
+  <div class="panel">
+    <label for="input">Paste logs, an alert, an email or a threat report <span class="hint">(defanged text is fine)</span></label>
+    <textarea id="input" spellcheck="false" placeholder="e.g. Beacon to hxxps://cdn-update[.]com/a.bin from 185.220.101.4, dropper SHA256 …"></textarea>
+    <div class="toolbar">
+      <label class="check"><input type="checkbox" id="defang" checked> Defang output</label>
+      <label class="check"><input type="checkbox" id="private"> Include non-public IPs</label>
+      <span class="spacer"></span>
+      <button type="button" class="ghost" id="sample">Load sample</button>
+      <button type="button" class="ghost" id="clear">Clear</button>
+    </div>
+  </div>
+  <div class="panel" aria-live="polite">
+    <div class="toolbar top">
+      <strong id="summary">No indicators yet</strong>
+      <span class="spacer"></span>
+      <button type="button" class="small" id="copy-all">Copy all</button>
+      <button type="button" class="small" id="csv">CSV</button>
+      <button type="button" class="small" id="json">JSON</button>
+    </div>
+    <div id="results"></div>
+  </div>
+</div>
+<section class="about-tool">
+  <h2>What it extracts</h2>
+  <ul>
+    <li><strong>URLs, domains, IPv4 addresses and emails.</strong> Defanged forms like <code>hxxps[://]</code>, <code>[.]</code>, <code>(dot)</code> and <code>[at]</code> are refanged before matching.</li>
+    <li><strong>MD5, SHA-1 and SHA-256 hashes,</strong> and <strong>CVE IDs</strong>.</li>
+    <li><strong>Noise is filtered out.</strong> File names such as <code>invoice.pdf</code> or <code>run.ps1</code> and .NET names like <code>System.Net.WebClient</code> are not reported as domains. Version strings like <code>1.2.3.4.5</code> are not reported as IPs.</li>
+    <li><strong>IPs are labelled</strong> public, private, loopback or documentation, so you know which are worth a reputation lookup.</li>
+  </ul>
+  <p>Output is de-duplicated in first-seen order. Defanged output is safe to paste into tickets, chat and email without creating live links.</p>
+</section>

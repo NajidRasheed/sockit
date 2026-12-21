@@ -1,0 +1,19 @@
+<div class="panel">
+  <label for="input">Paste a command line, script or Base64 blob <span class="hint">e.g. the CommandLine field from Sysmon 1 / 4688, or a 4104 script block</span></label>
+  <textarea id="input" class="short" spellcheck="false" placeholder="powershell.exe -nop -w hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQA…"></textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" id="sample">Load sample (2 layers + gzip)</button>
+    <button type="button" class="ghost" id="clear">Clear</button>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>What it does</h2>
+  <ul>
+    <li><strong>Finds the encoded argument</strong> in any spelling PowerShell accepts: <code>-e</code>, <code>-ec</code>, <code>-enc</code> … <code>-EncodedCommand</code>, with <code>-</code> or <code>/</code>.</li>
+    <li><strong>Decodes it as UTF-16LE,</strong> which is what <code>-EncodedCommand</code> uses, falling back to UTF-8.</li>
+    <li><strong>Keeps peeling layers:</strong> nested <code>[Convert]::FromBase64String('…')</code>, gzip (<code>GzipStream</code>) and raw deflate (<code>DeflateStream</code>), the usual stager pattern.</li>
+    <li><strong>Flags behaviour</strong> such as Invoke-Expression, downloads, AMSI bypass, Defender tampering, in-memory assembly loading, Win32 memory APIs and persistence. It also extracts any IPs, URLs and domains.</li>
+  </ul>
+  <p>Nothing is executed: decoding is plain text processing in your browser. If you can, also pull the PowerShell 4104 script block log for the host, because it shows what actually ran.</p>
+</section>

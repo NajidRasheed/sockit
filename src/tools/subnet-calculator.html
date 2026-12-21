@@ -1,0 +1,21 @@
+<div class="cols">
+  <div class="panel">
+    <label for="cidr">Network in CIDR notation</label>
+    <input type="text" id="cidr" spellcheck="false" autocomplete="off" value="10.20.3.15/24">
+    <div id="cidr-out" class="stack" aria-live="polite"></div>
+  </div>
+  <div class="panel">
+    <label for="ips">Classify IP addresses <span class="hint">one per line, or any text containing IPs</span></label>
+    <textarea id="ips" class="short" spellcheck="false">8.8.8.8
+10.20.3.15
+100.72.1.9
+169.254.10.2
+203.0.113.45</textarea>
+    <label class="check"><input type="checkbox" id="in-cidr" checked> Also check membership of the network on the left</label>
+    <div id="ips-out" aria-live="polite"></div>
+  </div>
+</div>
+<section class="about-tool">
+  <h2>Why it matters in triage</h2>
+  <p>Before looking up an IP, check what kind it is. Private (RFC 1918), CGNAT, link-local and documentation addresses never have internet reputation. A "public" source on an internal-only service, such as RDP from the internet, is a finding in itself.</p>
+</section>

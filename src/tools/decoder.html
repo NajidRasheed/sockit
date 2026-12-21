@@ -1,0 +1,30 @@
+<div class="panel">
+  <label for="input">Input</label>
+  <textarea id="input" class="short" spellcheck="false" placeholder="Paste encoded text: Base64, hex, %-encoding, HTML entities, char codes…"></textarea>
+  <div class="label" id="ops-label">Add a step <span class="hint">highlighted = suggested for the current output</span></div>
+  <div class="ops" id="ops" role="group" aria-labelledby="ops-label"></div>
+</div>
+<div class="panel">
+  <div class="toolbar top">
+    <strong>Recipe</strong>
+    <ul class="steps" id="steps" aria-label="Recipe steps"></ul>
+    <span class="spacer"></span>
+    <button type="button" class="small ghost" id="reset">Clear recipe</button>
+  </div>
+  <div id="error"></div>
+  <label for="output">Output</label>
+  <textarea id="output" readonly spellcheck="false"></textarea>
+  <div class="toolbar">
+    <button type="button" class="primary" data-copy="#output">Copy output</button>
+    <button type="button" id="to-input">Use output as input</button>
+  </div>
+</div>
+<section class="about-tool">
+  <h2>How to use it</h2>
+  <p>Build a recipe step by step. Each step runs on the output of the previous one, so <em>URL decode → From Base64 → From Hex</em> peels three layers in order. The tool looks at the current output and highlights the steps that are likely to apply.</p>
+  <ul>
+    <li><strong>From Base64</strong> detects UTF-16LE (common in Windows and PowerShell payloads) automatically.</li>
+    <li><strong>Clean PowerShell ticks &amp; concat</strong> removes <code>I`E`X</code> backticks and <code>'Down'+'load'</code> string splitting.</li>
+    <li><strong>From char codes</strong> turns <code>[char]73,[char]69</code>-style lists back into text.</li>
+  </ul>
+</section>

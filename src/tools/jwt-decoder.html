@@ -1,0 +1,18 @@
+<div class="panel">
+  <label for="input">Paste a JWT <span class="hint">a leading "Bearer " is ignored</span></label>
+  <textarea id="input" class="short" spellcheck="false" placeholder="eyJhbGciOi…"></textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" id="sample">Load sample</button>
+    <button type="button" class="ghost" id="clear">Clear</button>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>Notes</h2>
+  <ul>
+    <li>A JWT's header and payload are only Base64URL-encoded, not encrypted. Anyone holding the token can read them, as this page shows.</li>
+    <li>Decoding is not verifying. Without the signing key nobody can tell whether the claims are genuine. Treat a decoded token as a claim, not a proof.</li>
+    <li>Red flags: <code>alg: none</code> (unsigned), no <code>exp</code>, very long lifetimes, and <code>jku</code> / <code>x5u</code> headers that point the server at a key URL an attacker could control.</li>
+    <li>Tokens found in logs or tickets are live credentials until they expire. Rotate them if they were exposed.</li>
+  </ul>
+</section>
