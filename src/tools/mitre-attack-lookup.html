@@ -1,0 +1,28 @@
+<div class="panel">
+  <div class="cols">
+    <div>
+      <label for="q">Search <span class="hint">an ID (T1003 shows its sub-techniques), a name, or a word from the hint (lsass, 4769, rundll32)</span></label>
+      <input type="search" id="q" autocomplete="off" spellcheck="false" placeholder="T1558">
+    </div>
+    <div>
+      <label for="tactic">Tactic</label>
+      <select id="tactic">
+        <option value="">All tactics</option>
+      </select>
+    </div>
+  </div>
+</div>
+<div class="panel">
+  <p class="hint" id="count" aria-live="polite"></p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>ID</th><th>Technique</th><th>Tactics</th><th>Look for</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+<section class="about-tool">
+  <h2>A working subset, not the whole matrix</h2>
+  <p>About a hundred Enterprise techniques that show up again and again in Windows, identity and email investigations. Each one has a short hint about where it leaves traces: event IDs, Sysmon events, command-line patterns. Use it to tag an alert with the right ID, or to decide what to hunt for next.</p>
+  <p>The IDs link to the official pages on attack.mitre.org, which have the full description, procedure examples, mitigations and data sources. ATT&amp;CK changes between versions, so check the official page before you put an ID in a report.</p>
+</section>

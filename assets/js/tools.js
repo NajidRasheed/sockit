@@ -5,6 +5,7 @@ export const CATEGORIES = [
   { id: "decode", color: "lavender", name: "Decode & parse", blurb: "Peel back encoded payloads, tokens, timestamps and raw log events." },
   { id: "reference", color: "sky", name: "Reference & network", blurb: "Event IDs, ports, subnets and CVSS scores, without leaving the console." },
   { id: "files", color: "mint", name: "Files, web & secrets", blurb: "Inspect suspicious files, grade web headers, hash and generate secrets." },
+  { id: "response", color: "lemon", name: "Response & reporting", blurb: "Turn findings into tickets, timelines, detection rules and clean IOC lists." },
 ];
 
 export const TOOLS = [
@@ -54,7 +55,41 @@ export const TOOLS = [
     description: "MD5, SHA-1, SHA-256 and SHA-512 of text or any file, ready for VirusTotal-style lookups." },
   { slug: "password-generator", name: "Password Generator", category: "files",
     description: "Strong random passwords from your browser's secure random generator, with entropy shown." },
+  // ---- added in the 38-tool release
+  { slug: "lolbin-explainer", name: "LOLBin Command Explainer", category: "triage",
+    description: "Paste a suspicious command line and see which living-off-the-land binaries and switches are being abused, and why." },
+  { slug: "spf-dmarc-checker", name: "SPF, DKIM & DMARC Record Checker", category: "triage",
+    description: "Paste a TXT record to break down its mechanisms and policy, count SPF DNS lookups and flag weak settings." },
+  { slug: "hidden-character-detector", name: "Hidden Character Detector", category: "triage",
+    description: "Reveal zero-width, bidi-override, tag and look-alike characters hidden in emails, filenames and prompts." },
+  { slug: "ip-obfuscation-converter", name: "IP Obfuscation Converter", category: "triage",
+    description: "Decode decimal, hex, octal and short-form IPs used to hide phishing URLs, and show every equivalent form." },
+  { slug: "dga-domain-scorer", name: "DGA Domain Scorer", category: "triage",
+    description: "Score domains for algorithmically generated randomness by entropy, digits and consonant runs. Bulk input." },
+  { slug: "xor-bruteforcer", name: "XOR Brute-forcer", category: "decode",
+    description: "Try every single-byte XOR key, or apply your own key, and rank results by readable output and known markers." },
+  { slug: "json-csv-converter", name: "JSON / CSV Converter", category: "decode",
+    description: "Flatten JSON or NDJSON log exports to CSV for spreadsheets, or turn CSV back into JSON." },
+  { slug: "mitre-attack-lookup", name: "MITRE ATT&CK Lookup", category: "reference",
+    description: "Find common ATT&CK techniques by ID, name or keyword, with tactics and what to look for in your logs." },
+  { slug: "sid-lookup", name: "Windows SID Decoder", category: "reference",
+    description: "Name well-known SIDs and RIDs (Domain Admins, krbtgt, SYSTEM) and convert hex objectSid values." },
+  { slug: "uac-decoder", name: "UserAccountControl Decoder", category: "reference",
+    description: "Decode AD userAccountControl values and flag risky bits like no pre-auth and unconstrained delegation." },
+  { slug: "access-mask-decoder", name: "Access Mask Decoder", category: "reference",
+    description: "Decode file and process access masks from events 4656/4663 and Sysmon 10, including LSASS dumping masks." },
+  { slug: "certificate-decoder", name: "Certificate Decoder", category: "files",
+    description: "Read a PEM certificate: subject, issuer, validity, SANs, key size and fingerprints, with weak-setting flags." },
+  { slug: "hex-viewer", name: "Hex Viewer", category: "files",
+    description: "A classic offset / hex / ASCII dump of any file or text, with byte search and jump-to-offset." },
+  { slug: "incident-note-builder", name: "Incident Note Builder", category: "response",
+    description: "Fill in the facts and get a clean, consistent ticket note with defanged IOCs, ready to paste." },
+  { slug: "timeline-builder", name: "Timeline Builder", category: "response",
+    description: "Paste log lines in any timestamp format and get one sorted, UTC-normalised timeline you can export." },
+  { slug: "yara-rule-builder", name: "YARA Rule Builder", category: "response",
+    description: "Turn strings and byte patterns from an investigation into a valid, escaped YARA rule." },
+  { slug: "list-compare", name: "IOC List Compare", category: "response",
+    description: "Compare two indicator lists: what is only in A, only in B, or in both. Refangs and de-duplicates first." },
 ];
-
 export const toolBySlug = (slug) => TOOLS.find((t) => t.slug === slug);
 export const categoryOf = (tool) => CATEGORIES.find((c) => c.id === tool.category);

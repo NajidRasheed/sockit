@@ -1,0 +1,38 @@
+<div class="panel">
+  <label for="input">Log lines from any source <span class="hint">(one event per line; optional <code>source | line</code> prefix)</span></label>
+  <textarea id="input" spellcheck="false" placeholder="EDR | 2026-11-03T09:04:12Z powershell.exe spawned by winword.exe&#10;FW | Nov  3 12:10:00 deny tcp 192.0.2.10 -> 203.0.113.5:443"></textarea>
+  <div class="toolbar">
+    <label for="offset" class="check">Timestamps without a zone are in</label>
+    <select id="offset" class="inline-select"></select>
+    <label for="slash" class="check">Slash dates are</label>
+    <select id="slash" class="inline-select">
+      <option value="MDY">MM/DD/YYYY</option>
+      <option value="DMY">DD/MM/YYYY</option>
+    </select>
+    <label for="year" class="check">Year for syslog</label>
+    <input type="number" id="year" class="inline-input" min="1970" max="2100" step="1">
+  </div>
+  <div class="toolbar">
+    <span class="spacer"></span>
+    <button type="button" class="ghost" id="sample">Load sample</button>
+    <button type="button" class="ghost" id="clear">Clear</button>
+  </div>
+</div>
+<div class="panel" aria-live="polite">
+  <div class="toolbar top">
+    <strong id="summary">No events yet</strong>
+    <span class="spacer"></span>
+    <button type="button" class="small" id="copy">Copy as text</button>
+    <button type="button" class="small" id="csv">CSV</button>
+  </div>
+  <div id="results"></div>
+</div>
+<section class="about-tool">
+  <h2>Building a timeline from mixed logs</h2>
+  <p>Every line is scanned for its first timestamp: ISO 8601 (<code>2026-11-03T09:00:00Z</code>, with an offset or none), <code>2026-11-03 09:00:00.123</code>, syslog <code>Nov  3 09:00:00</code>, slash dates with optional AM/PM, Apache <code>[03/Nov/2026:09:00:00 +0300]</code>, and Unix epoch seconds or milliseconds. Times are converted to UTC and sorted, with the gap from the previous event so bursts and long pauses stand out.</p>
+  <ul>
+    <li><strong>Zones matter.</strong> A timestamp with <code>Z</code> or an offset is converted exactly. One without a zone is read in the offset you pick, so set it to the zone of the device that wrote the log (for example <code>+03:00</code> for Qatar).</li>
+    <li><strong>Syslog has no year</strong> and slash dates such as <code>03/11/2026</code> are ambiguous, so both are explicit settings.</li>
+    <li><strong>Label each source</strong> by starting a line with <code>EDR |</code> or <code>proxy |</code>. Lines with no timestamp are listed separately so nothing is silently dropped.</li>
+  </ul>
+</section>

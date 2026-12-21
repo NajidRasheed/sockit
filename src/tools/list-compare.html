@@ -1,0 +1,43 @@
+<div class="cols">
+  <div class="panel">
+    <label for="list-a">List A <span class="hint">(e.g. your blocklist)</span></label>
+    <textarea id="list-a" spellcheck="false" placeholder="one indicator per line"></textarea>
+  </div>
+  <div class="panel">
+    <label for="list-b">List B <span class="hint">(e.g. a vendor feed or report)</span></label>
+    <textarea id="list-b" spellcheck="false" placeholder="one indicator per line"></textarea>
+  </div>
+</div>
+<div class="panel">
+  <div class="toolbar top">
+    <label for="separators" class="visually-hidden">Item separator</label>
+    <select id="separators" class="inline-select">
+      <option value="line">One item per line</option>
+      <option value="any">Split on lines, commas, semicolons and spaces</option>
+    </select>
+    <label class="check"><input type="checkbox" id="refang" checked> Refang first</label>
+    <label class="check"><input type="checkbox" id="nocase" checked> Case-insensitive</label>
+    <label class="check"><input type="checkbox" id="trim" checked> Trim and de-duplicate</label>
+    <label class="check"><input type="checkbox" id="comments" checked> Ignore blank lines and # comments</label>
+    <span class="spacer"></span>
+    <button type="button" class="ghost" id="sample">Load sample</button>
+    <button type="button" class="ghost" id="clear">Clear</button>
+  </div>
+</div>
+<div class="panel" aria-live="polite">
+  <div class="toolbar top">
+    <strong id="summary">Paste two lists to compare them</strong>
+    <span class="spacer"></span>
+    <button type="button" class="small" id="csv">Download CSV</button>
+  </div>
+  <div id="results"></div>
+</div>
+<section class="about-tool">
+  <h2>When to compare lists</h2>
+  <ul>
+    <li><strong>Coverage checks:</strong> which indicators from a new threat report are not yet on your blocklist (<em>only in B</em>).</li>
+    <li><strong>Hunting:</strong> which indicators from a feed appear in an export of your proxy or DNS logs (<em>in both</em>).</li>
+    <li><strong>Clean-up:</strong> which old entries are no longer in the current feed (<em>only in A</em>).</li>
+  </ul>
+  <p>Refanging turns <code>evil[.]example</code> and <code>hxxp://</code> back into their real form so a defanged report still matches a live list. Domains and hashes are case-insensitive, so leave that option on unless you compare case-sensitive values such as URL paths. Nothing leaves your browser.</p>
+</section>

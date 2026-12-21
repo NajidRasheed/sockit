@@ -1,0 +1,21 @@
+<div class="panel">
+  <label for="input">Paste a PEM certificate <span class="hint">-----BEGIN CERTIFICATE----- … several are decoded one after another</span></label>
+  <textarea id="input" class="short" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----&#10;MIIC…&#10;-----END CERTIFICATE-----"></textarea>
+  <div class="toolbar">
+    <label for="file">…or open a file</label>
+    <input type="file" id="file" accept=".crt,.cer,.pem,.der,.cert">
+    <span class="spacer"></span>
+    <button type="button" class="ghost" id="sample">Load sample</button>
+    <button type="button" class="ghost" id="clear">Clear</button>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>When to decode a certificate</h2>
+  <ul>
+    <li><strong>Phishing and C2 infrastructure:</strong> self-signed certificates, default or random-looking subjects, very long validity periods and fresh issue dates are common on attacker servers. The SANs list every hostname the certificate covers, which can reveal related domains.</li>
+    <li><strong>Signed malware:</strong> a code-signing certificate shows who the signer claims to be. Check the subject, the issuer and the serial against revocation lists and threat intel; stolen certificates are reused across campaigns.</li>
+    <li><strong>Fingerprints</strong> (SHA-1 and SHA-256 of the whole certificate) are what Censys, Shodan, CT logs and EDR tools index, so you can pivot on them.</li>
+    <li>Decoding happens entirely in your browser with a small built-in ASN.1 parser. Nothing is checked online, so revocation and chain trust are not verified here.</li>
+  </ul>
+</section>

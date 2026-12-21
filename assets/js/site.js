@@ -88,4 +88,81 @@ document.addEventListener("click", (e) => {
   if (target) copyText("value" in target ? target.value : target.textContent);
 });
 
+// Slide-out side index of every tool: [data-drawer-open] opens it, [data-drawer-close], Escape or a link closes it.
+function setupDrawer() {
+  const drawer = document.getElementById("drawer");
+  const backdrop = document.querySelector(".drawer-backdrop");
+  const tab = document.querySelector(".side-tab");
+  const filter = document.getElementById("drawer-filter");
+  if (!drawer) return;
+  let opener = null;
+
+  const open = (from) => {
+    opener = from ?? tab;
+    drawer.inert = false;
+    drawer.classList.add("open");
+    backdrop.hidden = false;
+    tab?.setAttribute("aria-expanded", "true");
+    document.body.classList.add("drawer-open");
+    filter?.focus({ preventScroll: true });
+  };
+  const close = () => {
+    if (!drawer.classList.contains("open")) return;
+    drawer.classList.remove("open");
+    drawer.inert = true;
+    backdrop.hidden = true;
+    tab?.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("drawer-open");
+    opener?.focus({ preventScroll: true });
+  };
+
+  document.addEventListener("click", (e) => {
+    const openBtn = e.target.closest("[data-drawer-open]");
+    if (openBtn) return drawer.classList.contains("open") ? close() : open(openBtn);
+    if (e.target.closest("[data-drawer-close]")) return close();
+    if (e.target.closest("#drawer a")) close();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") close();
+  });
+  filter?.addEventListener("input", () => {
+    const q = filter.value.trim().toLowerCase();
+    for (const section of drawer.querySelectorAll(".drawer-div")) {
+      let shown = 0;
+      for (const li of section.querySelectorAll("li")) {
+        const hit = !q || li.textContent.toLowerCase().includes(q);
+        li.hidden = !hit;
+        shown += hit;
+      }
+      section.hidden = !shown;
+    }
+  });
+}
+
+// Light/dark switch. theme.js already applied the starting theme; this keeps the button in sync and saves choices.
+function setupTheme() {
+  const btn = document.getElementById("theme-toggle");
+  if (!btn) return;
+  const html = document.documentElement;
+  const sync = () => {
+    const dark = html.dataset.theme === "dark";
+    btn.textContent = dark ? "☀" : "☾";
+    btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  };
+  btn.addEventListener("click", () => {
+    html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("sockit-theme", html.dataset.theme); } catch { /* storage blocked: still switches */ }
+    sync();
+  });
+  // With no saved choice, follow the OS when it changes.
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+    let saved = null;
+    try { saved = localStorage.getItem("sockit-theme"); } catch { /* ignore */ }
+    if (!saved) { html.dataset.theme = e.matches ? "dark" : "light"; sync(); }
+  });
+  sync();
+}
+
 setupSearch();
+setupDrawer();
+setupTheme();

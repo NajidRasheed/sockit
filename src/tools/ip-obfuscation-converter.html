@@ -1,0 +1,16 @@
+<div class="panel">
+  <label for="input">IP address or URL <span class="hint">e.g. 3232235777, 0xC0A80101, 0300.0250.01.01, http://user@0xC0A80101/</span></label>
+  <input type="text" id="input" spellcheck="false" autocomplete="off" value="http://login.example@0xCB007109/verify">
+  <div class="toolbar">
+    <button type="button" class="ghost" data-sample="3405803785">Integer</button>
+    <button type="button" class="ghost" data-sample="0313.0.0161.011">Octal</button>
+    <button type="button" class="ghost" data-sample="0xC6.51.25609">Mixed short form</button>
+    <button type="button" class="ghost" data-sample="hxxp://3325256824/files/doc.zip">Defanged URL</button>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>One address, many spellings</h2>
+  <p>Browsers and most operating systems parse IPv4 addresses the old <code>inet_aton</code> way: a single integer, hex (<code>0x</code>), octal (leading <code>0</code>) and shortened forms like <code>a.b.c</code> all reach the same host. Phishing links use these spellings to hide where they point and to slip past filters that only match dotted decimal.</p>
+  <p>Search your proxy and firewall logs for the canonical dotted form shown here, since that is what most tools record.</p>
+</section>

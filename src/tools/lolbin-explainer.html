@@ -1,0 +1,15 @@
+<div class="panel">
+  <label for="input">Command lines <span class="hint">one per line, e.g. from Sysmon event 1, 4688 or EDR process telemetry</span></label>
+  <textarea id="input" spellcheck="false" rows="8"></textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" data-sample="download">Download cradles</button>
+    <button type="button" class="ghost" data-sample="ransomware">Ransomware prep</button>
+    <button type="button" class="ghost" data-sample="creds">Credential theft</button>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>What this looks for</h2>
+  <p>Living-off-the-land binaries (LOLBins) are signed Windows tools such as certutil, mshta, rundll32, regsvr32 and wmic that attackers use to download, decode and run payloads without dropping obvious malware. Each finding names the binary, the exact text that matched, what it does in plain English and the MITRE ATT&amp;CK technique where the mapping is well established.</p>
+  <p>Matching is pattern-based and runs on a copy with caret (<code>^</code>) obfuscation removed. A match is a lead, not a verdict: check the parent process, the user, and whether the same command runs on many hosts as part of normal admin work.</p>
+</section>

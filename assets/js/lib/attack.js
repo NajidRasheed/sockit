@@ -1,0 +1,167 @@
+// A hand-picked slice of MITRE ATT&CK Enterprise: the techniques SOC analysts meet most often,
+// each with a one-line "look for" hint pointing at concrete telemetry.
+// Entry: { id, name, tactics: [..], hint }
+
+const CA = "Credential Access";
+const EX = "Execution";
+const IA = "Initial Access";
+const PE = "Persistence";
+const PR = "Privilege Escalation";
+const DE = "Defense Evasion";
+const DI = "Discovery";
+const LM = "Lateral Movement";
+const CO = "Collection";
+const C2 = "Command and Control";
+const EF = "Exfiltration";
+const IM = "Impact";
+
+export const TACTICS = [IA, EX, PE, PR, DE, CA, DI, LM, CO, C2, EF, IM];
+
+const t = (id, name, tactics, hint) => ({ id, name, tactics, hint });
+
+export const TECHNIQUES = [
+  // ---- Credential access
+  t("T1003", "OS Credential Dumping", [CA], "Access to LSASS, SAM/SECURITY hives or ntds.dit; tools like mimikatz, procdump, comsvcs.dll MiniDump."),
+  t("T1003.001", "LSASS Memory", [CA], "Sysmon 10 with TargetImage lsass.exe and GrantedAccess 0x1010/0x1410/0x1FFFFF; rundll32 comsvcs.dll MiniDump; .dmp files written."),
+  t("T1003.002", "Security Account Manager", [CA], "reg save HKLM\\SAM / HKLM\\SYSTEM in 4688 command lines; hive copies from Volume Shadow Copies."),
+  t("T1003.003", "NTDS", [CA], "ntdsutil \"ac i ntds\" ifm, vssadmin create shadow on a DC, ntds.dit copied off a domain controller."),
+  t("T1003.006", "DCSync", [CA], "4662 on a DC with replication GUIDs (1131f6aa-…, 1131f6ad-…) from an account that is not a domain controller."),
+  t("T1110", "Brute Force", [CA], "Bursts of 4625 / 4771 / 4776 failures; Entra ID sign-in errors 50126."),
+  t("T1110.001", "Password Guessing", [CA], "Many 4625 failures for one account from one source, often followed by a 4624 success."),
+  t("T1110.003", "Password Spraying", [CA], "One source failing against many accounts with a few attempts each (4625 SubStatus 0xC000006A, 4771 code 0x18)."),
+  t("T1110.004", "Credential Stuffing", [CA], "Logins for many accounts from proxy / hosting IPs using leaked pairs; high failure ratio with scattered successes."),
+  t("T1558", "Steal or Forge Kerberos Tickets", [CA], "Unusual 4768/4769 patterns: RC4 tickets, odd lifetimes, tickets for accounts that never logged on."),
+  t("T1558.001", "Golden Ticket", [CA], "Kerberos service use (4769/4624) without a matching 4768 TGT request; krbtgt hash exposure after DCSync or NTDS theft."),
+  t("T1558.003", "Kerberoasting", [CA], "4769 with TicketEncryptionType 0x17 (RC4) for many service SPNs from a single user in a short window."),
+  t("T1558.004", "AS-REP Roasting", [CA], "4768 with PreAuthType 0 for accounts flagged DONT_REQ_PREAUTH (userAccountControl 0x400000)."),
+  t("T1555.003", "Credentials from Web Browsers", [CA], "Non-browser processes reading Login Data / Cookies / Local State files under the browser profile."),
+  t("T1552.001", "Credentials In Files", [CA], "findstr /si password, searches for *.config, unattend.xml, .kdbx or scripts containing passwords."),
+  t("T1539", "Steal Web Session Cookie", [CA], "Same session token used from a new IP / device; AiTM phishing proxies; cookie file access by non-browser processes."),
+  t("T1621", "Multi-Factor Authentication Request Generation", [CA], "Burst of MFA push requests / denials for one user (MFA fatigue), then an approval from an unfamiliar location."),
+
+  // ---- Execution
+  t("T1059", "Command and Scripting Interpreter", [EX], "Script hosts spawned by Office, browsers or services; 4688 / Sysmon 1 command lines."),
+  t("T1059.001", "PowerShell", [EX], "4104 script block logging; -enc / -EncodedCommand, IEX, DownloadString, -w hidden, -nop in command lines."),
+  t("T1059.003", "Windows Command Shell", [EX], "cmd.exe /c children of Office, w3wp.exe or sqlservr.exe; long chained commands with & and ^ obfuscation."),
+  t("T1059.005", "Visual Basic", [EX], "wscript.exe / cscript.exe running .vbs or .vbe from user Temp or Downloads; VBA macros spawning processes."),
+  t("T1059.007", "JavaScript", [EX], "wscript.exe running .js / .jse from Downloads or ZIP extraction paths; mshta with javascript:."),
+  t("T1047", "Windows Management Instrumentation", [EX], "wmic process call create; WmiPrvSE.exe spawning cmd / powershell; remote WMI over DCOM (135 + high ports)."),
+  t("T1053.005", "Scheduled Task", [EX, PE, PR], "4698 task created, schtasks /create in 4688, new XML under C:\\Windows\\System32\\Tasks; tasks running from user-writable paths."),
+  t("T1569.002", "Service Execution", [EX], "7045 / 4697 new service with cmd, powershell or a random name; PsExec PSEXESVC; sc create binPath= in command lines."),
+  t("T1204.001", "Malicious Link", [EX], "Browser download followed by execution from Downloads; proxy logs showing the click just before."),
+  t("T1204.002", "Malicious File", [EX], "Office, PDF reader or archive tool spawning script hosts; ISO / LNK / ZIP execution from Downloads."),
+
+  // ---- Initial access
+  t("T1566", "Phishing", [IA], "Mail gateway hits, user-reported mails, links or attachments delivered just before suspicious execution."),
+  t("T1566.001", "Spearphishing Attachment", [IA], "Attachments with macros, ISO/IMG/LNK, HTML smuggling; Outlook as parent of the first suspicious process."),
+  t("T1566.002", "Spearphishing Link", [IA], "Clicked URLs to newly registered or lookalike domains; credential-harvesting pages; Safe Links click logs."),
+  t("T1190", "Exploit Public-Facing Application", [IA], "Web/WAF logs with exploit strings, w3wp.exe / java / httpd spawning shells, new files in web roots."),
+  t("T1133", "External Remote Services", [IA, PE], "VPN, Citrix or RDP gateway logins from unusual countries or hosting providers, off-hours sessions."),
+  t("T1078", "Valid Accounts", [DE, PE, PR, IA], "Successful logons (4624) at odd times or from new hosts; impossible travel; dormant accounts suddenly active."),
+  t("T1078.002", "Domain Accounts", [DE, PE, PR, IA], "Domain account logons to systems it never used before; service accounts logging on interactively (type 2/10)."),
+  t("T1078.004", "Cloud Accounts", [DE, PE, PR, IA], "Entra ID / cloud sign-ins from new IPs, legacy-auth protocols, new MFA method registrations."),
+  t("T1189", "Drive-by Compromise", [IA], "Browser process spawning unexpected children after visiting a compromised or malvertising site."),
+  t("T1195", "Supply Chain Compromise", [IA], "Signed vendor software or updates behaving oddly: new network destinations, unexpected child processes."),
+  t("T1199", "Trusted Relationship", [IA], "Activity from MSP / vendor accounts or connections outside agreed windows or scope."),
+
+  // ---- Persistence and privilege escalation
+  t("T1543.003", "Windows Service", [PE, PR], "7045 / 4697 new service; ImagePath changes under HKLM\\SYSTEM\\CurrentControlSet\\Services (Sysmon 13)."),
+  t("T1547.001", "Registry Run Keys / Startup Folder", [PE, PR], "Sysmon 13 on ...\\CurrentVersion\\Run and RunOnce; files dropped in the Startup folder (Sysmon 11)."),
+  t("T1546.003", "Windows Management Instrumentation Event Subscription", [PE, PR], "Sysmon 19/20/21 (WMI filter, consumer, binding); WMI-Activity 5861; scrcons.exe running."),
+  t("T1136.001", "Local Account", [PE], "4720 on a member server or workstation; net user /add in command lines."),
+  t("T1136.002", "Domain Account", [PE], "4720 on a domain controller by an unexpected account, often followed by 4728 / 4732 group adds."),
+  t("T1098", "Account Manipulation", [PE, PR], "4738 attribute changes, 4728/4732/4756 privileged group adds, new credentials or roles on cloud apps."),
+  t("T1548.002", "Bypass User Account Control", [PR, DE], "High-integrity process with fodhelper.exe, eventvwr.exe or computerdefaults.exe as parent; HKCU ms-settings / mscfile shell keys (Sysmon 13)."),
+  t("T1055", "Process Injection", [DE, PR], "Sysmon 8 CreateRemoteThread; Sysmon 10 with VM_WRITE + CREATE_THREAD rights; rundll32 / svchost making odd network calls."),
+  t("T1134", "Access Token Manipulation", [DE, PR], "4624 logon type 9 (NewCredentials); processes running as SYSTEM with a user parent; runas /netonly."),
+  t("T1574.001", "DLL", [PE, PR, DE], "DLL search-order hijacking and side-loading: a signed executable in a user-writable folder loading an unsigned DLL beside it (Sysmon 7). Since ATT&CK v17 this covers the old T1574.002 DLL Side-Loading."),
+  t("T1197", "BITS Jobs", [DE, PE], "bitsadmin /transfer or Start-BitsTransfer in command lines; Bits-Client 59/60 to unusual URLs."),
+  t("T1505.003", "Web Shell", [PE], "New .aspx / .jsp / .php files in web roots (Sysmon 11); w3wp.exe spawning cmd.exe or powershell.exe."),
+  t("T1137", "Office Application Startup", [PE], "New add-ins, Outlook rules / forms / home page, or Normal.dotm template changes; Office persistence keys."),
+
+  // ---- Defense evasion
+  t("T1027", "Obfuscated Files or Information", [DE], "Base64 / XOR blobs in command lines or scripts, high-entropy files, string concatenation and backtick tricks."),
+  t("T1140", "Deobfuscate/Decode Files or Information", [DE], "certutil -decode / -urlcache, FromBase64String in 4104, expand or tar unpacking payloads."),
+  t("T1070.001", "Clear Windows Event Logs", [DE], "1102 (Security log cleared), 104 (System log cleared), wevtutil cl in command lines."),
+  t("T1070.004", "File Deletion", [DE], "del / Remove-Item of tools after use, sdelete, Sysmon 23 / 26 file delete events."),
+  t("T1562.001", "Disable or Modify Tools", [DE], "Defender 5001 (real-time protection off), Set-MpPreference -DisableRealtimeMonitoring, exclusions added, EDR services stopped."),
+  t("T1562.002", "Disable Windows Event Logging", [DE], "auditpol /clear or /set ... /success:disable, 4719 audit policy changed, EventLog service stopped."),
+  t("T1218.005", "Mshta", [DE], "mshta.exe running remote URLs, javascript: or vbscript: inline code, or .hta from Downloads."),
+  t("T1218.010", "Regsvr32", [DE], "regsvr32 /s /n /u /i:http... scrobj.dll (Squiblydoo); regsvr32 making network connections."),
+  t("T1218.011", "Rundll32", [DE], "rundll32 with DLLs in user paths, no export name, javascript:, or comsvcs.dll MiniDump."),
+  t("T1036", "Masquerading", [DE], "System binary names (svchost.exe, lsass.exe) running from the wrong path or with the wrong parent; renamed tools."),
+  t("T1112", "Modify Registry", [DE], "Sysmon 12/13/14 on security-relevant keys; reg add in command lines disabling protections."),
+  t("T1564.008", "Email Hiding Rules", [DE], "Inbox rules that move or delete mail mentioning invoice, payment, phishing or security; New-InboxRule in audit logs."),
+
+  // ---- Discovery
+  t("T1082", "System Information Discovery", [DI], "systeminfo, hostname, ver, wmic os get, Get-ComputerInfo early in a session."),
+  t("T1083", "File and Directory Discovery", [DI], "dir /s, tree, Get-ChildItem -Recurse over shares or user profiles."),
+  t("T1087.002", "Domain Account", [DI], "net user /domain, net group \"domain admins\" /domain, AdFind, BloodHound / SharpHound LDAP bursts."),
+  t("T1069", "Permission Groups Discovery", [DI], "net localgroup administrators, net group /domain, whoami /groups, Get-ADGroupMember."),
+  t("T1018", "Remote System Discovery", [DI], "net view, ping sweeps, nltest /dclist, arp -a, LDAP queries for computer objects."),
+  t("T1046", "Network Service Discovery", [DI], "One host connecting to many hosts on many ports (Sysmon 3, firewall logs); nmap, masscan, Advanced IP Scanner."),
+  t("T1057", "Process Discovery", [DI], "tasklist, Get-Process, wmic process list, often checking for security products."),
+  t("T1016", "System Network Configuration Discovery", [DI], "ipconfig /all, route print, netsh interface show, arp -a."),
+  t("T1033", "System Owner/User Discovery", [DI], "whoami, whoami /all, query user, quser right after initial execution."),
+  t("T1482", "Domain Trust Discovery", [DI], "nltest /domain_trusts, nltest /all_trusts, Get-ADTrust, AdFind trustdmp."),
+
+  // ---- Lateral movement
+  t("T1021.001", "Remote Desktop Protocol", [LM], "4624 logon type 10, TerminalServices 1149 / 21 / 22 / 25, RDP between workstations."),
+  t("T1021.002", "SMB/Windows Admin Shares", [LM], "5140 / 5145 on ADMIN$, C$, IPC$; 4624 type 3 followed by a new service (7045)."),
+  t("T1021.006", "Windows Remote Management", [LM], "wsmprovhost.exe children, port 5985/5986 connections, WinRM Operational 6 / 91, Enter-PSSession."),
+  t("T1550.002", "Pass the Hash", [DE, LM], "4624 type 3 with NTLM from workstations to many hosts; type 9 logons with seclogo process (sekurlsa::pth)."),
+  t("T1550.003", "Pass the Ticket", [DE, LM], "Kerberos tickets used from hosts that never requested them (4769/4624 without matching 4768); klist / Rubeus ptt."),
+  t("T1570", "Lateral Tool Transfer", [LM], "Executables written to ADMIN$ / C$ (5145 with WriteData), copy \\\\host\\c$ in command lines."),
+
+  // ---- Collection
+  t("T1560", "Archive Collected Data", [CO], "7z, rar, makecab or Compress-Archive creating large archives, often password protected, in staging folders."),
+  t("T1005", "Data from Local System", [CO], "Bulk reads of documents, databases or mail stores by an unusual process."),
+  t("T1039", "Data from Network Shared Drive", [CO], "One account reading many files across file shares (5145 bursts), often followed by archiving."),
+  t("T1114", "Email Collection", [CO], "Mailbox exports, MailItemsAccessed bursts, EWS / Graph access by unfamiliar apps."),
+  t("T1114.003", "Email Forwarding Rule", [CO], "New-InboxRule / Set-Mailbox with ForwardTo / ForwardingSmtpAddress to external addresses."),
+
+  // ---- Command and control
+  t("T1071.001", "Web Protocols", [C2], "Regular-interval HTTP(S) beacons, odd user agents, JA3/JA4 outliers, rare domains with low traffic volume."),
+  t("T1071.004", "DNS", [C2], "Long random subdomains, high TXT query volume, many unique subdomains under one domain from one host."),
+  t("T1105", "Ingress Tool Transfer", [C2], "certutil -urlcache, bitsadmin, Invoke-WebRequest, curl or wget fetching executables; Sysmon 11 exe in Temp."),
+  t("T1572", "Protocol Tunneling", [C2], "SSH, ngrok, chisel or DNS tunnels; long-lived connections with steady small packets."),
+  t("T1090", "Proxy", [C2], "Internal hosts acting as SOCKS / port-forwarding relays (netsh portproxy), Tor or residential proxy egress."),
+  t("T1219", "Remote Access Tools", [C2], "AnyDesk, TeamViewer, ScreenConnect, Atera or similar installed without a ticket; connections to their relay domains."),
+  t("T1568.002", "Domain Generation Algorithms", [C2], "Many NXDOMAIN answers for random-looking names from one host; high-entropy second-level domains."),
+  t("T1102", "Web Service", [C2], "Beacons to Pastebin, GitHub, Discord, Telegram or cloud storage from processes that should not use them."),
+
+  // ---- Exfiltration
+  t("T1041", "Exfiltration Over C2 Channel", [EF], "Large outbound byte counts to the same destination as a known beacon; upload/download ratio flips."),
+  t("T1048", "Exfiltration Over Alternative Protocol", [EF], "Outbound FTP, SMTP, DNS or raw TCP from hosts that never use them; large transfers off-hours."),
+  t("T1567.002", "Exfiltration to Cloud Storage", [EF], "rclone, MEGAsync or uploads to Mega, Dropbox, Google Drive from servers; large POSTs to storage APIs."),
+
+  // ---- Impact
+  t("T1486", "Data Encrypted for Impact", [IM], "Mass file renames / new extensions (Sysmon 11 bursts), ransom notes in many folders, high-entropy writes."),
+  t("T1490", "Inhibit System Recovery", [IM], "vssadmin delete shadows, wmic shadowcopy delete, bcdedit /set recoveryenabled no, wbadmin delete catalog."),
+  t("T1489", "Service Stop", [IM], "net stop / sc stop / taskkill against backup, database and security services (7036 / 7040 bursts)."),
+  t("T1485", "Data Destruction", [IM], "Mass deletes, wiper tools, cipher /w, overwriting disks or backups."),
+];
+
+/** "T1003.001" -> https://attack.mitre.org/techniques/T1003/001/ */
+export function techniqueUrl(id) {
+  return `https://attack.mitre.org/techniques/${id.replace(".", "/")}/`;
+}
+
+/**
+ * Search by ID prefix (t1003 also returns its sub-techniques), or by words that all
+ * appear in the ID, name, tactics or hint. Optional tactic filter.
+ */
+export function searchTechniques(query = "", tactic = "") {
+  const q = String(query).trim().toLowerCase();
+  let list = tactic ? TECHNIQUES.filter((x) => x.tactics.includes(tactic)) : TECHNIQUES;
+  if (!q) return list;
+  if (/^t\d/.test(q)) {
+    const prefix = q.toUpperCase();
+    return list.filter((x) => x.id.startsWith(prefix));
+  }
+  const words = q.split(/\s+/).filter(Boolean);
+  return list.filter((x) => {
+    const hay = `${x.id} ${x.name} ${x.tactics.join(" ")} ${x.hint}`.toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+}

@@ -18,6 +18,7 @@ function page({ path, title, description, body, script = "", bodyClass = "" }) {
     .replaceAll("{{description}}", esc(description))
     .replaceAll("{{canonical}}", SITE_URL + path)
     .replaceAll("{{script}}", script ? `<script type="module" src="${root}${script}"></script>` : "")
+    .replace("{{drawer}}", () => DRAWER.replace(`href="{{root}}${path}"`, `href="{{root}}${path}" aria-current="page"`))
     .replaceAll("{{root}}", root)
     .replaceAll("{{bodyClass}}", bodyClass)
     .replace("{{body}}", () => body.replaceAll("{{root}}", root));
@@ -26,8 +27,23 @@ function page({ path, title, description, body, script = "", bodyClass = "" }) {
   writeFileSync(`${dir}index.html`.replace(/\/\//g, "/"), html);
 }
 
-const caseId = (tool) => `SK-${String(TOOLS.indexOf(tool) + 1).padStart(2, "0")}`;
+// Case numbers run through the divisions in display order: SK-01 is the first tool of DIV A.
+const ORDERED = CATEGORIES.flatMap((c) => TOOLS.filter((t) => t.category === c.id));
+const caseId = (tool) => `SK-${String(ORDERED.indexOf(tool) + 1).padStart(2, "0")}`;
 const division = (cat) => "ABCDEFGH"[CATEGORIES.indexOf(cat)];
+
+// Slide-out side index listing every tool; links keep {{root}} so page() can resolve them.
+const DRAWER = `<button class="side-tab" type="button" data-drawer-open aria-controls="drawer" aria-expanded="false"><span>▲ All tools</span></button>
+<div class="drawer-backdrop" data-drawer-close hidden></div>
+<aside class="drawer" id="drawer" aria-label="All tools" inert>
+  <div class="drawer-head"><strong>Field index</strong><span>${TOOLS.length} tools</span><button type="button" class="small ghost" data-drawer-close aria-label="Close the tools panel">✕</button></div>
+  <label class="visually-hidden" for="drawer-filter">Filter tools</label>
+  <input id="drawer-filter" type="search" placeholder="Filter tools…" autocomplete="off">
+  ${CATEGORIES.map((c) => `<section class="drawer-div c-${c.color}">
+    <h3><span class="tri" aria-hidden="true"></span><span class="div-code">DIV ${division(c)}</span>${esc(c.name)}</h3>
+    <ul>${TOOLS.filter((t) => t.category === c.id).map((t) => `<li><a class="mini-card" href="{{root}}tools/${t.slug}/"><span class="case">${caseId(t)}</span>${esc(t.name)}</a></li>`).join("")}</ul>
+  </section>`).join("\n  ")}
+</aside>`;
 
 function card(tool, root = "{{root}}") {
   const cat = categoryOf(tool);
@@ -59,7 +75,7 @@ page({
   body: `<div class="wrap">
   <section class="hero">
     <div class="hero-text">
-      <p class="kicker">Field kit for SOC analysts</p>
+      <p class="kicker">Field kit for SOC analysts · built on the CIA triad</p>
       <h1>Triage the alert.<br><span class="hl">Keep the evidence local.</span></h1>
       <p class="lede">Extract indicators, decode payloads, read email headers, inspect files and look up event codes. Every tool runs entirely in your browser, so logs, emails and payloads never leave your machine.</p>
       <ul class="specs">
@@ -68,15 +84,25 @@ page({
         <li class="c-lavender">no account</li>
         <li class="c-sky">no tracking</li>
       </ul>
+      <div class="hero-actions">
+        <a class="btn primary" href="#tools">Browse all ${TOOLS.length} tools ↓</a>
+        <button type="button" class="ghost" data-drawer-open>Open the side index</button>
+      </div>
     </div>
     <div class="hero-art">
-    <svg class="eye-art" viewBox="0 0 200 180" aria-hidden="true">
-      <path d="M100 8 192 172H8Z" fill="none" stroke="#ff7a59" stroke-width="7" stroke-linejoin="round"/>
-      <path d="M100 40.8 164.4 155.6H35.6Z" fill="none" stroke="#9b7bff" stroke-width="7" stroke-linejoin="round"/>
-      <path d="M100 71.4 138.6 140.3H61.4Z" fill="#fff" stroke="#4b9bff" stroke-width="7" stroke-linejoin="round"/>
-      <path d="M78 118Q100 98 122 118 100 138 78 118Z" fill="#1d2b4f"/>
-      <circle cx="100" cy="118" r="9" fill="#ffd23f"/><circle cx="100" cy="118" r="4" fill="#1d2b4f"/>
-      <path d="M84 150h32" stroke="#2fd3a0" stroke-width="6" stroke-linecap="round"/>
+    <svg class="triad" viewBox="0 0 300 250" role="img" aria-label="The CIA triad: confidentiality, integrity and availability">
+      <path d="M150 34 260 200H40Z" fill="#fff4c2" stroke="#1d2b4f" stroke-width="5" stroke-linejoin="round"/>
+      <text class="triad-core" x="150" y="148" text-anchor="middle">SOC</text>
+      <text class="triad-sub" x="150" y="168" text-anchor="middle">detect · respond</text>
+      <circle cx="150" cy="34" r="24" fill="#ff7a59" stroke="#1d2b4f" stroke-width="3"/>
+      <circle cx="40" cy="200" r="24" fill="#9b7bff" stroke="#1d2b4f" stroke-width="3"/>
+      <circle cx="260" cy="200" r="24" fill="#4b9bff" stroke="#1d2b4f" stroke-width="3"/>
+      <text class="triad-letter" x="150" y="42" text-anchor="middle">C</text>
+      <text class="triad-letter" x="40" y="208" text-anchor="middle">I</text>
+      <text class="triad-letter" x="260" y="208" text-anchor="middle">A</text>
+      <text class="triad-label" x="182" y="30">Confidentiality</text>
+      <text class="triad-label" x="40" y="244" text-anchor="middle">Integrity</text>
+      <text class="triad-label" x="260" y="244" text-anchor="middle">Availability</text>
     </svg>
       <span class="stamp">Local only</span>
     </div>
@@ -123,6 +149,14 @@ for (const tool of TOOLS) {
   });
 }
 
+// ---- about
+page({
+  path: "about/",
+  title: "About SOCkit | free browser tools for SOC analysts",
+  description: "Why SOCkit exists, how it keeps your data on your machine, and how its tools map to the CIA triad.",
+  body: readFileSync("src/about.html", "utf8").replaceAll("{{toolCount}}", String(TOOLS.length)),
+});
+
 // ---- privacy and 404
 page({
   path: "privacy/",
@@ -137,7 +171,7 @@ writeFileSync(`${OUT}/404.html`, readFileSync(`${OUT}/404/index.html`, "utf8").r
 writeFileSync(
   `${OUT}/sitemap.xml`,
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    ["", "privacy/", ...TOOLS.map((t) => `tools/${t.slug}/`)].map((p) => `  <url><loc>${SITE_URL}${p}</loc></url>`).join("\n") +
+    ["", "about/", "privacy/", ...TOOLS.map((t) => `tools/${t.slug}/`)].map((p) => `  <url><loc>${SITE_URL}${p}</loc></url>`).join("\n") +
     "\n</urlset>\n",
 );
 writeFileSync(`${OUT}/robots.txt`, `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`);

@@ -1,0 +1,48 @@
+<div class="wrap">
+  <div class="tool-head c-sky">
+    <p class="file-meta">FILE SK-00 <span>/</span> About this kit</p>
+    <h1>About SOCkit</h1>
+    <p class="lede">{{toolCount}} free tools for SOC analysts. They do the small, constant jobs of alert triage without sending your evidence anywhere.</p>
+    <span class="stamp">Local only · nothing uploaded</span>
+  </div>
+
+  <div class="prose about">
+    <h2>Why it exists</h2>
+    <p>A shift in a security operations centre is full of small jobs: refang an indicator, decode a PowerShell blob, read an email header, check what an event ID means, score a CVE. The usual answer is a pile of random websites. Many of them log what you paste, and that might be a customer's email, an internal hostname or a live credential. SOCkit puts those jobs in one place that never sees your data.</p>
+
+    <h2>Why a triangle?</h2>
+    <p>The logo is the <strong>CIA triad</strong>, the oldest model in information security. Every alert a SOC handles is ultimately a threat to one of its three corners, and SOCkit's divisions line up with them:</p>
+    <div class="triad-cards">
+      <section class="c-coral">
+        <h3><span class="pin">C</span>Confidentiality</h3>
+        <p>Keep data away from people who should not see it. Phishing, credential theft and exfiltration all attack it.</p>
+        <p class="hint">Tools: <a href="{{root}}tools/email-header-analyzer/">Email Header Analyzer</a>, <a href="{{root}}tools/lookalike-domains/">Look-alike Domains</a>, <a href="{{root}}tools/hidden-character-detector/">Hidden Characters</a></p>
+      </section>
+      <section class="c-lavender">
+        <h3><span class="pin">I</span>Integrity</h3>
+        <p>Make sure data and systems have not been tampered with. That covers malware, tampered binaries, forged tokens and certificates.</p>
+        <p class="hint">Tools: <a href="{{root}}tools/hash-generator/">Hash Generator</a>, <a href="{{root}}tools/file-inspector/">File Inspector</a>, <a href="{{root}}tools/certificate-decoder/">Certificate Decoder</a></p>
+      </section>
+      <section class="c-sky">
+        <h3><span class="pin">A</span>Availability</h3>
+        <p>Keep services up for the people who need them. That means ransomware, destructive commands and exposed services.</p>
+        <p class="hint">Tools: <a href="{{root}}tools/lolbin-explainer/">LOLBin Explainer</a>, <a href="{{root}}tools/port-reference/">Port Reference</a>, <a href="{{root}}tools/cvss-calculator/">CVSS Calculator</a></p>
+      </section>
+    </div>
+
+    <h2>How your data stays on your machine</h2>
+    <ul>
+      <li><strong>No server.</strong> SOCkit is a set of static files. Every tool is plain JavaScript that runs in your browser tab.</li>
+      <li><strong>Enforced, not promised.</strong> Every page ships a Content-Security-Policy with <code>connect-src 'none'</code>, so the browser itself refuses any network request a script tries to make.</li>
+      <li><strong>No accounts, analytics or cookies.</strong> Nothing to sign up for and nothing tracking you.</li>
+      <li><strong>Open source.</strong> Every line, plus the tests behind each tool, is on <a href="https://github.com/NajidRasheed/sockit" rel="noopener">GitHub</a>.</li>
+    </ul>
+
+    <h2>How it is organised</h2>
+    <p>Each tool is filed as a numbered case (SK-01, SK-02…) inside a division: phishing and triage, decoding and parsing, reference, files and web, and response and reporting. Open the <button type="button" class="linklike" data-drawer-open>side index</button> at any time to jump between them.</p>
+
+    <h2>Who made it</h2>
+    <p>SOCkit is built by <strong>Najid Rasheed</strong> as a practical kit for analysts and as a portfolio project. Feedback and tool ideas are welcome as GitHub issues.</p>
+    <p class="hint">SOCkit's tools help with analysis but do not replace your organisation's processes, sandboxes or threat intelligence. Always confirm findings before you act on them.</p>
+  </div>
+</div>

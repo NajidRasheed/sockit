@@ -1,0 +1,18 @@
+<div class="panel">
+  <label for="input">Text to inspect <span class="hint">an email subject, file name, URL, chat message, source line or AI prompt</span></label>
+  <textarea id="input" spellcheck="false" rows="7"></textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" id="sample">Load sample</button>
+    <label class="check"><input type="checkbox" id="confusables" checked> Replace look-alike letters when cleaning</label>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>Why invisible characters matter</h2>
+  <ul>
+    <li><strong>Right-to-left override (U+202E)</strong> reverses the text after it, so <code>invoice_[U+202E]fdp.exe</code> is displayed as <code>invoice_exe.pdf</code>.</li>
+    <li><strong>Zero-width characters and soft hyphens</strong> split keywords so filters and searches miss them, or watermark text to trace leaks.</li>
+    <li><strong>Unicode tag characters</strong> (U+E0000 to U+E007F) are invisible copies of ASCII. They can hide a whole sentence inside normal text, a technique used to smuggle instructions to AI assistants.</li>
+    <li><strong>Look-alike letters</strong> from Cyrillic or Greek make <code>pаypal</code> differ from <code>paypal</code> while looking identical.</li>
+  </ul>
+</section>

@@ -1,0 +1,31 @@
+<div class="panel">
+  <div class="cols">
+    <div>
+      <label for="input">Access mask or access list <span class="hint">0x1410, or "%%4416 %%4417" copied from a 4663 event</span></label>
+      <input type="text" id="input" autocomplete="off" spellcheck="false" value="0x1410" class="mono">
+    </div>
+    <div>
+      <label for="type">Object type</label>
+      <select id="type">
+        <option value="file">File / folder (4656, 4663, 5145)</option>
+        <option value="process" selected>Process (Sysmon 10 GrantedAccess, 4656)</option>
+        <option value="registry">Registry key</option>
+      </select>
+    </div>
+  </div>
+  <div class="toolbar">
+    <button type="button" class="ghost small" data-sample="0x1010|process">LSASS read (0x1010)</button>
+    <button type="button" class="ghost small" data-sample="0x1FFFFF|process">PROCESS_ALL_ACCESS</button>
+    <button type="button" class="ghost small" data-sample="0x143A|process">Injection-capable (0x143A)</button>
+    <button type="button" class="ghost small" data-sample="%%4417 %%4418 %%1537|file">4663 access list</button>
+    <button type="button" class="ghost small" data-sample="0x20019|registry">KEY_READ</button>
+  </div>
+</div>
+<div class="panel">
+  <div id="out" aria-live="polite"></div>
+</div>
+<section class="about-tool">
+  <h2>Reading access masks</h2>
+  <p>An access mask is a 32-bit field. The low 16 bits mean different things for each object type, bits 16 to 20 are the standard rights (DELETE, READ_CONTROL, WRITE_DAC, WRITE_OWNER, SYNCHRONIZE), and the top bits are the generic rights. The same value, for example 0x10, means ReadEA on a file but VM_READ on a process, so pick the right type.</p>
+  <p>For process handles, watch what is opened against <code>lsass.exe</code>. VM_READ together with QUERY_INFORMATION or QUERY_LIMITED_INFORMATION (0x1010, 0x1410, 0x1438, 0x143A, 0x1FFFFF) is how dumping tools read credentials (T1003.001). VM_WRITE together with CREATE_THREAD is the rights set needed for process injection (T1055). Security products open lsass too, so check SourceImage before you escalate.</p>
+</section>

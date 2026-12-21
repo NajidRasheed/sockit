@@ -1,0 +1,20 @@
+<div class="panel">
+  <label for="input">SIDs or hex objectSid values <span class="hint">one per line; S-1-5-21-… or 0105000000000005150000…</span></label>
+  <textarea id="input" rows="6" spellcheck="false" autocomplete="off">S-1-5-18
+S-1-5-32-544
+S-1-5-21-3623811015-3361044348-30300820-512
+S-1-5-21-3623811015-3361044348-30300820-1107
+0105000000000005150000001c00d1bcd181f1492bdfc236f6010000</textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" id="sample">Sample</button>
+    <button type="button" class="ghost" id="clear">Clear</button>
+  </div>
+</div>
+<div class="panel">
+  <div id="out" aria-live="polite"></div>
+</div>
+<section class="about-tool">
+  <h2>Reading a SID</h2>
+  <p>A SID has a revision (always 1), an identifier authority (5 = NT Authority, 16 = mandatory label) and a list of sub-authorities. Domain accounts look like <code>S-1-5-21-&lt;domain&gt;-&lt;RID&gt;</code>. The last number, the RID, tells you what the account is: 500 is the built-in Administrator, 502 is krbtgt, 512 is Domain Admins, and 1000 or higher is something an admin created.</p>
+  <p>LDAP and many tools return <code>objectSid</code> as raw bytes. Paste the hex here to get the readable form: the authority is big-endian and each sub-authority is a little-endian 32-bit number. SIDs in 4672, 4728 or 4732 that point at privileged groups or accounts are worth a closer look.</p>
+</section>

@@ -1,0 +1,15 @@
+<div class="panel">
+  <label for="input">TXT record <span class="hint">SPF (v=spf1), DMARC (v=DMARC1) or DKIM (v=DKIM1); quoted chunks are joined</span></label>
+  <textarea id="input" spellcheck="false" rows="6"></textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" data-sample="spf">SPF sample</button>
+    <button type="button" class="ghost" data-sample="dmarc">DMARC sample</button>
+    <button type="button" class="ghost" data-sample="dkim">DKIM sample</button>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>Getting the record</h2>
+  <p>This page makes no DNS queries. Look the record up yourself and paste the answer: <code>nslookup -type=txt example.com</code> for SPF, <code>_dmarc.example.com</code> for DMARC and <code>selector._domainkey.example.com</code> for DKIM (the selector is the <code>s=</code> value in a message's DKIM-Signature header).</p>
+  <p>The SPF lookup count covers the top level only. Each <code>include:</code> can add its own lookups, and the limit of 10 applies to the whole tree. The DKIM key size comes from decoding the public key itself.</p>
+</section>

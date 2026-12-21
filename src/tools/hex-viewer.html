@@ -1,0 +1,47 @@
+<div class="cols">
+  <div class="panel">
+    <label for="file">Open a file <span class="hint">read by your browser only: nothing is uploaded or executed</span></label>
+    <input type="file" id="file">
+    <label for="text" class="label-gap">…or type text <span class="hint">encoded as UTF-8</span></label>
+    <textarea id="text" class="short" spellcheck="false" placeholder="Type or paste text to see its bytes"></textarea>
+    <div class="toolbar">
+      <button type="button" class="ghost" id="sample">Load sample</button>
+    </div>
+  </div>
+  <div class="panel">
+    <label for="search">Search <span class="hint">hex bytes such as <code>4d 5a 90 00</code>, or text</span></label>
+    <input type="text" id="search" class="mono" spellcheck="false" autocomplete="off" placeholder="This program">
+    <div class="toolbar">
+      <label for="search-mode">Search as</label>
+      <select id="search-mode" class="inline-select">
+        <option value="text">Text (UTF-8)</option>
+        <option value="hex">Hex bytes</option>
+      </select>
+      <button type="button" class="small" id="find">Find</button>
+    </div>
+    <div id="matches"></div>
+  </div>
+</div>
+<div class="panel">
+  <div class="toolbar top">
+    <h2 id="info">No data</h2>
+    <span class="spacer"></span>
+    <button type="button" class="small" id="prev">← Prev</button>
+    <span class="hint" id="page-label"></span>
+    <button type="button" class="small" id="next">Next →</button>
+    <label for="jump" class="visually-hidden">Jump to offset</label>
+    <input type="text" id="jump" class="inline-input mono" spellcheck="false" autocomplete="off" placeholder="offset: 4096 or 0x1000">
+    <button type="button" class="small" id="go">Go</button>
+  </div>
+  <div id="error"></div>
+  <pre class="big-output scroll mono" id="dump" aria-live="polite"></pre>
+</div>
+<section class="about-tool">
+  <h2>Reading a hex dump</h2>
+  <p>Each line shows the offset of its first byte (in hex), sixteen bytes in hex with a gap after the eighth, and the same bytes as ASCII, with a dot for anything unprintable. It is the same layout as <code>xxd</code> and <code>hexdump -C</code>, so offsets match what other tools and reports quote.</p>
+  <ul>
+    <li>Look at the first bytes: <code>4d 5a</code> (MZ) is a Windows executable, <code>25 50 44 46</code> is a PDF, <code>50 4b 03 04</code> is a ZIP or Office document. The detected type uses these magic bytes, not the extension.</li>
+    <li>Search for strings found in an alert, a YARA rule or a sandbox report to see where they sit in the file. Clicking a match jumps to its page.</li>
+    <li>Large files are shown 4 KB at a time; use the offset box to jump (decimal or <code>0x</code> hex).</li>
+  </ul>
+</section>

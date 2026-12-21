@@ -1,0 +1,25 @@
+<div class="panel">
+  <label for="input">userAccountControl value(s) <span class="hint">decimal or 0x hex, one per line</span></label>
+  <textarea id="input" rows="3" spellcheck="false" autocomplete="off">66048
+4260352</textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" data-sample="512&#10;66048&#10;4194816&#10;532480&#10;0x10220">Sample</button>
+  </div>
+</div>
+<div class="panel">
+  <div id="out" aria-live="polite"></div>
+</div>
+<div class="panel">
+  <h2>Build a value</h2>
+  <div id="checks" class="stack"></div>
+  <p class="mono" id="encoded" aria-live="polite"></p>
+</div>
+<section class="about-tool">
+  <h2>What this field is</h2>
+  <p><code>userAccountControl</code> is a bit field on every AD user and computer object. Event 4738 (user account changed) and 4742 (computer account changed) also show a UAC value when it changes, so you can see which flag was switched on.</p>
+  <ul>
+    <li><strong>DONT_REQ_PREAUTH</strong>: anyone can request an AS-REP for the account and crack it offline (AS-REP roasting, T1558.004).</li>
+    <li><strong>TRUSTED_FOR_DELEGATION</strong> on anything that is not a domain controller: unconstrained delegation. Users' TGTs are cached on that host.</li>
+    <li><strong>PASSWD_NOTREQD</strong>, <strong>ENCRYPTED_TEXT_PWD_ALLOWED</strong> and <strong>USE_DES_KEY_ONLY</strong> weaken the account's credentials and are rarely needed today.</li>
+  </ul>
+</section>

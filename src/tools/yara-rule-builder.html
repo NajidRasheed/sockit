@@ -1,0 +1,70 @@
+<div class="cols">
+  <div class="panel">
+    <label for="name">Rule name <span class="hint">(made a valid identifier automatically)</span></label>
+    <input type="text" id="name" autocomplete="off" spellcheck="false" placeholder="e.g. Invoice_Loader_Nov26">
+    <label for="tags" class="label-gap">Tags <span class="hint">(space or comma separated)</span></label>
+    <input type="text" id="tags" autocomplete="off" spellcheck="false" placeholder="e.g. loader phishing">
+    <label for="author" class="label-gap">Author</label>
+    <input type="text" id="author" autocomplete="off">
+    <label for="description" class="label-gap">Description</label>
+    <input type="text" id="description" autocomplete="off">
+    <label for="reference" class="label-gap">Reference <span class="hint">(ticket or report)</span></label>
+    <input type="text" id="reference" autocomplete="off">
+    <label for="date" class="label-gap">Date</label>
+    <input type="text" id="date" autocomplete="off" spellcheck="false">
+    <label for="hash" class="label-gap">Sample hash <span class="hint">(optional)</span></label>
+    <input type="text" id="hash" autocomplete="off" spellcheck="false">
+
+    <h2 class="label-gap">Strings</h2>
+    <div id="rows"></div>
+    <div class="toolbar">
+      <button type="button" class="small" id="add">Add string</button>
+    </div>
+
+    <h2 class="label-gap">Condition</h2>
+    <div class="toolbar">
+      <label for="preset" class="visually-hidden">Condition preset</label>
+      <select id="preset" class="inline-select">
+        <option value="any">any of them</option>
+        <option value="all">all of them</option>
+        <option value="n">N of them</option>
+        <option value="custom">custom condition</option>
+      </select>
+      <label for="n" class="visually-hidden">N</label>
+      <input type="number" id="n" class="inline-input" min="1" step="1" value="2" hidden>
+    </div>
+    <div id="custom-wrap" hidden>
+      <label for="custom" class="label-gap">Custom condition</label>
+      <input type="text" id="custom" autocomplete="off" spellcheck="false" placeholder="e.g. $s1 and ($h1 or #s2 > 3)">
+    </div>
+    <div class="toolbar">
+      <label class="check"><input type="checkbox" id="pe"> PE files only <span class="hint">(uint16(0) == 0x5A4D)</span></label>
+      <label for="filesize" class="check">Filesize below</label>
+      <input type="text" id="filesize" class="inline-input" autocomplete="off" spellcheck="false" placeholder="e.g. 2MB">
+    </div>
+    <div class="toolbar">
+      <span class="spacer"></span>
+      <button type="button" class="ghost" id="sample">Load sample</button>
+      <button type="button" class="ghost" id="clear">Clear</button>
+    </div>
+  </div>
+  <div class="panel" aria-live="polite">
+    <div class="toolbar top">
+      <strong>Rule</strong>
+      <span class="spacer"></span>
+      <button type="button" class="small" id="copy">Copy</button>
+      <button type="button" class="small" id="download">Download .yar</button>
+    </div>
+    <div id="errors"></div>
+    <pre class="output" id="output"></pre>
+  </div>
+</div>
+<section class="about-tool">
+  <h2>Writing a rule from an investigation</h2>
+  <ul>
+    <li><strong>Text strings</strong> are escaped for you: backslashes, quotes, tabs, newlines and non-printable or non-ASCII bytes become <code>\\</code>, <code>\"</code>, <code>\t</code>, <code>\n</code> and <code>\xNN</code>. Add <code>wide</code> for UTF-16 strings in Windows binaries.</li>
+    <li><strong>Hex strings</strong> are checked: byte pairs, <code>??</code> and nibble wildcards, jumps like <code>[2-4]</code> and alternatives like <code>( 6A | 6B )</code>. A hex string cannot start or end with a jump and takes no modifiers.</li>
+    <li><strong>Regular expressions</strong> are written between slashes, so any <code>/</code> in the pattern is escaped.</li>
+  </ul>
+  <p>Test every rule against known-good files before deploying it: short or common strings cause false positives. Limiting the rule to PE files and a file size keeps scans fast.</p>
+</section>

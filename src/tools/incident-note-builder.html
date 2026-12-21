@@ -1,0 +1,72 @@
+<div class="cols">
+  <div class="panel">
+    <label for="title">Title</label>
+    <input type="text" id="title" autocomplete="off" placeholder="e.g. Credential phishing on WKS-FIN-07">
+    <label for="severity" class="label-gap">Severity</label>
+    <select id="severity">
+      <option value="">(not set)</option>
+      <option>Critical</option>
+      <option>High</option>
+      <option>Medium</option>
+      <option>Low</option>
+      <option>Informational</option>
+    </select>
+    <label for="status" class="label-gap">Status</label>
+    <select id="status">
+      <option value="">(not set)</option>
+      <option>New</option>
+      <option>Investigating</option>
+      <option>Contained</option>
+      <option>Resolved</option>
+      <option>False positive</option>
+    </select>
+    <label for="source" class="label-gap">Detection source</label>
+    <input type="text" id="source" autocomplete="off" placeholder="e.g. EDR alert, user report, SIEM rule">
+    <label for="first-seen" class="label-gap">First seen <span class="hint">(UTC)</span></label>
+    <input type="datetime-local" id="first-seen" step="1">
+    <label for="last-seen" class="label-gap">Last seen <span class="hint">(UTC)</span></label>
+    <input type="datetime-local" id="last-seen" step="1">
+    <label for="hosts" class="label-gap">Affected hosts</label>
+    <input type="text" id="hosts" autocomplete="off" placeholder="e.g. WKS-FIN-07, SRV-APP-02">
+    <label for="users" class="label-gap">Affected users</label>
+    <input type="text" id="users" autocomplete="off" placeholder="e.g. j.doe">
+    <label for="summary" class="label-gap">Summary</label>
+    <textarea id="summary" class="short" placeholder="What happened, in two or three sentences."></textarea>
+    <label for="evidence" class="label-gap">Evidence &amp; IOCs <span class="hint">(free text: indicators are extracted and defanged)</span></label>
+    <textarea id="evidence" class="short" spellcheck="false" placeholder="Paste alert excerpts, URLs, IPs, hashes…"></textarea>
+    <label for="actions" class="label-gap">Actions taken</label>
+    <textarea id="actions" class="short"></textarea>
+    <label for="recommendations" class="label-gap">Recommendations / next steps</label>
+    <textarea id="recommendations" class="short"></textarea>
+    <label for="analyst" class="label-gap">Analyst</label>
+    <input type="text" id="analyst" autocomplete="off">
+    <div class="toolbar">
+      <span class="spacer"></span>
+      <button type="button" class="ghost" id="sample">Load sample</button>
+      <button type="button" class="ghost" id="clear">Clear</button>
+    </div>
+  </div>
+  <div class="panel" aria-live="polite">
+    <div class="toolbar top">
+      <label for="format" class="visually-hidden">Output format</label>
+      <select id="format" class="inline-select">
+        <option value="text">Plain text ticket</option>
+        <option value="markdown">Markdown</option>
+      </select>
+      <span class="spacer"></span>
+      <button type="button" class="small" id="copy">Copy</button>
+      <button type="button" class="small" id="download">Download</button>
+    </div>
+    <pre class="output" id="output"></pre>
+  </div>
+</div>
+<section class="about-tool">
+  <h2>Why use a note template</h2>
+  <p>Consistent notes make handovers and later reviews faster: every ticket has the same facts in the same order, and the next shift can see severity, scope and what has already been done at a glance.</p>
+  <ul>
+    <li><strong>Empty fields are left out,</strong> so a quick triage note stays short.</li>
+    <li><strong>Indicators in the evidence are defanged</strong> (<code>hxxps[://]</code>, <code>[.]</code>, <code>[@]</code>) and listed by type, so the note is safe to paste into tickets and chat without creating live links.</li>
+    <li><strong>Times are recorded in UTC.</strong> Enter first and last seen in UTC to avoid time-zone confusion across teams.</li>
+  </ul>
+  <p>Nothing is saved or sent anywhere. Closing the tab discards the draft, so copy or download the note first.</p>
+</section>

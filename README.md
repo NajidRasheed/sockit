@@ -33,6 +33,23 @@
 | **Security Headers Checker** | Grades pasted response headers: HSTS, CSP weaknesses, clickjacking, nosniff, Referrer- and Permissions-Policy, version banners and cookie flags |
 | **Hash Generator** | MD5, SHA-1, SHA-256 and SHA-512 of text or files, with a compare box |
 | **Password Generator** | Unbiased `crypto.getRandomValues` generation with an entropy estimate |
+| **LOLBin Command Explainer** | Paste a suspicious command line and see which living-off-the-land binaries and switches are being abused, and why. |
+| **SPF, DKIM & DMARC Record Checker** | Paste a TXT record to break down its mechanisms and policy, count SPF DNS lookups and flag weak settings. |
+| **Hidden Character Detector** | Reveal zero-width, bidi-override, tag and look-alike characters hidden in emails, filenames and prompts. |
+| **IP Obfuscation Converter** | Decode decimal, hex, octal and short-form IPs used to hide phishing URLs, and show every equivalent form. |
+| **DGA Domain Scorer** | Score domains for algorithmically generated randomness by entropy, digits and consonant runs. Bulk input. |
+| **XOR Brute-forcer** | Try every single-byte XOR key, or apply your own key, and rank results by readable output and known markers. |
+| **JSON / CSV Converter** | Flatten JSON or NDJSON log exports to CSV for spreadsheets, or turn CSV back into JSON. |
+| **MITRE ATT&CK Lookup** | Find common ATT&CK techniques by ID, name or keyword, with tactics and what to look for in your logs. |
+| **Windows SID Decoder** | Name well-known SIDs and RIDs (Domain Admins, krbtgt, SYSTEM) and convert hex objectSid values. |
+| **UserAccountControl Decoder** | Decode AD userAccountControl values and flag risky bits like no pre-auth and unconstrained delegation. |
+| **Access Mask Decoder** | Decode file and process access masks from events 4656/4663 and Sysmon 10, including LSASS dumping masks. |
+| **Certificate Decoder** | Read a PEM certificate: subject, issuer, validity, SANs, key size and fingerprints, with weak-setting flags. |
+| **Hex Viewer** | A classic offset / hex / ASCII dump of any file or text, with byte search and jump-to-offset. |
+| **Incident Note Builder** | Fill in the facts and get a clean, consistent ticket note with defanged IOCs, ready to paste. |
+| **Timeline Builder** | Paste log lines in any timestamp format and get one sorted, UTC-normalised timeline you can export. |
+| **YARA Rule Builder** | Turn strings and byte patterns from an investigation into a valid, escaped YARA rule. |
+| **IOC List Compare** | Compare two indicator lists: what is only in A, only in B, or in both. Refangs and de-duplicates first. |
 
 ## Privacy is enforced, not promised
 
@@ -40,7 +57,7 @@ Every page ships a Content-Security-Policy with `connect-src 'none'`. The browse
 
 ## Design
 
-- **No framework and no runtime dependencies.** Plain ES modules and one CSS file: a bright, light theme where each tool category has its own pastel colour (coral, lavender, sky, mint).
+- **No framework and no runtime dependencies.** Plain ES modules and one CSS file: a bright "field kit" look built around the CIA triad, with light and dark themes (a header switch, defaulting to the OS setting), a colour per division and a slide-out side index of every tool.
 - **Logic is separate from UI.** `assets/js/lib/` holds pure functions with unit tests. `assets/js/pages/` wires each tool's page.
 - **One source of truth.** `assets/js/tools.js` lists the tools. The home page, search, related-tools links, page titles, meta descriptions and sitemap are all generated from it by `build.mjs`.
 - **Accessible.** Semantic HTML, labelled controls, keyboard search (`/` to focus, arrows, Enter), live regions for results, skip link, and reduced-motion support.

@@ -1,0 +1,38 @@
+<div class="panel">
+  <label for="input">Encoded data <span class="hint">stays in your browser</span></label>
+  <textarea id="input" class="short" spellcheck="false" placeholder="Paste XOR-encoded data as hex, Base64 or text"></textarea>
+  <div class="toolbar">
+    <label for="format" class="label-gap">Input is</label>
+    <select id="format" class="inline-select">
+      <option value="hex">Hex</option>
+      <option value="base64">Base64</option>
+      <option value="text">Text (UTF-8)</option>
+    </select>
+    <label for="mode" class="label-gap">Mode</label>
+    <select id="mode" class="inline-select">
+      <option value="brute">Brute-force single-byte key</option>
+      <option value="key">Apply my key</option>
+    </select>
+    <span class="spacer"></span>
+    <button type="button" class="ghost" id="sample">Load sample</button>
+  </div>
+  <div id="key-row"><div class="toolbar">
+    <label for="key">Key</label>
+    <input type="text" id="key" class="inline-input mono" spellcheck="false" autocomplete="off" placeholder="e.g. 5a or 13 37 be ef">
+    <label for="key-format" class="visually-hidden">Key format</label>
+    <select id="key-format" class="inline-select">
+      <option value="hex">Hex key</option>
+      <option value="text">Text key</option>
+    </select>
+  </div></div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>Why XOR?</h2>
+  <p>XOR with a short key is the cheapest way for malware to hide strings, C2 URLs, configs and second-stage payloads from simple scanners. It is trivial to reverse once you know the key, and with a one-byte key there are only 256 to try.</p>
+  <ul>
+    <li><strong>Brute force</strong> tries every single-byte key and ranks the results by how much they look like text: printable characters, English letter frequency, and markers such as <code>http</code>, <code>MZ</code>, <code>This program</code>, <code>powershell</code> or <code>.exe</code>. NUL bytes are ignored in the ratio, so PE headers still rank well.</li>
+    <li><strong>Apply my key</strong> handles multi-byte keys you recovered from a sandbox report or a decompiled sample.</li>
+    <li>A key of <code>0x00</code> leaves data unchanged, and a key that only flips case (<code>0x20</code>) can look nearly as good as the right one. Check the top few candidates.</li>
+  </ul>
+</section>

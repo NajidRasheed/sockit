@@ -1,0 +1,15 @@
+<div class="panel">
+  <label for="input">Domains <span class="hint">one per line; URLs and defanged input (example[.]com) are fine; # starts a comment</span></label>
+  <textarea id="input" spellcheck="false" rows="8"></textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" id="sample">Load sample</button>
+    <span class="spacer"></span>
+    <button type="button" class="small" id="csv">CSV</button>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>How the score works</h2>
+  <p>Malware that uses a domain generation algorithm (DGA) produces names like <code>xjw9q2kd7v3lmz.com</code>: random, hard to pronounce, often mixed with digits. Each registrable label gets points for high character entropy, length, digits mixed with letters, long consonant runs, few vowels and letter pairs that are rare in English. 70 or more is high, 45 to 69 medium.</p>
+  <p>This is a heuristic, not a verdict. CDN and cloud hostnames, acronyms, non-English brands and hashes used as subdomains can score high, and dictionary-based DGAs (which glue real words together) score low. Use it to sort a long list of DNS queries, then check the top results against threat intel and passive DNS.</p>
+</section>

@@ -1,0 +1,42 @@
+<div class="cols">
+  <div class="panel">
+    <label for="input">Input <span class="hint">JSON array, single object, NDJSON, or CSV with a header row</span></label>
+    <textarea id="input" spellcheck="false" placeholder='[{"user": "alice", "src": {"ip": "192.0.2.5"}}]'></textarea>
+    <div class="toolbar">
+      <label for="direction">Convert</label>
+      <select id="direction" class="inline-select">
+        <option value="auto">Auto-detect</option>
+        <option value="json2csv">JSON / NDJSON → CSV</option>
+        <option value="csv2json">CSV → JSON</option>
+      </select>
+      <label class="check"><input type="checkbox" id="types"> Convert numbers and booleans (CSV → JSON)</label>
+    </div>
+    <div class="toolbar">
+      <label for="file">Open a file</label>
+      <input type="file" id="file" accept=".json,.ndjson,.jsonl,.csv,.txt,.log">
+      <span class="spacer"></span>
+      <button type="button" class="ghost" data-sample="json">JSON sample</button>
+      <button type="button" class="ghost" data-sample="ndjson">NDJSON sample</button>
+      <button type="button" class="ghost" data-sample="csv">CSV sample</button>
+    </div>
+  </div>
+  <div class="panel">
+    <label for="output">Output <span class="hint" id="summary"></span></label>
+    <textarea id="output" readonly spellcheck="false"></textarea>
+    <div id="error"></div>
+    <div class="toolbar">
+      <button type="button" class="primary" data-copy="#output">Copy output</button>
+      <button type="button" id="download">Download</button>
+    </div>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>How it converts</h2>
+  <ul>
+    <li><strong>JSON → CSV:</strong> nested objects and arrays become dotted columns (<code>src.ip</code>, <code>tags.0</code>), so SIEM exports and API responses open cleanly in a spreadsheet. The header is the union of every key, in the order first seen.</li>
+    <li><strong>NDJSON</strong> (one JSON object per line, as written by many log shippers and EDR exports) is detected automatically.</li>
+    <li><strong>CSV output</strong> follows RFC 4180: fields containing commas, quotes or line breaks are quoted and inner quotes are doubled. <strong>CSV input</strong> is parsed the same way, including line breaks inside quoted fields.</li>
+    <li>Values stay strings unless you tick the conversion option. Leading-zero values such as ZIP codes and integers too large for JavaScript are always kept as text.</li>
+  </ul>
+</section>
