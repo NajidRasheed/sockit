@@ -1,0 +1,16 @@
+<div class="panel">
+  <label for="file">Choose a file <span class="hint">it is read by your browser only: nothing is uploaded, and nothing is executed</span></label>
+  <input type="file" id="file">
+  <p class="hint">Inspect email attachments, downloads or files pulled from an endpoint without opening them. For live malware, work inside an isolated analysis VM.</p>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>What it checks</h2>
+  <ul>
+    <li><strong>True type:</strong> magic bytes identify executables, Office/OLE, PDF, LNK, ISO, archives, scripts and more, whatever the extension says.</li>
+    <li><strong>Disguises:</strong> double extensions (<code>invoice.pdf.exe</code>), right-to-left override tricks and content that does not match its extension.</li>
+    <li><strong>PE header:</strong> architecture, DLL or EXE, section count and compile time.</li>
+    <li><strong>Entropy:</strong> above about 7.2 bits per byte suggests packing or encryption.</li>
+    <li><strong>Strings and IOCs:</strong> ASCII and UTF-16 strings, with URLs, IPs, domains and hashes pulled out of them.</li>
+  </ul>
+</section>

@@ -1,0 +1,29 @@
+<div class="panel">
+  <label for="input">Paste one log event <span class="hint">JSON, Windows Event XML (from Event Viewer → Details → XML), CEF, or key=value / syslog</span></label>
+  <textarea id="input" spellcheck="false" placeholder='{"event": {"code": 4625}, "source": {"ip": "203.0.113.9"}}'></textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" data-sample="xml">Windows XML sample</button>
+    <button type="button" class="ghost" data-sample="cef">CEF sample</button>
+    <button type="button" class="ghost" data-sample="json">JSON sample</button>
+    <button type="button" class="ghost" data-sample="kv">Firewall sample</button>
+  </div>
+</div>
+<div class="panel" aria-live="polite">
+  <div class="toolbar top">
+    <strong id="format">No event yet</strong>
+    <span class="spacer"></span>
+    <label for="filter" class="visually-hidden">Filter fields</label>
+    <input type="search" id="filter" class="inline-input" placeholder="Filter fields">
+    <button type="button" class="small" id="copy-json">Copy as JSON</button>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Field</th><th>Value</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+<section class="about-tool">
+  <h2>Why parse by hand?</h2>
+  <p>When a SIEM parser breaks, or someone pastes a raw event into a ticket, you still need the fields. This tool detects the format and flattens it into one table: nested JSON becomes dotted paths (<code>source.ip</code>), Windows XML gives you both System fields and every <code>&lt;Data Name=…&gt;</code>, and CEF headers are split with escaped <code>\|</code> and <code>\=</code> handled. Fields that hold IPs, users, hashes or event IDs are highlighted.</p>
+</section>

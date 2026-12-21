@@ -1,0 +1,30 @@
+<div class="panel">
+  <label for="input">Your domain</label>
+  <input type="text" id="input" spellcheck="false" autocomplete="off" value="paypal.com">
+  <div class="toolbar">
+    <label for="kind" class="visually-hidden">Filter by technique</label>
+    <select id="kind" class="inline-select"><option value="">All techniques</option></select>
+    <label class="check"><input type="checkbox" id="defang"> Defang output</label>
+    <span class="spacer"></span>
+    <button type="button" class="small" id="copy">Copy list</button>
+    <button type="button" class="small" id="csv">CSV</button>
+  </div>
+</div>
+<div class="panel">
+  <p class="hint" id="count" aria-live="polite"></p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Look-alike domain</th><th>Technique</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+<section class="about-tool">
+  <h2>How to use the list</h2>
+  <ul>
+    <li><strong>Watchlists:</strong> add them to your SIEM or proxy to alert on users visiting or emailing these domains.</li>
+    <li><strong>Certificate monitoring:</strong> watch Certificate Transparency logs for certificates issued to them.</li>
+    <li><strong>Defensive registration:</strong> register the most convincing ones before an attacker does.</li>
+  </ul>
+  <p>Techniques: omission, repetition, transposition, adjacent-key typos, homoglyphs (<code>l→1</code>, <code>m→rn</code>, <code>o→0</code>), hyphenation, phishing keywords (<code>-login</code>, <code>secure-</code>) and TLD swaps. Nothing is looked up: this page cannot tell which domains are registered. Check that with your DNS or WHOIS tools.</p>
+</section>

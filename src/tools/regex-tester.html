@@ -1,0 +1,36 @@
+<div class="panel">
+  <div class="cols">
+    <div>
+      <label for="pattern">Pattern <span class="hint">JavaScript syntax, close to PCRE: named groups (?&lt;name&gt;…) work</span></label>
+      <input type="text" id="pattern" class="mono" spellcheck="false" autocomplete="off" value="(?&lt;user&gt;[\w.]+)@(?&lt;domain&gt;[\w.-]+\.\w+)">
+    </div>
+    <div>
+      <span class="label-gap">Flags</span>
+      <div class="toolbar">
+        <label class="check"><input type="checkbox" id="flag-i" checked> i (ignore case)</label>
+        <label class="check"><input type="checkbox" id="flag-m"> m (multiline)</label>
+        <label class="check"><input type="checkbox" id="flag-s"> s (dot matches newline)</label>
+      </div>
+    </div>
+  </div>
+  <label for="text">Test text</label>
+  <textarea id="text" spellcheck="false" rows="7">From: "IT Support" &lt;helpdesk@acme-support.example&gt;
+Reply-To: billing.team@corp-mail.example
+Failed login for j.doe@acme.example from 203.0.113.45</textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" data-pattern="\b(?:\d{1,3}\.){3}\d{1,3}\b">IPv4</button>
+    <button type="button" class="ghost" data-pattern="\b[a-f0-9]{64}\b">SHA-256</button>
+    <button type="button" class="ghost" data-pattern="https?://[^\s&quot;'&lt;&gt;]+">URL</button>
+    <button type="button" class="ghost" data-pattern="-(?:e|en|enc|enco|encodedcommand)\s+[A-Za-z0-9+/=]{20,}">PS -enc</button>
+    <button type="button" class="ghost" data-pattern="CVE-\d{4}-\d{4,}">CVE</button>
+  </div>
+</div>
+<div class="panel" aria-live="polite">
+  <p id="status" class="hint"></p>
+  <pre class="big-output highlight" id="highlight"></pre>
+  <div class="table-wrap"><table class="data"><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+</div>
+<section class="about-tool">
+  <h2>Regex in a SOC</h2>
+  <p>Regular expressions power SIEM field extractions, Sigma <code>|re</code> modifiers, YARA strings and log parsers. Test here before you save a detection that silently matches nothing. Splunk and most SIEMs use PCRE, which is close to JavaScript's syntax for everyday patterns. Look-behind, named groups and Unicode classes behave the same. Possessive quantifiers and some inline modifiers do not exist here.</p>
+</section>

@@ -1,0 +1,13 @@
+<div class="panel">
+  <label for="input">HTTP response headers <span class="hint">from browser DevTools → Network, or <code>curl -sI https://site.example</code></span></label>
+  <textarea id="input" spellcheck="false" rows="10"></textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" data-sample="weak">Weak sample</button>
+    <button type="button" class="ghost" data-sample="strong">Strong sample</button>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>Why paste instead of a URL?</h2>
+  <p>A page in your browser cannot fetch another site's headers without a server in the middle, and SOCkit has no server: nothing you type leaves your machine. Copying the headers yourself also works for internal apps that public scanners cannot reach. The grade weighs HSTS, Content-Security-Policy, clickjacking protection, MIME sniffing, Referrer-Policy and Permissions-Policy. It also deducts points for version banners and cookies without <code>Secure</code>, <code>HttpOnly</code> or <code>SameSite</code>.</p>
+</section>

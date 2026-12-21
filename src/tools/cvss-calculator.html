@@ -1,0 +1,18 @@
+<div class="panel">
+  <label for="vector">Vector string <span class="hint">paste one from NVD or a vendor advisory, or pick metrics below</span></label>
+  <input type="text" id="vector" class="mono" spellcheck="false" autocomplete="off" value="CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H">
+  <p id="vector-error" class="error-text" aria-live="polite"></p>
+  <div id="metrics" class="metric-grid"></div>
+</div>
+<div class="panel score-panel" aria-live="polite">
+  <div class="score-big"><span id="score">–</span><span id="severity" class="pill neutral">–</span></div>
+  <dl class="kv">
+    <dt>Impact subscore</dt><dd id="impact">–</dd>
+    <dt>Exploitability subscore</dt><dd id="exploit">–</dd>
+    <dt>Vector</dt><dd><code id="out-vector"></code> <button type="button" class="small ghost" id="copy">Copy</button></dd>
+  </dl>
+</div>
+<section class="about-tool">
+  <h2>About CVSS 3.1</h2>
+  <p>The Common Vulnerability Scoring System rates how severe a vulnerability is on a 0–10 scale: None 0, Low 0.1–3.9, Medium 4.0–6.9, High 7.0–8.9, Critical 9.0–10.0. This calculator implements the FIRST v3.1 base-score formula, including its special Roundup function, so the results match NVD. The base score describes the vulnerability itself. Your real priority also depends on exposure, exploitation in the wild (check CISA KEV and EPSS) and the asset.</p>
+</section>

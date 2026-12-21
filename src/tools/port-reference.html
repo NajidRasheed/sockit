@@ -1,0 +1,17 @@
+<div class="panel">
+  <label for="q">Port number or keyword <span class="hint">3389, smb, database, c2, remote access…</span></label>
+  <input type="search" id="q" autocomplete="off" spellcheck="false" placeholder="445">
+</div>
+<div class="panel">
+  <p class="hint" id="count" aria-live="polite"></p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Port</th><th>Protocol</th><th>Service</th><th>Why it matters</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+<section class="about-tool">
+  <h2>Ports are a hint, not proof</h2>
+  <p>Anything can listen on any port: attackers run C2 over 443 and 53 precisely because those are always open. Use this table to understand <em>expected</em> traffic, then confirm with the process that owns the socket (Sysmon event 3, <code>netstat -ano</code>, EDR network telemetry) and the protocol actually spoken on the wire.</p>
+</section>

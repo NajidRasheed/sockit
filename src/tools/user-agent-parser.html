@@ -1,0 +1,10 @@
+<div class="panel">
+  <label for="input">User-Agent string <span class="hint">one per line to compare several, e.g. from a proxy or web server log</span></label>
+  <textarea id="input" spellcheck="false" rows="4" placeholder="Mozilla/5.0 (Windows NT 10.0; Win64; x64) ..."></textarea>
+  <div class="toolbar"><button type="button" class="ghost" id="sample">Load samples</button></div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>Reading User-Agents during an investigation</h2>
+  <p>A User-Agent is whatever the client says it is, so it proves nothing on its own. It is still a fast triage signal. A login from <code>python-requests</code> or <code>Go-http-client</code> to a mailbox, a download by <code>WindowsPowerShell</code>, or a request from <code>sqlmap</code> is worth a closer look. So is a browser version that is years out of date: it is either an unpatched machine or a hard-coded string in a bot.</p>
+</section>

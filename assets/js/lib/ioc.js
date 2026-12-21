@@ -58,7 +58,19 @@ const PATTERNS = {
   sha1: /\b[a-f0-9]{40}\b/gi,
   md5: /\b[a-f0-9]{32}\b/gi,
   cve: /\bCVE-\d{4}-\d{4,7}\b/gi,
+  // IPv6 candidates; each one is then validated by the URL parser.
+  ipv6: /(?<![\w:.])(?:[0-9a-f]{0,4}:){2,7}(?:[0-9a-f]{0,4}|(?:\d{1,3}\.){3}\d{1,3})(?![\w:])/gi,
 };
+
+export function isIPv6(text) {
+  if (!/[0-9a-f]/i.test(text) || (text.match(/:/g) || []).length < 2) return false;
+  try {
+    new URL(`http://[${text}]/`);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function trimUrl(url) {
   // Drop trailing punctuation that belongs to the sentence, and unbalanced closing brackets.
@@ -71,7 +83,7 @@ function trimUrl(url) {
 
 /**
  * Extract IOCs from free text (logs, emails, reports). Defanged input is refanged first.
- * Returns { url, domain, ipv4, email, md5, sha1, sha256, cve }, each a de-duplicated array in first-seen order.
+ * Returns { url, domain, ipv4, ipv6, email, md5, sha1, sha256, cve }, each a de-duplicated array in first-seen order.
  */
 export function extractIocs(text) {
   const src = refang(text);
@@ -84,6 +96,7 @@ export function extractIocs(text) {
   for (const m of src.matchAll(PATTERNS.url)) add("url", trimUrl(m[0]));
   for (const m of src.matchAll(PATTERNS.email)) add("email", m[0]);
   for (const m of src.matchAll(PATTERNS.ipv4)) add("ipv4", m[0]);
+  for (const m of src.matchAll(PATTERNS.ipv6)) if (isIPv6(m[0])) add("ipv6", m[0].toLowerCase());
   for (const m of src.matchAll(PATTERNS.domain)) {
     if (isLikelyDomain(m[0]) && !/^[\d.]+$/.test(m[0])) add("domain", m[0].toLowerCase());
   }
@@ -91,7 +104,7 @@ export function extractIocs(text) {
     for (const m of src.matchAll(PATTERNS[type])) add(type, type === "cve" ? m[0] : m[0].toLowerCase());
   }
   const result = {};
-  for (const type of ["url", "domain", "ipv4", "email", "sha256", "sha1", "md5", "cve"]) {
+  for (const type of ["url", "domain", "ipv4", "ipv6", "email", "sha256", "sha1", "md5", "cve"]) {
     result[type] = out[type] ? [...out[type].values()] : [];
   }
   return result;
