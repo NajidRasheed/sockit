@@ -2,7 +2,8 @@
 // Usage: node build.mjs
 
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { CATEGORIES, TOOLS, categoryOf } from "./assets/js/tools.js";
+import { CATEGORIES, INTENTS, TOOLS, categoryOf } from "./assets/js/tools.js";
+import { icon } from "./src/icons.mjs";
 
 export const SITE_URL = "https://najidrasheed.github.io/sockit/";
 const OUT = "dist";
@@ -41,18 +42,19 @@ const DRAWER = `<button class="side-tab" type="button" data-drawer-open aria-con
   <input id="drawer-filter" type="search" placeholder="Filter tools…" autocomplete="off">
   ${CATEGORIES.map((c) => `<section class="drawer-div c-${c.color}">
     <h3><span class="tri" aria-hidden="true"></span><span class="div-code">DIV ${division(c)}</span>${esc(c.name)}</h3>
-    <ul>${TOOLS.filter((t) => t.category === c.id).map((t) => `<li><a class="mini-card" href="{{root}}tools/${t.slug}/"><span class="case">${caseId(t)}</span>${esc(t.name)}</a></li>`).join("")}</ul>
+    <ul>${TOOLS.filter((t) => t.category === c.id).map((t) => `<li><a class="mini-card" href="{{root}}tools/${t.slug}/">${icon(t.slug, "ico mini")}<span class="mini-text">${esc(t.name)}<small>${esc(t.job)}</small></span></a></li>`).join("")}</ul>
   </section>`).join("\n  ")}
 </aside>`;
 
 function card(tool, root = "{{root}}") {
   const cat = categoryOf(tool);
-  return `<a class="card c-${cat.color}" href="${root}tools/${tool.slug}/">
-      <span class="case">${caseId(tool)} · DIV ${division(cat)}</span>
-      <span class="tri" aria-hidden="true"></span>
-      <h3>${esc(tool.name)}</h3>
-      <p>${esc(tool.description)}</p>
-      <span class="open" aria-hidden="true">Open file →</span>
+  return `<a class="card c-${cat.color}" href="${root}tools/${tool.slug}/" data-finds="${tool.finds.join(" ")}">
+      <span class="card-band"><span class="card-icon">${icon(tool.slug)}</span><span class="case">${caseId(tool)}</span></span>
+      <span class="card-body">
+        <h3>${esc(tool.name)}</h3>
+        <span class="job">${esc(tool.job)}</span>
+        <p>${esc(tool.description)}</p>
+      </span>
     </a>`;
 }
 rmSync(OUT, { recursive: true, force: true });
@@ -70,6 +72,7 @@ const sections = CATEGORIES.map((c) => {
 }).join("\n");
 page({
   path: "",
+  script: "assets/js/pages/home.js",
   title: "SOCkit: free browser tools for SOC analysts",
   description: `${TOOLS.length} free tools for alert triage: IOC extraction, PowerShell decoding, email header analysis, Windows event lookup and more. Everything runs in your browser; nothing is uploaded.`,
   body: `<div class="wrap">
@@ -110,6 +113,15 @@ page({
   <nav class="index" aria-label="Divisions">
     ${CATEGORIES.map((c) => `<a class="c-${c.color}" href="#cat-${c.id}"><span class="div-code">DIV ${division(c)}</span>${esc(c.name)}<span class="n">${TOOLS.filter((t) => t.category === c.id).length}</span></a>`).join("")}
   </nav>
+  <section class="finder" aria-labelledby="finder-h">
+    <h2 id="finder-h">What are you holding?</h2>
+    <p class="hint">Pick what landed on your desk and SOCkit shows the tools for it.</p>
+    <div class="finder-chips" role="group" aria-label="Filter tools by what you have">
+      ${INTENTS.map((i) => `<button type="button" class="finder-chip" data-intent="${i.id}" aria-pressed="false">${esc(i.label)}</button>`).join("")}
+    </div>
+    <p class="finder-status hint" id="finder-status" aria-live="polite"></p>
+    <div class="grid" id="finder-results" hidden>${TOOLS.map((t) => card(t)).join("")}</div>
+  </section>
   <section class="section c-lemon" aria-labelledby="featured">
     <div class="section-head"><h2 id="featured"><span class="tri" aria-hidden="true"></span><span class="div-code">P1</span>Priority queue</h2><p>Open these first when a new alert lands.</p></div>
     <div class="grid">${featured.map((t) => card(t)).join("")}</div>
@@ -135,6 +147,7 @@ for (const tool of TOOLS) {
     body: `<div class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="{{root}}">SOCkit</a> / <a href="{{root}}#cat-${category.id}">${esc(category.name)}</a></nav>
   <div class="tool-head">
+    <span class="head-icon">${icon(tool.slug)}</span>
     <p class="file-meta">CASE ${caseId(tool)} <span>/</span> DIV ${division(category)} · ${esc(category.name)}</p>
     <h1>${esc(tool.name)}</h1>
     <p class="lede">${esc(tool.description)}</p>
