@@ -462,3 +462,12 @@ pre mark, pre.highlight mark { color: #1f1d1a; }
 .finder-status { margin: 14px 0 0; font-weight: 700; }
 #finder-results { margin-top: 14px; }
 .card p { flex: none; max-height: calc(2 * 1.5em); line-height: 1.5; }
+
+/* Reputation pivot links: small chips that open a third-party lookup in a new tab */
+.pivots { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; margin-left: 6px; }
+.pivot { font-size: 0.72rem; font-weight: 600; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); text-decoration: none; white-space: nowrap; }
+.pivot:hover, .pivot:focus-visible { border-color: var(--accent); color: var(--accent); }
+.pivot::after { content: " ↗"; opacity: 0.6; }
+
+details.panel > summary { cursor: pointer; font-weight: 700; }
+details.panel[open] > summary { margin-bottom: 12px; }

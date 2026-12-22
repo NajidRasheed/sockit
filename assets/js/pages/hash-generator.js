@@ -1,5 +1,5 @@
 import { hashAll, identifyHash } from "../lib/hash.js";
-import { $, copyButton, errorBox, h, live, pill } from "../ui.js";
+import { $, copyButton, errorBox, h, live, pill, pivotLinks } from "../ui.js";
 
 const MAX_BYTES = 512 * 1024 * 1024;
 let lastHashes = null;
@@ -25,7 +25,7 @@ function show(hashes) {
               {},
               h("th", { scope: "row" }, name),
               h("td.mono", {}, value, alg === name ? " " : "", alg === name ? pill(value === want ? "ok" : "high", value === want ? "match" : "no match") : ""),
-              h("td", {}, copyButton(value)),
+              h("td", {}, copyButton(value), " ", pivotLinks(value, { MD5: "md5", "SHA-1": "sha1", "SHA-256": "sha256" }[name])),
             ),
           ),
         ),

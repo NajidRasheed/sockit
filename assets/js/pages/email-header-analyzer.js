@@ -1,5 +1,5 @@
 import { analyzeHeaders } from "../lib/email.js";
-import { $, empty, findingsList, h, live, pill } from "../ui.js";
+import { $, empty, findingsList, h, live, pill, pivotLinks } from "../ui.js";
 
 const SAMPLE = `Received: from mail.corp.example (mail.corp.example [10.0.0.25])
 	by mx01.corp.example with ESMTPS; Mon, 3 Nov 2026 09:00:40 +0000
@@ -42,7 +42,7 @@ function render() {
     field("Date", r.date),
     field("Message-ID", r.messageId),
     field("Mailer", r.xMailer),
-    field("Origin IP", r.origin ? `${r.origin.ip} (first public hop)` : r.xOriginatingIp),
+    field("Origin IP", r.origin ? h("span", {}, `${r.origin.ip} (first public hop) `, pivotLinks(r.origin.ip, "ipv4")) : r.xOriginatingIp),
   );
   const hops = r.hops.length
     ? h(

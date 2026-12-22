@@ -1,0 +1,37 @@
+<div class="panel">
+  <label for="input">Indicators <span class="hint">paste an alert, email, threat report or plain list; defanged text is fine</span></label>
+  <textarea id="input" spellcheck="false" rows="8" placeholder="e.g. C2 hxxps://cdn-update[.]example/gate.php on 203.0.113.66, dropper SHA256 …"></textarea>
+  <div class="toolbar">
+    <label for="days">Lookback</label>
+    <select id="days" class="inline-select">
+      <option value="1">Last 1 day</option>
+      <option value="7">Last 7 days</option>
+      <option value="30" selected>Last 30 days</option>
+      <option value="90">Last 90 days</option>
+    </select>
+    <label for="platform" class="visually-hidden">Platform</label>
+    <select id="platform" class="inline-select">
+      <option value="">All platforms</option>
+      <option value="kql">Sentinel / Defender XDR (KQL)</option>
+      <option value="spl">Splunk SPL (raw)</option>
+      <option value="splcim">Splunk SPL (CIM)</option>
+      <option value="elastic">Elastic / Kibana KQL</option>
+    </select>
+    <label class="check"><input type="checkbox" id="private"> Include internal IPs</label>
+  </div>
+  <div class="toolbar">
+    <button type="button" class="ghost" data-sample="c2">C2 alert</button>
+    <button type="button" class="ghost" data-sample="phish">Phishing email</button>
+    <button type="button" class="ghost" data-sample="report">Threat report</button>
+    <button type="button" class="ghost" id="clear">Clear</button>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>Did anything else talk to these indicators?</h2>
+  <p>That is the first scoping question of almost every incident. Paste the indicators once and get a ready-to-run query per indicator type for Microsoft Sentinel and Defender XDR (KQL), Splunk (SPL) and Elastic (Kibana KQL with ECS fields). Nothing leaves your browser: the queries are built locally and you run them in your own SIEM.</p>
+  <p><strong>KQL</strong> queries use <code>union isfuzzy=true</code> across Defender XDR tables (DeviceNetworkEvents, DeviceLogonEvents, DeviceProcessEvents, DeviceFileEvents, EmailEvents, EmailUrlInfo, EmailAttachmentInfo, UrlClickEvents) and Sentinel tables (SigninLogs, CommonSecurityLog, DnsEvents). Tables you do not have are skipped, so one query works in both consoles. Every leg returns the same columns: Timestamp, SourceTable, Entity, User, Indicator and Detail. Defender XDR advanced hunting keeps 30 days of data, so longer lookbacks only return what Sentinel holds.</p>
+  <p><strong>Splunk raw</strong> searches need no data models: they search the raw text of every index you can read, then label each hit with the indicator that matched. Values are quoted rather than wrapped in <code>TERM()</code>, because <code>TERM()</code> misses values inside key=value pairs or URLs. The <strong>CIM</strong> variant uses <code>tstats</code> on the Network_Traffic, Network_Resolution, Web, Endpoint and Email data models and is much faster when they are populated.</p>
+  <p><strong>Elastic</strong> queries use ECS fields such as <code>source.ip</code>, <code>destination.ip</code>, <code>dns.question.name</code>, <code>url.full</code>, <code>file.hash.sha256</code> and the <code>related.*</code> fields. Paste them into the Kibana search bar with KQL selected.</p>
+  <p>Internal IPs (private, loopback, link-local, CGNAT and similar ranges) are left out unless you tick the box, because internal addresses usually match huge amounts of normal traffic. CVE IDs are listed by the IOC Extractor but are not hunted here.</p>
+</section>

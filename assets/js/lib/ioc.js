@@ -39,7 +39,7 @@ const GENERIC_TLDS = new Set(
     "click link icu cyou buzz rest fun bond sbs cfd lol work support help win bid loan date download " +
     "review stream racing party trade science accountant cricket host website space press pw tk ml ga cf gq " +
     "digital network systems services solutions company group agency center global media zone guru " +
-    "page web site microsoft google amazon apple windows office azure")
+    "page web site microsoft google amazon apple windows office azure example")
     .split(" "),
 );
 

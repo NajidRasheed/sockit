@@ -1,0 +1,15 @@
+<div class="panel">
+  <label for="input">AADSTS codes or sign-in logs <span class="hint">one code (50126, AADSTS50126) or pasted rows: Entra sign-in CSV export, KQL output with ResultType, Graph JSON or raw error text</span></label>
+  <textarea id="input" spellcheck="false" rows="8"></textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" data-sample="spray">Password spray (CSV)</button>
+    <button type="button" class="ghost" data-sample="mfa">MFA fatigue</button>
+    <button type="button" class="ghost" data-sample="single">Single code</button>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>Why some failures are worse than others</h2>
+  <p>Entra ID checks the password first, then MFA, Conditional Access, device and session rules. Codes such as 50074, 50076 and 500121 (MFA), 53003 and 53000 (Conditional Access), 50055 (password expired) and 50140 ("Keep me signed in?") can only be reached after the password was accepted. A failed sign-in with one of these codes from an IP the user does not recognise means the attacker already knows the password, even though the sign-in was stopped: reset it and revoke sessions.</p>
+  <p>Paste many rows and the tool counts each code, groups events by source IP and account, and flags password spraying (one IP failing passwords for many accounts), brute force, username guessing, MFA fatigue (repeated 500121) and the escalation case: an IP that both failed and got past the password. Names and meanings follow Microsoft's published AADSTS error code list; an unknown code links there. Everything runs in your browser and nothing is uploaded.</p>
+</section>

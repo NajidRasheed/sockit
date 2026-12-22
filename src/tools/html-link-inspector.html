@@ -1,0 +1,22 @@
+<div class="panel">
+  <label for="input">HTML source <span class="hint">of an email body or phishing page: it is only read as text, never rendered or run</span></label>
+  <textarea id="input" spellcheck="false" rows="10"></textarea>
+  <label for="file">Or choose a file <span class="hint">.html / .htm, read by your browser only</span></label>
+  <input type="file" id="file" accept=".html,.htm,.shtml,.xhtml,.svg,.txt,text/html">
+  <div class="toolbar">
+    <button type="button" class="ghost" data-sample="email">Phishing email</button>
+    <button type="button" class="ghost" data-sample="page">Credential harvesting page</button>
+  </div>
+  <p class="hint">In Outlook, use “View source” or save the message and open its HTML body. For a whole .eml file use the <a href="../eml-attachment-extractor/">EML Attachment Extractor</a>.</p>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>What it checks</h2>
+  <p>Phishing hides in the gap between what an email shows and where it actually sends you. This tool reads the HTML as text with a tolerant tag scanner (quoted or unquoted attributes, uppercase tags, entity-encoded URLs such as <code>https:&amp;#x2F;&amp;#x2F;</code>) and lists every link with its real destination.</p>
+  <ul>
+    <li><strong>High:</strong> link text that shows one domain while the link goes to another, <code>javascript:</code> and <code>data:</code> links, <code>user@host</code> tricks such as <code>https://bank.example@evil.example</code>, and forms that ask for a password (with where they submit).</li>
+    <li><strong>Medium:</strong> raw or disguised IP hosts, punycode domains, URL shorteners, free hosting often abused for phishing, meta refresh redirects, iframes, external scripts, <code>&lt;base href&gt;</code>, Base64 data URIs and inline scripts that decode or send data.</li>
+    <li><strong>Low:</strong> text hidden with <code>display:none</code>, <code>visibility:hidden</code> or zero font size (filter-evasion filler), and event-handler attributes.</li>
+  </ul>
+  <p>Reputation links next to each host and URL open in a new tab and send only that indicator to the chosen site. Nothing is fetched by this page.</p>
+</section>

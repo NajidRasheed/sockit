@@ -102,6 +102,14 @@ export const TOOLS = [
     description: "Turn strings and byte patterns from an investigation into a valid, escaped YARA rule." },
   { slug: "list-compare", job: "Two IOC lists → differences", finds: ["ip","report"], name: "IOC List Compare", category: "response",
     description: "Compare two indicator lists: what is only in A, only in B, or in both. Refangs and de-duplicates first." },
+  { slug: "entra-signin-errors", job: "AADSTS code → meaning & verdict", finds: ["log"], name: "Entra ID Sign-in Error Lookup", category: "reference",
+    description: "Explain AADSTS sign-in error codes, flag ones that mean the password was right, and spot spray or MFA fatigue." },
+  { slug: "hunt-query-generator", job: "IOCs → SIEM hunt queries", finds: ["ip","url","email","file","log","report"], name: "Hunt Query Generator", category: "response",
+    description: "Turn pasted IOCs into ready-to-run Sentinel/Defender KQL, Splunk SPL and Elastic hunting queries." },
+  { slug: "html-link-inspector", job: "Email HTML → real link destinations", finds: ["email","url"], name: "Phishing HTML Link Inspector", category: "triage",
+    description: "Lists every link in email or page HTML with its real destination and flags lying links and credential forms." },
+  { slug: "eml-attachment-extractor", job: ".eml → attachments, hashes, risks", finds: ["email","file"], name: "EML Attachment Extractor", category: "files",
+    description: "Opens a reported .eml: decoded headers, MIME tree, attachment hashes and risk flags, and link checks on HTML bodies." },
 ];
 export const toolBySlug = (slug) => TOOLS.find((t) => t.slug === slug);
 export const categoryOf = (tool) => CATEGORIES.find((c) => c.id === tool.category);

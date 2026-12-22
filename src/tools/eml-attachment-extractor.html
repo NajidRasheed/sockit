@@ -1,0 +1,21 @@
+<div class="panel">
+  <label for="file">Reported email <span class="hint">.eml file, read by your browser only: nothing is uploaded, opened or run</span></label>
+  <input type="file" id="file" accept=".eml,.txt,message/rfc822">
+  <label for="input">Or paste the raw message <span class="hint">headers, blank line, then the MIME body</span></label>
+  <textarea id="input" spellcheck="false" rows="8"></textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" data-sample="invoice">Invoice lure with attachments</button>
+  </div>
+  <p class="hint">Outlook: drag the message to a folder or use File › Save As to get an .eml. For Outlook .msg files, save as .eml first. Analyse live malware only inside an isolated VM.</p>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>What it does</h2>
+  <p>Users report phishing as attached .eml files. This tool opens the message the way a mail client would, without rendering anything: it walks the full MIME tree (multipart/mixed, alternative and related parts, and forwarded <code>message/rfc822</code> emails inside the message), decodes Base64 and quoted-printable content with the declared character set, and lists every attachment.</p>
+  <ul>
+    <li><strong>Headers:</strong> From, To, Subject, Date, Message-ID, Return-Path and Reply-To with encoded words (<code>=?utf-8?B?…?=</code>) decoded. Use the Email Header Analyzer for the full Received chain and SPF/DKIM/DMARC results.</li>
+    <li><strong>Attachments:</strong> file name (including RFC 2231 <code>filename*=</code>), declared type, size, MD5/SHA-1/SHA-256 with reputation links, the true type from magic bytes, and flags for risky types such as HTML/SVG, disk images, shortcuts, OneNote, scripts, executables, macro-enabled Office files and archives (with the names inside ZIPs, and password protection).</li>
+    <li><strong>Bodies:</strong> plain-text parts are shown as text; HTML parts go through the HTML Link Inspector checks so lying links, credential forms and hidden text stand out.</li>
+  </ul>
+  <p>“Save as .bin” downloads the decoded attachment with a <code>.bin</code> extension so it cannot be opened by an accidental double-click.</p>
+</section>

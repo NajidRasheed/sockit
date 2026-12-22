@@ -2,6 +2,7 @@
 
 export { copyText, toast } from "./site.js";
 import { copyText } from "./site.js";
+import { pivotsFor } from "./lib/pivots.js";
 
 /** h("div.cls", { attr }, ...children) */
 export function h(tag, attrs = {}, ...children) {
@@ -74,4 +75,15 @@ export function live(inputs, fn, ms = 120) {
     el.addEventListener("change", run);
   }
   fn();
+}
+
+/** Small row of reputation links for an indicator (see lib/pivots.js), or null when none apply. */
+export function pivotLinks(value, type) {
+  const links = pivotsFor(value, type);
+  if (!links.length) return null;
+  return h(
+    "span.pivots",
+    { title: "Opens in a new tab and sends this indicator to that site" },
+    links.map((l) => h("a.pivot", { href: l.url, target: "_blank", rel: "noopener noreferrer" }, l.name)),
+  );
 }

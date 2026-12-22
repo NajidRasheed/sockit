@@ -1,6 +1,6 @@
 import { defangIndicator } from "../lib/ioc.js";
 import { analyzeUrl, unwrapUrl } from "../lib/url.js";
-import { $, copyButton, empty, errorBox, findingsList, h, live } from "../ui.js";
+import { $, copyButton, empty, errorBox, findingsList, h, live, pivotLinks } from "../ui.js";
 
 const SAMPLE =
   "https://nam02.safelinks.protection.outlook.com/?url=" +
@@ -30,6 +30,7 @@ function render() {
       h("h2", {}, "Real destination"),
       h("pre.output", { id: "final" }, final),
       h("div.toolbar", {}, copyButton(final, "Copy URL"), copyButton(defangIndicator(final), "Copy defanged")),
+      h("p.hint", {}, "Check reputation: ", pivotLinks(final, "url"), " ", info.host ? pivotLinks(info.host, /^[\d.]+$/.test(info.host) ? "ipv4" : "domain") : null),
     ),
     h(
       "div.cols",
