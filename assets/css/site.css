@@ -596,3 +596,71 @@ dialog.palette li[aria-selected="true"] { background: var(--c-soft); outline: 1.
 }
 :root[data-theme="dark"] .pb-tile[aria-current="true"] { border-color: var(--c); box-shadow: inset 3px 0 0 var(--c); }
 .update-bar { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); z-index: 25; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; background: var(--surface); color: var(--text); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--ink); font-weight: 600; font-size: 0.9rem; max-width: calc(100% - 24px); }
+
+/* =====================================================================================
+   Calm skin: same identity (triad, category colours, case numbers), less visual noise.
+   Hairline borders and soft shadows at rest; a colour accent and lift only on hover.
+   ===================================================================================== */
+:root {
+  --soft-shadow: 0 1px 2px rgb(29 43 79 / 5%), 0 4px 16px rgb(29 43 79 / 6%);
+  --lift-shadow: 0 2px 6px rgb(29 43 79 / 8%), 0 14px 32px rgb(29 43 79 / 10%);
+  --float-shadow: 0 8px 28px rgb(20 26 40 / 18%), 0 2px 6px rgb(20 26 40 / 10%);
+  --grid: rgb(29 43 79 / 3.5%);
+}
+:root[data-theme="dark"] {
+  --text: #dde2ec; --ink: #e3e7f0; --muted: #9aa3b9; --grid: rgb(255 255 255 / 3%);
+  --soft-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 22%);
+  --lift-shadow: 0 2px 6px rgb(0 0 0 / 35%), 0 14px 32px rgb(0 0 0 / 35%);
+  --float-shadow: 0 10px 32px rgb(0 0 0 / 55%), 0 2px 8px rgb(0 0 0 / 35%);
+}
+body { line-height: 1.6; }
+
+/* big surfaces: hairline border, soft shadow, a thin colour cap instead of an offset block */
+.hero, .tool-head, .finder, .paste {
+  border: 1px solid var(--border); box-shadow: var(--soft-shadow);
+}
+.hero { border-top: 4px solid var(--lemon); }
+.tool-head { border-top: 4px solid var(--c); }
+.finder { border-top: 4px solid var(--sky); }
+.paste { border-top: 4px solid var(--coral); }
+.specs li { border: 1px solid var(--border); }
+.hero-actions .btn, .hero-actions button { border: 1px solid var(--border); box-shadow: var(--soft-shadow); }
+.hero-actions .btn.primary, .hero-actions button.primary { border-color: var(--accent); }
+.hero-actions .btn:hover, .hero-actions button:hover { transform: translateY(-1px); box-shadow: var(--lift-shadow); }
+
+/* division index */
+.index a { border: 1px solid var(--border); border-left: 4px solid var(--c); box-shadow: var(--soft-shadow); }
+.index a:hover { transform: translateY(-1px); box-shadow: var(--lift-shadow); }
+
+/* tool cards: pastel cap, no stripes, colour arrives on hover */
+.card { border: 1px solid var(--border); box-shadow: var(--soft-shadow); transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; }
+.card:hover, .card:focus-visible { transform: translateY(-3px); box-shadow: var(--lift-shadow); border-color: var(--c); }
+.card-band { background-color: var(--c-tint); background-image: none; border-bottom: 1px solid var(--border); border-top: 4px solid var(--c); padding: 12px 16px; }
+.card-icon { width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--border); box-shadow: none; background: var(--surface); }
+.card-icon .ico { width: 26px; height: 26px; }
+.card:hover .card-icon, .card:focus-visible .card-icon { transform: rotate(-4deg) scale(1.05); }
+.card-band .case { border: 1px solid var(--border); color: var(--muted); }
+.card-body { gap: 7px; }
+.head-icon { background: var(--c-soft); background-image: none; border: 1px solid var(--border); box-shadow: none; }
+.head-icon .ico { color: var(--c-ink); }
+
+/* chips and small controls */
+.finder-chip { border: 1px solid var(--border); box-shadow: none; }
+.finder-chip:hover { transform: translateY(-1px); box-shadow: var(--soft-shadow); border-color: var(--muted); }
+.finder-chip[aria-pressed="true"] { transform: none; box-shadow: none; }
+.theme-toggle, .kbd-btn { border: 1px solid var(--border); box-shadow: none; }
+.theme-toggle:hover { transform: none; box-shadow: var(--soft-shadow); border-color: var(--muted); }
+.stamp { border-width: 2px; opacity: 0.9; }
+
+/* side index */
+.side-tab { border: 1px solid var(--border); border-left: 0; box-shadow: var(--soft-shadow); }
+.drawer { border-right: 1px solid var(--border); box-shadow: var(--float-shadow); }
+.mini-card { border: 1px solid var(--border); box-shadow: none; }
+.mini-card:hover, .mini-card:focus-visible { border-color: var(--c); box-shadow: var(--soft-shadow); }
+.triad-cards section { border: 1px solid var(--border); border-top: 4px solid var(--c); box-shadow: var(--soft-shadow); }
+
+/* floating layers */
+.case-fab { border: 1px solid rgb(29 43 79 / 25%); box-shadow: var(--float-shadow); }
+.case-panel, dialog.palette, .sendto-menu, .update-bar { border: 1px solid var(--border); box-shadow: var(--float-shadow); }
+details.sendto > summary { border-color: var(--border); }
+.attack-tag { border-color: var(--border); }
