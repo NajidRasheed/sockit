@@ -51,7 +51,7 @@ export const TOOLS = [
     description: "Test patterns for SIEM searches and parsers with live highlighting and capture groups." },
   // ---- Reference & network
   { slug: "windows-event-lookup", job: "Event ID → meaning & next step", finds: ["log"], name: "Windows Event & Code Lookup", category: "reference", featured: true,
-    description: "Security, System, Sysmon and PowerShell event IDs, logon types, 4625 failure codes and Kerberos codes." },
+    description: "670 Windows event IDs across Security, Sysmon, Defender, RDP, Task Scheduler, WinRM and more, plus logon types and failure codes." },
   { slug: "port-reference", job: "Port number → service & risk", finds: ["ip","log"], name: "Port Reference", category: "reference",
     description: "What runs on a port and why it matters: RDP, SMB, WinRM, Cobalt Strike defaults and more." },
   { slug: "cvss-calculator", job: "Metrics → severity score", finds: ["report"], name: "CVSS 3.1 Calculator", category: "reference",

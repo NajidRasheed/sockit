@@ -15,6 +15,12 @@
         <option>Kerberos encryption</option>
       </select>
     </div>
+    <div>
+      <label for="source">Log</label>
+      <select id="source">
+        <option value="">All logs</option>
+      </select>
+    </div>
   </div>
 </div>
 <div class="panel">
@@ -28,5 +34,5 @@
 </div>
 <section class="about-tool">
   <h2>Coverage</h2>
-  <p>The Windows Security, System, PowerShell, Defender and Sysmon events that matter most in triage, plus logon types, the 4625 / 4776 status and sub-status codes, and Kerberos result and encryption codes. Each entry says what to look at next. Several assume the right audit policy is enabled: process command lines (4688) and object access (4663) are off by default.</p>
+  <p>About 670 entries: the whole Windows Security audit set (logons, Kerberos, accounts and groups, AD changes and replication, AD CS, object access, policy and firewall changes, USB devices), every Sysmon event, Microsoft Defender, PowerShell, AppLocker and WDAC, plus System, Application, Task Scheduler, RDP, WinRM, WMI, BITS, DNS, SMB, NTLM, Directory Service, print and Group Policy logs. Also logon types, 4625 / 4776 status codes and Kerberos result and encryption codes. Use the Log filter to browse one log. Each entry says what to look at next. Many events need the matching audit policy or log enabled first: process command lines (4688), object access (4663) and DS changes (5136) are off by default.</p>
 </section>

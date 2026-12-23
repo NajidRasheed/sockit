@@ -1,12 +1,13 @@
-import { ENTRIES, searchEntries } from "../lib/winref.js";
+import { ENTRIES, SOURCES, searchEntries } from "../lib/winref.js";
 import { $, attackTag, h, live } from "../ui.js";
 
 // Allow deep links: ?q=4625
 const params = new URLSearchParams(location.search);
 if (params.get("q")) $("#q").value = params.get("q");
+$("#source").append(...SOURCES.map((s) => h("option", {}, s)));
 
 function render() {
-  const rows = searchEntries($("#q").value, $("#kind").value);
+  const rows = searchEntries($("#q").value, $("#kind").value, $("#source").value);
   $("#count").textContent = `${rows.length} of ${ENTRIES.length} entries`;
   $("#rows").replaceChildren(
     ...(rows.length
@@ -24,4 +25,4 @@ function render() {
   );
 }
 
-live([$("#q"), $("#kind")], render, 80);
+live([$("#q"), $("#kind"), $("#source")], render, 80);

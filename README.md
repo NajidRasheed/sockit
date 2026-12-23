@@ -116,7 +116,7 @@ Event IDs, ports, subnets and CVSS scores, without leaving the console.
 
 | Tool | In → out | What it does |
 |---|---|---|
-| [Windows Event & Code Lookup](https://najidrasheed.github.io/sockit/tools/windows-event-lookup/) | `Event ID → meaning & next step` | Security, System, Sysmon and PowerShell event IDs, logon types, 4625 failure codes and Kerberos codes. |
+| [Windows Event & Code Lookup](https://najidrasheed.github.io/sockit/tools/windows-event-lookup/) | `Event ID → meaning & next step` | 670 Windows event IDs across Security, Sysmon, Defender, RDP, Task Scheduler, WinRM and more, plus logon types and failure codes. |
 | [Port Reference](https://najidrasheed.github.io/sockit/tools/port-reference/) | `Port number → service & risk` | What runs on a port and why it matters: RDP, SMB, WinRM, Cobalt Strike defaults and more. |
 | [CVSS 3.1 Calculator](https://najidrasheed.github.io/sockit/tools/cvss-calculator/) | `Metrics → severity score` | Score a vulnerability from its metrics or vector string, with FIRST-exact rounding. |
 | [Subnet & IP Calculator](https://najidrasheed.github.io/sockit/tools/subnet-calculator/) | `CIDR → range & IP type` | Network, broadcast and host range for a CIDR, and whether an IP is private, public or reserved. |

@@ -1,5 +1,10 @@
 // Windows event IDs, logon types and failure codes a SOC analyst looks up every day.
-// Each entry: { kind, code, source, name, detail, check }
+// Each entry: { kind, code, source, name, detail, check, attack? }
+// The core list is below; the larger per-log packs live in ./winev/*.js.
+import securityAccounts from "./winev/security-accounts.js";
+import securitySystem from "./winev/security-system.js";
+import sysmonDefender from "./winev/sysmon-defender.js";
+import channels from "./winev/channels.js";
 
 const ev = (code, source, name, detail, check = "") => ({ kind: "Event ID", code: String(code), source, name, detail, check });
 const code = (kind, value, name, detail, check = "") => ({ kind, code: value, source: "", name, detail, check });
@@ -111,6 +116,22 @@ export const ENTRIES = [
   code("Kerberos encryption", "0x11", "AES128-CTS-HMAC-SHA1-96", "", ""),
 ];
 
+// Merge the packs; the core list wins when a pack repeats a source + code.
+{
+  const seen = new Set(ENTRIES.map((e) => `${e.kind}|${e.source}|${e.code}`));
+  for (const [id, source, name, detail = "", check = "", attack] of [...securityAccounts, ...securitySystem, ...sysmonDefender, ...channels]) {
+    const e = ev(id, source, name, detail, check);
+    const key = `${e.kind}|${e.source}|${e.code}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (attack) e.attack = attack;
+    ENTRIES.push(e);
+  }
+}
+
+/** Logs that have event IDs, for the page's log filter, most-used first. */
+export const SOURCES = [...new Set(ENTRIES.filter((e) => e.kind === "Event ID").map((e) => e.source))];
+
 // ATT&CK techniques an entry most often points to, keyed by "source|code" (or "kind|code" for reference codes).
 const ATTACK = {
   "Security|4625": "T1110",
@@ -144,10 +165,11 @@ for (const e of ENTRIES) {
 }
 
 /** Case-insensitive search over code, name, detail and source. */
-export function searchEntries(query, kind = "") {
+export function searchEntries(query, kind = "", source = "") {
   const q = String(query).trim().toLowerCase();
   return ENTRIES.filter((e) => {
     if (kind && e.kind !== kind) return false;
+    if (source && e.source !== source) return false;
     if (!q) return true;
     if (e.code.toLowerCase() === q) return true;
     return [e.code, e.name, e.detail, e.source, e.check, e.attack ?? ""].join(" ").toLowerCase().includes(q);
