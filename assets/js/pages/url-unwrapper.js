@@ -1,10 +1,10 @@
 import { defangIndicator } from "../lib/ioc.js";
 import { analyzeUrl, unwrapUrl } from "../lib/url.js";
-import { $, copyButton, empty, errorBox, findingsList, h, live, pivotLinks } from "../ui.js";
+import { $, copyButton, empty, errorBox, findingsList, h, iocActions, live, ticketButton } from "../ui.js";
 
 const SAMPLE =
   "https://nam02.safelinks.protection.outlook.com/?url=" +
-  encodeURIComponent("https://urldefense.com/v3/__https://login-microsoftonline.support/common/oauth2*authorize?client=x__;Lw!!AbC123!xyz$") +
+  encodeURIComponent("https://urldefense.com/v3/__https://login-acmecloud.support.example/common/oauth2*authorize?client=x__;Lw!!AbC123!xyz$") +
   "&data=05%7C02%7Cj.doe%40corp.example&reserved=0";
 
 function render() {
@@ -29,8 +29,9 @@ function render() {
       {},
       h("h2", {}, "Real destination"),
       h("pre.output", { id: "final" }, final),
-      h("div.toolbar", {}, copyButton(final, "Copy URL"), copyButton(defangIndicator(final), "Copy defanged")),
-      h("p.hint", {}, "Check reputation: ", pivotLinks(final, "url"), " ", info.host ? pivotLinks(info.host, /^[\d.]+$/.test(info.host) ? "ipv4" : "domain") : null),
+      h("div.toolbar", {}, copyButton(final, "Copy URL"), copyButton(defangIndicator(final), "Copy defanged"), h("span.spacer"), ticketButton(() => ticket(final, info, steps))),
+      h("p.hint", {}, "URL: ", iocActions(final, "url")),
+      info.host ? h("p.hint", {}, `Host ${info.host}: `, iocActions(info.host.replace(/^\[|\]$/g, ""), hostType(info.host))) : null,
     ),
     h(
       "div.cols",
@@ -48,6 +49,19 @@ function render() {
     ),
     h("div.panel", {}, h("h2", {}, `Unwrapping (${steps.length} layer${steps.length === 1 ? "" : "s"})`), chain),
   );
+}
+
+const hostType = (host) => (/^[\d.]+$/.test(host) ? "ipv4" : host.startsWith("[") ? "ipv6" : "domain");
+
+function ticket(final, info, steps) {
+  const high = info.flags.filter((f) => f.severity === "high").length;
+  const medium = info.flags.filter((f) => f.severity === "medium").length;
+  const verdict = high ? "High-risk link" : medium ? "Suspicious link" : "No strong risk signals";
+  return {
+    summary: `${verdict}: real destination ${info.host}${steps.length ? ` (unwrapped ${steps.length} layer${steps.length === 1 ? "" : "s"}: ${steps.map((s) => s.via).join(" → ")})` : ""}`,
+    findings: info.flags.map((f) => ({ ...f, title: f.message })),
+    iocs: [{ type: "url", value: final }, info.host && { type: hostType(info.host), value: info.host.replace(/^\[|\]$/g, "") }].filter(Boolean),
+  };
 }
 
 $("#sample").addEventListener("click", () => { $("#input").value = SAMPLE; render(); });

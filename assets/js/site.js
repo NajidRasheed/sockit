@@ -1,6 +1,8 @@
 // Site-wide behaviour: tool search ("/" to focus) and copy buttons.
 
-import { TOOLS } from "./tools.js";
+import { TOOLS, CATEGORIES } from "./tools.js";
+import { applyHandoff } from "./handoff.js";
+import { setupCasePanel } from "./case.js";
 
 const root = document.body.dataset.root ?? "./";
 
@@ -163,6 +165,131 @@ function setupTheme() {
   sync();
 }
 
+function saveFile(filename, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Ctrl+K / Cmd+K command palette: jump to any tool by name, job or what it takes, plus a few site actions.
+export function rankTools(query, tools = TOOLS) {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return tools.filter((t) => t.featured).concat(tools.filter((t) => !t.featured));
+  const cat = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.name]));
+  return tools
+    .map((t) => {
+      const name = t.name.toLowerCase();
+      const hay = `${name} ${t.job} ${t.description} ${t.finds.join(" ")} ${cat[t.category]} ${t.slug}`.toLowerCase();
+      if (!words.every((w) => hay.includes(w))) return null;
+      const q = words.join(" ");
+      const score = (name.startsWith(q) ? 4 : 0) + (name.includes(q) ? 2 : 0) + words.filter((w) => name.includes(w)).length + (t.featured ? 0.5 : 0);
+      return { t, score };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.score - a.score)
+    .map((x) => x.t);
+}
+
+function setupPalette(casePanel) {
+  const dialog = document.createElement("dialog");
+  dialog.className = "palette";
+  dialog.setAttribute("aria-label", "Jump to a tool");
+  const input = document.createElement("input");
+  input.type = "search";
+  input.placeholder = "Jump to a tool or action…";
+  input.autocomplete = "off";
+  input.setAttribute("role", "combobox");
+  input.setAttribute("aria-controls", "palette-list");
+  input.setAttribute("aria-expanded", "true");
+  const list = document.createElement("ul");
+  list.id = "palette-list";
+  list.setAttribute("role", "listbox");
+  const foot = document.createElement("p");
+  foot.className = "palette-foot";
+  foot.textContent = "↑↓ to move · Enter to open · Esc to close · / search · C case notebook";
+  dialog.append(input, list, foot);
+  document.body.append(dialog);
+
+  const actions = [
+    { name: "Paste anything: detect and route", job: "home page", run: () => (location.href = `${root}#paste`) },
+    { name: "Open the case notebook", job: "collected findings and IOCs", run: () => casePanel.open() },
+    { name: "Switch light / dark theme", job: "theme", run: () => document.getElementById("theme-toggle")?.click() },
+    { name: "Browse all tools", job: `${TOOLS.length} tools by division`, run: () => (location.href = `${root}#tools`) },
+  ];
+  let rows = [];
+  let active = 0;
+
+  const render = () => {
+    const q = input.value.trim().toLowerCase();
+    const acts = actions.filter((a) => !q || `${a.name} ${a.job}`.toLowerCase().includes(q));
+    rows = [...rankTools(q).slice(0, 9).map((t) => ({ name: t.name, job: t.job, run: () => (location.href = `${root}tools/${t.slug}/`) })), ...acts];
+    active = Math.min(active, Math.max(rows.length - 1, 0));
+    list.replaceChildren(
+      ...rows.map((r, i) => {
+        const li = document.createElement("li");
+        li.id = `pal-${i}`;
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", String(i === active));
+        const b = document.createElement("strong");
+        b.textContent = r.name;
+        const small = document.createElement("small");
+        small.textContent = r.job;
+        li.append(b, small);
+        li.addEventListener("click", () => { dialog.close(); r.run(); });
+        li.addEventListener("mousemove", () => { active = i; highlight(); });
+        return li;
+      }),
+    );
+    if (!rows.length) {
+      const li = document.createElement("li");
+      li.className = "hint";
+      li.textContent = "Nothing matches";
+      list.append(li);
+    }
+    highlight();
+  };
+  const highlight = () => {
+    [...list.children].forEach((li, i) => li.setAttribute("aria-selected", String(i === active)));
+    input.setAttribute("aria-activedescendant", rows.length ? `pal-${active}` : "");
+    list.children[active]?.scrollIntoView({ block: "nearest" });
+  };
+  input.addEventListener("input", () => { active = 0; render(); });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" && rows.length) { active = (active + 1) % rows.length; highlight(); e.preventDefault(); }
+    else if (e.key === "ArrowUp" && rows.length) { active = (active - 1 + rows.length) % rows.length; highlight(); e.preventDefault(); }
+    else if (e.key === "Enter" && rows[active]) { e.preventDefault(); dialog.close(); rows[active].run(); }
+  });
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  const open = () => {
+    if (dialog.open) return dialog.close();
+    input.value = "";
+    active = 0;
+    render();
+    dialog.showModal();
+    input.focus();
+  };
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); open(); }
+  });
+  for (const k of document.querySelectorAll("[data-palette-open]")) k.addEventListener("click", open);
+}
+
+// Offline use: a service worker caches the whole site on first visit, so it keeps working with no network.
+function registerOffline() {
+  if (!("serviceWorker" in navigator) || !/^(https:|http:\/\/(localhost|127\.0\.0\.1))/.test(location.href)) return;
+  navigator.serviceWorker.register(`${root}sw.js`, { scope: root }).catch(() => { /* offline mode is a bonus; ignore failures */ });
+}
+
 setupSearch();
 setupDrawer();
 setupTheme();
+const casePanel = setupCasePanel({ copyText, download: saveFile });
+setupPalette(casePanel);
+registerOffline();
+// Page scripts are modules that run after this one; take any hand-off once they have wired their inputs.
+document.addEventListener("DOMContentLoaded", applyHandoff);

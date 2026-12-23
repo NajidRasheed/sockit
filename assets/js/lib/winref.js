@@ -111,6 +111,38 @@ export const ENTRIES = [
   code("Kerberos encryption", "0x11", "AES128-CTS-HMAC-SHA1-96", "", ""),
 ];
 
+// ATT&CK techniques an entry most often points to, keyed by "source|code" (or "kind|code" for reference codes).
+const ATTACK = {
+  "Security|4625": "T1110",
+  "Security|4720": "T1136",
+  "Security|4728": "T1098",
+  "Security|4732": "T1098",
+  "Security|4756": "T1098",
+  "Security|4769": "T1558.003",
+  "Security|4771": "T1110",
+  "Security|4697": "T1543.003",
+  "Security|4698": "T1053.005",
+  "Security|4702": "T1053.005",
+  "Security|4719": "T1562.002",
+  "Security|5140": "T1021.002",
+  "Security|5145": "T1021.002",
+  "Security|1102": "T1070.001",
+  "System|7045": "T1543.003",
+  "System|104": "T1070.001",
+  "PowerShell/Operational|4104": "T1059.001",
+  "Windows PowerShell|400": "T1059.001",
+  "Defender/Operational|5001": "T1562.001",
+  "Defender/Operational|5007": "T1562.001",
+  "Sysmon|8": "T1055",
+  "Sysmon|10": "T1003.001",
+  "Kerberos code|0x18": "T1110",
+  "Kerberos encryption|0x17": "T1558.003",
+};
+for (const e of ENTRIES) {
+  const id = ATTACK[`${e.source || e.kind}|${e.code}`];
+  if (id) e.attack = id;
+}
+
 /** Case-insensitive search over code, name, detail and source. */
 export function searchEntries(query, kind = "") {
   const q = String(query).trim().toLowerCase();
@@ -118,6 +150,6 @@ export function searchEntries(query, kind = "") {
     if (kind && e.kind !== kind) return false;
     if (!q) return true;
     if (e.code.toLowerCase() === q) return true;
-    return [e.code, e.name, e.detail, e.source, e.check].join(" ").toLowerCase().includes(q);
+    return [e.code, e.name, e.detail, e.source, e.check, e.attack ?? ""].join(" ").toLowerCase().includes(q);
   }).sort((a, b) => Number(b.code.toLowerCase() === q) - Number(a.code.toLowerCase() === q));
 }

@@ -93,7 +93,7 @@ export function analyzeHeaders(raw) {
   const origin = hops.find((h) => h.ipKind === "public") ?? null;
 
   const findings = [];
-  const add = (severity, title, detail) => findings.push({ severity, title, detail });
+  const add = (severity, title, detail, attack) => findings.push(attack ? { severity, title, detail, attack } : { severity, title, detail });
 
   if (!headers.length) add("high", "No headers found", "Paste the full header block, starting at the first header line.");
   for (const [mech, result] of Object.entries(auth)) {
@@ -109,15 +109,15 @@ export function analyzeHeaders(raw) {
   }
   if (from.domain && replyTo?.domain && orgDomain(from.domain) !== orgDomain(replyTo.domain)) {
     add("high", "Reply-To points to a different domain",
-      `Replies go to ${replyTo.address}, not ${from.address}. A classic BEC / phishing trick.`);
+      `Replies go to ${replyTo.address}, not ${from.address}. A classic BEC / phishing trick.`, "T1656");
   }
   const displayEmail = from.display.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)?.[0];
   if (displayEmail && displayEmail.toLowerCase() !== from.address.toLowerCase()) {
     add("high", "Display name contains a different address",
-      `The name shows "${displayEmail}" but the real sender is ${from.address}.`);
+      `The name shows "${displayEmail}" but the real sender is ${from.address}.`, "T1656");
   }
   if (from.domain.startsWith("xn--") || from.domain.includes(".xn--")) {
-    add("medium", "Sender domain uses punycode", `${from.domain} may imitate another domain with look-alike characters.`);
+    add("medium", "Sender domain uses punycode", `${from.domain} may imitate another domain with look-alike characters.`, "T1583.001");
   }
   const msgId = get(headers, "message-id").match(/@([^>\s]+)/)?.[1]?.toLowerCase();
   if (msgId && from.domain && orgDomain(msgId) !== orgDomain(from.domain)) {

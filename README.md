@@ -4,19 +4,22 @@
 
 # SOCkit
 
-**The SOC analyst's field kit.** 42 free tools for alert triage that run entirely in your browser,<br>
+**The SOC analyst's field kit.** 45 free tools for alert triage that run entirely in your browser,<br>
 so the emails, logs and payloads you paste **never leave your machine**.
 
 ### [▶ Open SOCkit](https://najidrasheed.github.io/sockit/)
 
 [![Build and deploy](https://github.com/NajidRasheed/sockit/actions/workflows/deploy.yml/badge.svg)](https://github.com/NajidRasheed/sockit/actions/workflows/deploy.yml)
-![Tools](https://img.shields.io/badge/tools-42-ff7a59)
-![Tests](https://img.shields.io/badge/tests-137%20passing-2fd3a0)
+![Tools](https://img.shields.io/badge/tools-45-ff7a59)
+![Tests](https://img.shields.io/badge/tests-213%20passing-2fd3a0)
 ![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-4b9bff)
 ![Uploads](https://img.shields.io/badge/uploads-0%20(CSP--enforced)-9b7bff)
+![Offline](https://img.shields.io/badge/works-offline%20(PWA)-1d2b4f)
 [![License: MIT](https://img.shields.io/badge/license-MIT-ffd23f)](LICENSE)
 
-<img src="docs/screenshots/home-light.jpg" alt="SOCkit home page: the CIA triad hero, five tool divisions and the 'What are you holding?' finder" width="100%">
+<img src="docs/screenshots/demo.gif" alt="Demo: pasting email headers into SOCkit, opening the suggested Email Header Analyzer, adding findings to the case notebook and sending the case to the Incident Note Builder" width="100%">
+
+<sub>Paste → right tool → + Case → ticket note. All in the browser.</sub>
 
 </div>
 
@@ -26,14 +29,19 @@ so the emails, logs and payloads you paste **never leave your machine**.
 
 A SOC shift is full of small, urgent jobs: unwrap a Safe Links URL, decode an `-EncodedCommand` blob, read a phishing email's headers, look up what a 4625 `0xC000006A` means. The usual answer is a dozen random websites, and many of them log whatever you paste. That might be a customer's email, an internal hostname or a live credential.
 
-SOCkit puts those jobs in one place that **can't** see your data:
+SOCkit puts those jobs in one place that **can't** see your data, and joins them into one workflow:
 
 - 🔒 **Paste-safe by design.** Every page ships `Content-Security-Policy: connect-src 'none'`, so the browser itself blocks every network request. It's enforced, not just promised.
+- 📋 **Paste anything.** Drop in an alert, raw headers, a `.eml`, a log line, a hash or an obfuscated command. SOCkit recognises it and opens the right tool with the text already filled in.
+- 🔗 **Tools that talk to each other.** Every indicator has **Send to** (hunt query, defang, decoder…) and **+ Case**. The case notebook collects findings from every tool and becomes one plain-text ticket note for ServiceNow or Jira, or goes straight into the Incident Note Builder.
+- 🧩 **ATT&CK on every finding.** Encoded PowerShell, password spray, MFA fatigue, double extensions, log clearing and more are tagged with their technique ID, one click from the ATT&CK lookup.
+- ✈️ **Works offline.** Install it as an app; a service worker keeps every tool working on an air-gapped jump box.
+- ⌨️ **Keyboard first.** `Ctrl K` jumps to any tool, `/` searches, `C` opens the case.
 - 🎯 **Built for triage, not general dev work.** LOLBins, Safe Links, DMARC, AADSTS sign-in errors, 4625 codes, LSASS access masks, YARA, ATT&CK: the things that actually show up in an analyst's queue.
 - 🔎 **One click from indicator to reputation.** IPs, domains, URLs, hashes and CVEs get VirusTotal, AbuseIPDB, urlscan, MalwareBazaar and NVD links. They're plain links, so an indicator only leaves your machine when you click one.
 - 📨 **Built for the phishing queue.** Open a reported `.eml`, hash its attachments, expose lying links in the HTML, then turn the IOCs into Sentinel, Splunk and Elastic hunt queries.
 - 🧭 **Find the tool by what's on your desk.** Pick *an email*, *a file*, *a command*… and SOCkit shows only the tools for it.
-- 🧪 **Tested against reference implementations.** 137 unit tests. The CVSS scores match FIRST's published examples, and the certificate parser is checked field by field against Node's own X.509 parser.
+- 🧪 **Tested against reference implementations.** 213 unit tests. The CVSS scores match FIRST's published examples, and the certificate parser is checked field by field against Node's own X.509 parser.
 - 🪶 **Zero install, zero accounts, zero runtime dependencies.** Static files, plain JavaScript, light and dark themes.
 
 ## Screenshots
@@ -41,8 +49,10 @@ SOCkit puts those jobs in one place that **can't** see your data:
 | Find tools by what you're holding | Phishing header analysis |
 |---|---|
 | <img src="docs/screenshots/finder-dark.jpg" alt="The 'What are you holding?' finder showing six tools for a file, in dark mode"> | <img src="docs/screenshots/email-header-analyzer.jpg" alt="Email Header Analyzer flagging SPF and DMARC failures, a Reply-To mismatch and display-name spoofing"> |
-| **Dark mode, CIA-triad home** | **Every tool is one click from anywhere** |
-| <img src="docs/screenshots/home-dark.jpg" alt="SOCkit home page in dark mode"> | The **▲ All tools** tab on the left edge slides out an index of every tool, and `/` focuses search on any page. |
+| **Dark mode, CIA-triad home** | **Light mode** |
+| <img src="docs/screenshots/home-dark.jpg" alt="SOCkit home page in dark mode"> | <img src="docs/screenshots/home-light.jpg" alt="SOCkit home page in light mode"> |
+
+Every tool is one click from anywhere: the **▲ All tools** tab on the left edge slides out an index, `/` focuses search and `Ctrl K` opens the command palette.
 
 ## The tools
 
@@ -52,15 +62,15 @@ SOCkit puts those jobs in one place that **can't** see your data:
 | You have… | Reach for |
 |---|---|
 | **An email** | [IOC Extractor](https://najidrasheed.github.io/sockit/tools/ioc-extractor/) · [Email Header Analyzer](https://najidrasheed.github.io/sockit/tools/email-header-analyzer/) · [URL Unwrapper & Analyzer](https://najidrasheed.github.io/sockit/tools/url-unwrapper/) · [Punycode & Homoglyph Checker](https://najidrasheed.github.io/sockit/tools/homoglyph-checker/) · [Look-alike Domain Generator](https://najidrasheed.github.io/sockit/tools/lookalike-domains/) · [SPF, DKIM & DMARC Record Checker](https://najidrasheed.github.io/sockit/tools/spf-dmarc-checker/) · [Hidden Character Detector](https://najidrasheed.github.io/sockit/tools/hidden-character-detector/) · [Hunt Query Generator](https://najidrasheed.github.io/sockit/tools/hunt-query-generator/) · [Phishing HTML Link Inspector](https://najidrasheed.github.io/sockit/tools/html-link-inspector/) · [EML Attachment Extractor](https://najidrasheed.github.io/sockit/tools/eml-attachment-extractor/) |
-| **A URL or domain** | [IOC Extractor](https://najidrasheed.github.io/sockit/tools/ioc-extractor/) · [URL Unwrapper & Analyzer](https://najidrasheed.github.io/sockit/tools/url-unwrapper/) · [Punycode & Homoglyph Checker](https://najidrasheed.github.io/sockit/tools/homoglyph-checker/) · [Look-alike Domain Generator](https://najidrasheed.github.io/sockit/tools/lookalike-domains/) · [Defang / Refang](https://najidrasheed.github.io/sockit/tools/defang/) · [Security Headers Checker](https://najidrasheed.github.io/sockit/tools/security-headers/) · [IP Obfuscation Converter](https://najidrasheed.github.io/sockit/tools/ip-obfuscation-converter/) · [DGA Domain Scorer](https://najidrasheed.github.io/sockit/tools/dga-domain-scorer/) · [Certificate Decoder](https://najidrasheed.github.io/sockit/tools/certificate-decoder/) · [Hunt Query Generator](https://najidrasheed.github.io/sockit/tools/hunt-query-generator/) · [Phishing HTML Link Inspector](https://najidrasheed.github.io/sockit/tools/html-link-inspector/) |
-| **An IP address** | [IOC Extractor](https://najidrasheed.github.io/sockit/tools/ioc-extractor/) · [Defang / Refang](https://najidrasheed.github.io/sockit/tools/defang/) · [Port Reference](https://najidrasheed.github.io/sockit/tools/port-reference/) · [Subnet & IP Calculator](https://najidrasheed.github.io/sockit/tools/subnet-calculator/) · [IP Obfuscation Converter](https://najidrasheed.github.io/sockit/tools/ip-obfuscation-converter/) · [IOC List Compare](https://najidrasheed.github.io/sockit/tools/list-compare/) · [Hunt Query Generator](https://najidrasheed.github.io/sockit/tools/hunt-query-generator/) |
+| **A URL or domain** | [IOC Extractor](https://najidrasheed.github.io/sockit/tools/ioc-extractor/) · [URL Unwrapper & Analyzer](https://najidrasheed.github.io/sockit/tools/url-unwrapper/) · [Punycode & Homoglyph Checker](https://najidrasheed.github.io/sockit/tools/homoglyph-checker/) · [Look-alike Domain Generator](https://najidrasheed.github.io/sockit/tools/lookalike-domains/) · [Defang / Refang](https://najidrasheed.github.io/sockit/tools/defang/) · [Security Headers Checker](https://najidrasheed.github.io/sockit/tools/security-headers/) · [IP Obfuscation Converter](https://najidrasheed.github.io/sockit/tools/ip-obfuscation-converter/) · [DGA Domain Scorer](https://najidrasheed.github.io/sockit/tools/dga-domain-scorer/) · [Certificate Decoder](https://najidrasheed.github.io/sockit/tools/certificate-decoder/) · [Hunt Query Generator](https://najidrasheed.github.io/sockit/tools/hunt-query-generator/) · [Phishing HTML Link Inspector](https://najidrasheed.github.io/sockit/tools/html-link-inspector/) · [Web Access Log Analyzer](https://najidrasheed.github.io/sockit/tools/web-log-analyzer/) |
+| **An IP address** | [IOC Extractor](https://najidrasheed.github.io/sockit/tools/ioc-extractor/) · [Defang / Refang](https://najidrasheed.github.io/sockit/tools/defang/) · [Port Reference](https://najidrasheed.github.io/sockit/tools/port-reference/) · [Subnet & IP Calculator](https://najidrasheed.github.io/sockit/tools/subnet-calculator/) · [IP Obfuscation Converter](https://najidrasheed.github.io/sockit/tools/ip-obfuscation-converter/) · [IOC List Compare](https://najidrasheed.github.io/sockit/tools/list-compare/) · [Hunt Query Generator](https://najidrasheed.github.io/sockit/tools/hunt-query-generator/) · [Web Access Log Analyzer](https://najidrasheed.github.io/sockit/tools/web-log-analyzer/) |
 | **A file** | [File Inspector](https://najidrasheed.github.io/sockit/tools/file-inspector/) · [Hash Generator](https://najidrasheed.github.io/sockit/tools/hash-generator/) · [XOR Brute-forcer](https://najidrasheed.github.io/sockit/tools/xor-bruteforcer/) · [Certificate Decoder](https://najidrasheed.github.io/sockit/tools/certificate-decoder/) · [Hex Viewer](https://najidrasheed.github.io/sockit/tools/hex-viewer/) · [YARA Rule Builder](https://najidrasheed.github.io/sockit/tools/yara-rule-builder/) · [Hunt Query Generator](https://najidrasheed.github.io/sockit/tools/hunt-query-generator/) · [EML Attachment Extractor](https://najidrasheed.github.io/sockit/tools/eml-attachment-extractor/) |
-| **A command or script** | [PowerShell Decoder](https://najidrasheed.github.io/sockit/tools/powershell-decoder/) · [Decoder Workbench](https://najidrasheed.github.io/sockit/tools/decoder/) · [Regex Tester](https://najidrasheed.github.io/sockit/tools/regex-tester/) · [LOLBin Command Explainer](https://najidrasheed.github.io/sockit/tools/lolbin-explainer/) · [Hidden Character Detector](https://najidrasheed.github.io/sockit/tools/hidden-character-detector/) · [XOR Brute-forcer](https://najidrasheed.github.io/sockit/tools/xor-bruteforcer/) |
-| **A log or event** | [IOC Extractor](https://najidrasheed.github.io/sockit/tools/ioc-extractor/) · [Log Event Parser](https://najidrasheed.github.io/sockit/tools/log-parser/) · [Timestamp Converter](https://najidrasheed.github.io/sockit/tools/timestamp-converter/) · [User-Agent Parser](https://najidrasheed.github.io/sockit/tools/user-agent-parser/) · [Regex Tester](https://najidrasheed.github.io/sockit/tools/regex-tester/) · [Windows Event & Code Lookup](https://najidrasheed.github.io/sockit/tools/windows-event-lookup/) · [Port Reference](https://najidrasheed.github.io/sockit/tools/port-reference/) · [LOLBin Command Explainer](https://najidrasheed.github.io/sockit/tools/lolbin-explainer/) · [DGA Domain Scorer](https://najidrasheed.github.io/sockit/tools/dga-domain-scorer/) · [JSON / CSV Converter](https://najidrasheed.github.io/sockit/tools/json-csv-converter/) · [MITRE ATT&CK Lookup](https://najidrasheed.github.io/sockit/tools/mitre-attack-lookup/) · [Windows SID Decoder](https://najidrasheed.github.io/sockit/tools/sid-lookup/) · [UserAccountControl Decoder](https://najidrasheed.github.io/sockit/tools/uac-decoder/) · [Access Mask Decoder](https://najidrasheed.github.io/sockit/tools/access-mask-decoder/) · [Timeline Builder](https://najidrasheed.github.io/sockit/tools/timeline-builder/) · [Entra ID Sign-in Error Lookup](https://najidrasheed.github.io/sockit/tools/entra-signin-errors/) · [Hunt Query Generator](https://najidrasheed.github.io/sockit/tools/hunt-query-generator/) |
+| **A command or script** | [PowerShell Decoder](https://najidrasheed.github.io/sockit/tools/powershell-decoder/) · [Decoder Workbench](https://najidrasheed.github.io/sockit/tools/decoder/) · [Regex Tester](https://najidrasheed.github.io/sockit/tools/regex-tester/) · [LOLBin Command Explainer](https://najidrasheed.github.io/sockit/tools/lolbin-explainer/) · [Hidden Character Detector](https://najidrasheed.github.io/sockit/tools/hidden-character-detector/) · [XOR Brute-forcer](https://najidrasheed.github.io/sockit/tools/xor-bruteforcer/) · [CMD De-obfuscator](https://najidrasheed.github.io/sockit/tools/cmd-deobfuscator/) · [Linux Command Explainer](https://najidrasheed.github.io/sockit/tools/linux-command-explainer/) |
+| **A log or event** | [IOC Extractor](https://najidrasheed.github.io/sockit/tools/ioc-extractor/) · [Log Event Parser](https://najidrasheed.github.io/sockit/tools/log-parser/) · [Timestamp Converter](https://najidrasheed.github.io/sockit/tools/timestamp-converter/) · [User-Agent Parser](https://najidrasheed.github.io/sockit/tools/user-agent-parser/) · [Regex Tester](https://najidrasheed.github.io/sockit/tools/regex-tester/) · [Windows Event & Code Lookup](https://najidrasheed.github.io/sockit/tools/windows-event-lookup/) · [Port Reference](https://najidrasheed.github.io/sockit/tools/port-reference/) · [LOLBin Command Explainer](https://najidrasheed.github.io/sockit/tools/lolbin-explainer/) · [DGA Domain Scorer](https://najidrasheed.github.io/sockit/tools/dga-domain-scorer/) · [JSON / CSV Converter](https://najidrasheed.github.io/sockit/tools/json-csv-converter/) · [MITRE ATT&CK Lookup](https://najidrasheed.github.io/sockit/tools/mitre-attack-lookup/) · [Windows SID Decoder](https://najidrasheed.github.io/sockit/tools/sid-lookup/) · [UserAccountControl Decoder](https://najidrasheed.github.io/sockit/tools/uac-decoder/) · [Access Mask Decoder](https://najidrasheed.github.io/sockit/tools/access-mask-decoder/) · [Timeline Builder](https://najidrasheed.github.io/sockit/tools/timeline-builder/) · [Entra ID Sign-in Error Lookup](https://najidrasheed.github.io/sockit/tools/entra-signin-errors/) · [Hunt Query Generator](https://najidrasheed.github.io/sockit/tools/hunt-query-generator/) · [Web Access Log Analyzer](https://najidrasheed.github.io/sockit/tools/web-log-analyzer/) · [Linux Command Explainer](https://najidrasheed.github.io/sockit/tools/linux-command-explainer/) |
 | **A token, hash or secret** | [Decoder Workbench](https://najidrasheed.github.io/sockit/tools/decoder/) · [JWT Decoder](https://najidrasheed.github.io/sockit/tools/jwt-decoder/) · [Timestamp Converter](https://najidrasheed.github.io/sockit/tools/timestamp-converter/) · [Hash Generator](https://najidrasheed.github.io/sockit/tools/hash-generator/) · [Password Generator](https://najidrasheed.github.io/sockit/tools/password-generator/) |
 | **A report to write** | [IOC Extractor](https://najidrasheed.github.io/sockit/tools/ioc-extractor/) · [Defang / Refang](https://najidrasheed.github.io/sockit/tools/defang/) · [CVSS 3.1 Calculator](https://najidrasheed.github.io/sockit/tools/cvss-calculator/) · [JSON / CSV Converter](https://najidrasheed.github.io/sockit/tools/json-csv-converter/) · [MITRE ATT&CK Lookup](https://najidrasheed.github.io/sockit/tools/mitre-attack-lookup/) · [Incident Note Builder](https://najidrasheed.github.io/sockit/tools/incident-note-builder/) · [Timeline Builder](https://najidrasheed.github.io/sockit/tools/timeline-builder/) · [YARA Rule Builder](https://najidrasheed.github.io/sockit/tools/yara-rule-builder/) · [IOC List Compare](https://najidrasheed.github.io/sockit/tools/list-compare/) · [Hunt Query Generator](https://najidrasheed.github.io/sockit/tools/hunt-query-generator/) |
 
-### DIV A · Phishing & triage (12)
+### DIV A · Phishing & triage (13)
 
 Pull indicators out of alerts and emails, unmask links and spot look-alike domains.
 
@@ -78,8 +88,9 @@ Pull indicators out of alerts and emails, unmask links and spot look-alike domai
 | [IP Obfuscation Converter](https://najidrasheed.github.io/sockit/tools/ip-obfuscation-converter/) | `Weird IP → real address` | Decode decimal, hex, octal and short-form IPs used to hide phishing URLs, and show every equivalent form. |
 | [DGA Domain Scorer](https://najidrasheed.github.io/sockit/tools/dga-domain-scorer/) | `Domains → randomness score` | Score domains for algorithmically generated randomness by entropy, digits and consonant runs. Bulk input. |
 | [Phishing HTML Link Inspector](https://najidrasheed.github.io/sockit/tools/html-link-inspector/) | `Email HTML → real link destinations` | Lists every link in email or page HTML with its real destination and flags lying links and credential forms. |
+| [Linux Command Explainer](https://najidrasheed.github.io/sockit/tools/linux-command-explainer/) | `Bash / auditd → what it does` | Explain bash one-liners and auditd EXECVE records part by part, and flag reverse shells, curl \| sh, Base64 payloads and persistence. |
 
-### DIV B · Decode & parse (9)
+### DIV B · Decode & parse (11)
 
 Peel back encoded payloads, tokens, timestamps and raw log events.
 
@@ -94,6 +105,8 @@ Peel back encoded payloads, tokens, timestamps and raw log events.
 | [Regex Tester](https://najidrasheed.github.io/sockit/tools/regex-tester/) | `Pattern + text → live matches` | Test patterns for SIEM searches and parsers with live highlighting and capture groups. |
 | [XOR Brute-forcer](https://najidrasheed.github.io/sockit/tools/xor-bruteforcer/) | `XOR'd bytes → recovered key` | Try every single-byte XOR key, or apply your own key, and rank results by readable output and known markers. |
 | [JSON / CSV Converter](https://najidrasheed.github.io/sockit/tools/json-csv-converter/) | `JSON ⇄ CSV` | Flatten JSON or NDJSON log exports to CSV for spreadsheets, or turn CSV back into JSON. |
+| [Web Access Log Analyzer](https://najidrasheed.github.io/sockit/tools/web-log-analyzer/) | `Access log → attacks & top talkers` | Paste Apache, Nginx or IIS access logs to flag SQLi, XSS, traversal and web shell hits, scanners, brute force and error bursts. |
+| [CMD De-obfuscator](https://najidrasheed.github.io/sockit/tools/cmd-deobfuscator/) | `Obfuscated cmd → clean command` | Undo cmd.exe carets, quote splitting, set-variable and %var:~x,y% substring tricks, then flag what the clean command does. |
 
 ### DIV C · Reference & network (9)
 
@@ -144,7 +157,8 @@ Turn findings into tickets, timelines, detection rules and clean IOC lists.
 - **The browser blocks uploads.** Each page's CSP sets `connect-src 'none'`, so `fetch`, XHR, WebSockets and beacons all fail. Even a bug couldn't send what you paste. No inline scripts are allowed either (`script-src 'self'`).
 - **Nothing to track you.** No cookies, analytics, ads or third-party scripts and fonts, and `referrer: no-referrer` on every page.
 - **Reputation links are opt-in.** The VirusTotal / AbuseIPDB / urlscan chips are ordinary links that open in a new tab. Nothing is sent unless you click one, and then only that one indicator.
-- **One stored value.** Your light/dark choice is kept in `localStorage` under `sockit-theme`. Nothing you paste is stored.
+- **Hardly anything stored.** Your light/dark choice lives in `localStorage`. *Send to* and the case notebook use `sessionStorage`: it belongs to that one tab and is wiped when you close it. Nothing else you paste is stored.
+- **Offline cache is SOCkit's own files only.** The service worker caches the site's pages and scripts so it works offline; it never sees what you type.
 
 Don't take my word for it: open DevTools → Network while you use any tool.
 
@@ -155,7 +169,7 @@ You need Node.js 18+, and only for building and testing. The site itself has no 
 ```bash
 git clone https://github.com/NajidRasheed/sockit.git
 cd sockit
-npm test                          # 137 unit tests for every tool's logic
+npm test                          # 213 unit tests for every tool's logic
 node build.mjs                    # writes the site to dist/
 python -m http.server -d dist     # open http://localhost:8000
 ```

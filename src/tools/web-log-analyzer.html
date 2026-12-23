@@ -1,0 +1,20 @@
+<div class="panel">
+  <label for="input">Web server access log <span class="hint">Apache / Nginx common or combined format, or IIS W3C (keep the #Fields line). Up to 50,000 lines.</span></label>
+  <textarea id="input" spellcheck="false" rows="10" placeholder='203.0.113.10 - - [20/Dec/2026:10:00:00 +0000] "GET /index.php?id=1 HTTP/1.1" 200 512 "-" "Mozilla/5.0"'></textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" data-sample="attacks">Attack mix (Apache)</button>
+    <button type="button" class="ghost" data-sample="brute">Brute force &amp; dir scan (Nginx)</button>
+    <button type="button" class="ghost" data-sample="iis">Web shell (IIS)</button>
+    <button type="button" class="ghost" id="clear">Clear</button>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>What this looks for</h2>
+  <ul>
+    <li><strong>Attack payloads</strong> in the URL-decoded request (decoded up to three times for double encoding): SQL injection, XSS, path traversal and LFI, command injection, remote file inclusion / SSRF, Log4Shell <code>${jndi:</code> strings, plus probes for <code>.env</code>, <code>.git</code>, backups and web shells. User-Agent and Referer are checked for injection too.</li>
+    <li><strong>Attacks that got a 2xx answer,</strong> grouped by source IP. A 200 does not prove the attack worked, but it is where to look first.</li>
+    <li><strong>Behaviour per IP:</strong> scanner user-agents (sqlmap, nikto, nuclei…), repeated POSTs to login pages, mostly-failing requests (directory brute force), request bursts per minute and 5xx error spikes.</li>
+  </ul>
+  <p>Everything runs in your browser; the log is never uploaded. Detection is pattern-based, so expect some noise from search boxes and APIs that legitimately accept SQL-like or HTML text.</p>
+</section>

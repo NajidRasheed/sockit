@@ -67,30 +67,32 @@ export async function decodePowerShell(input, maxDepth = 5) {
     blob = inner ? inner[1] : null;
   }  const final = layers[layers.length - 1].text;
   const everything = [input, ...layers.map((l) => l.text)].join("\n");
-  return { layers, final, flags: findFlags(everything), iocs: extractIocs(everything) };
+  const flags = findFlags(everything);
+  if (encMatch) flags.unshift({ severity: "high", message: "Runs a Base64 -EncodedCommand (hides the real script)", attack: "T1059.001, T1027" });
+  return { layers, final, flags, iocs: extractIocs(everything) };
 }
 
 const FLAGS = [
-  [/\b(?:IEX|Invoke-Expression)\b|\|\s*iex\b/i, "high", "Executes a string as code (Invoke-Expression)"],
-  [/DownloadString|DownloadFile|DownloadData|Invoke-WebRequest|\biwr\b|Invoke-RestMethod|\birm\b|Net\.WebClient|Start-BitsTransfer|bitsadmin/i, "high", "Downloads content from the network"],
-  [/AmsiUtils|amsiInitFailed|AmsiScanBuffer/i, "high", "Tries to bypass AMSI (antimalware scanning)"],
-  [/Set-MpPreference\s+-Disable|Add-MpPreference\s+-ExclusionPath|DisableRealtimeMonitoring/i, "high", "Tampers with Microsoft Defender"],
-  [/VirtualAlloc|VirtualProtect|CreateThread|WriteProcessMemory|GetProcAddress|kernel32/i, "high", "Uses Win32 memory APIs (shellcode loader pattern)"],
-  [/Reflection\.Assembly\]::Load|\[System\.Reflection\.Assembly\]|Assembly\.Load\(/i, "high", "Loads a .NET assembly from memory"],
-  [/mimikatz|sekurlsa|Invoke-Mimikatz|lsass/i, "high", "Credential theft keywords"],
-  [/FromBase64String/i, "medium", "Decodes embedded Base64 at runtime"],
-  [/GzipStream|DeflateStream|IO\.Compression/i, "medium", "Decompresses an embedded payload"],
-  [/-w(?:indowstyle)?\s+h(?:idden)?\b|WindowStyle\s+Hidden/i, "medium", "Runs with a hidden window"],
+  [/\b(?:IEX|Invoke-Expression)\b|\|\s*iex\b/i, "high", "Executes a string as code (Invoke-Expression)", "T1059.001"],
+  [/DownloadString|DownloadFile|DownloadData|Invoke-WebRequest|\biwr\b|Invoke-RestMethod|\birm\b|Net\.WebClient|Start-BitsTransfer|bitsadmin/i, "high", "Downloads content from the network", "T1105"],
+  [/AmsiUtils|amsiInitFailed|AmsiScanBuffer/i, "high", "Tries to bypass AMSI (antimalware scanning)", "T1562.001"],
+  [/Set-MpPreference\s+-Disable|Add-MpPreference\s+-ExclusionPath|DisableRealtimeMonitoring/i, "high", "Tampers with Microsoft Defender", "T1562.001"],
+  [/VirtualAlloc|VirtualProtect|CreateThread|WriteProcessMemory|GetProcAddress|kernel32/i, "high", "Uses Win32 memory APIs (shellcode loader pattern)", "T1055"],
+  [/Reflection\.Assembly\]::Load|\[System\.Reflection\.Assembly\]|Assembly\.Load\(/i, "high", "Loads a .NET assembly from memory", "T1620"],
+  [/mimikatz|sekurlsa|Invoke-Mimikatz|lsass/i, "high", "Credential theft keywords", "T1003.001"],
+  [/FromBase64String/i, "medium", "Decodes embedded Base64 at runtime", "T1140"],
+  [/GzipStream|DeflateStream|IO\.Compression/i, "medium", "Decompresses an embedded payload", "T1140"],
+  [/-w(?:indowstyle)?\s+h(?:idden)?\b|WindowStyle\s+Hidden/i, "medium", "Runs with a hidden window", "T1564.003"],
   [/-ep\s+bypass|-exec(?:utionpolicy)?\s+bypass|ExecutionPolicy\s+Bypass/i, "medium", "Bypasses the execution policy"],
   [/-nop\b|-noprofile\b/i, "low", "Skips the user profile (-NoProfile)"],
   [/-noni\b|-noninteractive\b/i, "low", "Non-interactive session"],
-  [/New-Object\s+(?:System\.)?Net\.Sockets\.TCPClient|Net\.Sockets/i, "high", "Opens a raw TCP socket (possible reverse shell)"],
-  [/schtasks|Register-ScheduledTask|New-ScheduledTask/i, "medium", "Creates a scheduled task (persistence)"],
-  [/HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run|CurrentVersion\\Run/i, "medium", "Writes a Run key (persistence)"],
+  [/New-Object\s+(?:System\.)?Net\.Sockets\.TCPClient|Net\.Sockets/i, "high", "Opens a raw TCP socket (possible reverse shell)", "T1095"],
+  [/schtasks|Register-ScheduledTask|New-ScheduledTask/i, "medium", "Creates a scheduled task (persistence)", "T1053.005"],
+  [/HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run|CurrentVersion\\Run/i, "medium", "Writes a Run key (persistence)", "T1547.001"],
   [/\$env:(?:TEMP|APPDATA|PUBLIC)|\\AppData\\|\\Users\\Public\\/i, "low", "Uses a user-writable folder"],
-  [/-join\s*\(|\[char\]\s*\d+|-replace|\.Replace\(|\[string\]::join/i, "low", "String building / character obfuscation"],
+  [/-join\s*\(|\[char\]\s*\d+|-replace|\.Replace\(|\[string\]::join/i, "low", "String building / character obfuscation", "T1027"],
 ];
 
 export function findFlags(text) {
-  return FLAGS.filter(([re]) => re.test(text)).map(([, severity, message]) => ({ severity, message }));
+  return FLAGS.filter(([re]) => re.test(text)).map(([, severity, message, attack]) => (attack ? { severity, message, attack } : { severity, message }));
 }

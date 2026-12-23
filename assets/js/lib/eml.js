@@ -505,17 +505,17 @@ export function zipEntries(bytes, limit = 2000) {
  */
 export function attachmentFlags(name, declaredType, bytes, inspected = null) {
   const flags = [];
-  const add = (severity, message) => flags.push({ severity, message });
+  const add = (severity, message, attack) => flags.push(attack ? { severity, message, attack } : { severity, message });
   const lower = String(name ?? "").toLowerCase().replace(/[\s.]+$/, "");
   const parts = lower.split(".");
   const ext = parts.length > 1 ? parts.pop() : "";
   const prev = parts.length > 1 ? parts[parts.length - 1] : "";
   const risk = extensionRisk(ext);
-  if (risk) add(risk.severity, `.${ext}: ${risk.message}`);
+  if (risk) add(risk.severity, `.${ext}: ${risk.message}`, risk.severity === "high" ? "T1566.001" : undefined);
   const alreadyDouble = inspected?.flags?.some((f) => /double extension/i.test(f.message));
-  if (risk && risk.severity !== "low" && DECOYS.test(prev) && !alreadyDouble) add("high", `Double extension: "${prev}.${ext}" makes a .${ext} file look like a .${prev}`);
+  if (risk && risk.severity !== "low" && DECOYS.test(prev) && !alreadyDouble) add("high", `Double extension: "${prev}.${ext}" makes a .${ext} file look like a .${prev}`, "T1036.007");
   if (!name) add("low", "No file name given");
-  if (/ {5,}|_{8,}/.test(name ?? "")) add("medium", "Long run of spaces/underscores in the name can push the real extension out of view");
+  if (/ {5,}|_{8,}/.test(name ?? "")) add("medium", "Long run of spaces/underscores in the name can push the real extension out of view", "T1036");
 
   const dt = String(declaredType ?? "").toLowerCase();
   const typeExt = { "application/pdf": ["pdf"], "image/png": ["png"], "image/jpeg": ["jpg", "jpeg", "jfif"], "image/gif": ["gif"], "text/plain": ["txt", "log", "csv"] };
@@ -523,15 +523,15 @@ export function attachmentFlags(name, declaredType, bytes, inspected = null) {
 
   const zip = /^(zip|zipx|jar)$/.test(ext) || (bytes?.[0] === 0x50 && bytes?.[1] === 0x4b && !/^(docx|xlsx|pptx|docm|xlsm|pptm|odt|ods|odp|vsdx|apk|nupkg|epub)$/.test(ext)) ? zipEntries(bytes ?? new Uint8Array()) : null;
   if (zip) {
-    if (zip.some((e) => e.encrypted)) add("high", "Password-protected ZIP: mail gateways cannot scan inside it (the password is usually in the email body)");
+    if (zip.some((e) => e.encrypted)) add("high", "Password-protected ZIP: mail gateways cannot scan inside it (the password is usually in the email body)", "T1027.013");
     const risky = zip.filter((e) => {
       const ee = e.name.toLowerCase().split(".");
       const r = ee.length > 1 ? extensionRisk(ee.pop()) : null;
       return r && r.severity === "high";
     });
-    if (risky.length) add("high", `Archive contains risky files: ${risky.slice(0, 8).map((e) => e.name).join(", ")}${risky.length > 8 ? ` (+${risky.length - 8} more)` : ""}`);
+    if (risky.length) add("high", `Archive contains risky files: ${risky.slice(0, 8).map((e) => e.name).join(", ")}${risky.length > 8 ? ` (+${risky.length - 8} more)` : ""}`, "T1566.001");
     if (zip.some((e) => /\.(pdf|docx?|xlsx?|jpe?g|png|txt)\.[a-z0-9]{2,4}$/i.test(e.name) && extensionRisk(e.name.split(".").pop())?.severity === "high")) {
-      add("high", "A file inside the archive uses a double extension");
+      add("high", "A file inside the archive uses a double extension", "T1036.007");
     }
   }
   if (bytes && bytes.length === 0) add("low", "Attachment is empty");

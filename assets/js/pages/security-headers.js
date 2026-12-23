@@ -1,5 +1,5 @@
 import { gradeHeaders } from "../lib/secheaders.js";
-import { $, empty, findingsList, h, live, pill } from "../ui.js";
+import { $, empty, findingsList, h, live, pill, ticketButton } from "../ui.js";
 
 const SAMPLES = {
   weak: `HTTP/1.1 200 OK
@@ -39,7 +39,16 @@ function render() {
       h("div", { class: `grade grade-${r.grade}` }, r.grade),
       h("div", {}, h("h2", {}, `Score ${r.score} / 100`), h("p.hint", {}, `${r.headerCount} headers${r.status ? ` · ${r.status}` : ""}`), pill(GRADE_COLOR[r.grade], r.grade === "A" ? "well protected" : "needs work")),
     ),
-    h("div.panel", {}, h("h2", {}, "Checks"), findingsList(r.checks.map((c) => ({ severity: c.severity, title: c.header, detail: c.message })))),
+    h(
+      "div.panel",
+      {},
+      h("div.toolbar.top", {}, h("h2", {}, "Checks"), h("span.spacer"), ticketButton(() => ({
+        summary: `Security headers grade ${r.grade} (${r.score}/100)${r.status ? `, ${r.status}` : ""}`,
+        findings: r.checks.filter((c) => c.severity !== "info").map((c) => ({ severity: c.severity, title: c.header, detail: c.message })),
+        notes: r.cookies.length ? `Cookies missing flags: ${r.cookies.map((c) => c.name).join(", ")}` : "",
+      }))),
+      findingsList(r.checks.map((c) => ({ severity: c.severity, title: c.header, detail: c.message }))),
+    ),
     r.cookies.length
       ? h("div.panel", {}, h("h2", {}, "Cookies"), h("div.table-wrap", {}, h("table.data", {}, h("thead", {}, h("tr", {}, h("th", {}, "Cookie"), h("th", {}, "Missing flags"))), h("tbody", {}, r.cookies.map((c) => h("tr", {}, h("td.mono", {}, c.name), h("td", {}, c.missing.length ? c.missing.map((m) => pill("medium", m)) : pill("ok", "all set"))))))))
       : null,

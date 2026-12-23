@@ -1,12 +1,12 @@
 <div class="panel">
   <label for="input">Domain or URL <span class="hint">Unicode (раураl.com) or punycode (xn--…) both work</span></label>
-  <input type="text" id="input" spellcheck="false" autocomplete="off" placeholder="xn--80ak6aa92e.com">
+  <input type="text" id="input" spellcheck="false" autocomplete="off" placeholder="xn--bank-43d4a0czb.example">
   <div class="toolbar"><button type="button" class="ghost" id="sample">Load sample</button></div>
 </div>
 <div id="results" class="stack" aria-live="polite"></div>
 <section class="about-tool">
   <h2>What is a homograph attack?</h2>
-  <p>Many alphabets contain letters that look identical to Latin ones. Cyrillic <code>а</code> (U+0430) is not Latin <code>a</code> (U+0061), so <code>аpple.com</code> spelled with Cyrillic letters is a completely different domain that anyone can register. In email and URLs it travels as punycode (<code>xn--80ak6aa92e.com</code>). Some browsers display it in Unicode, where it looks exactly like the real brand.</p>
+  <p>Many alphabets contain letters that look identical to Latin ones. Cyrillic <code>а</code> (U+0430) is not Latin <code>a</code> (U+0061), so <code>асмеbank.example</code> spelled with Cyrillic letters is a completely different domain that anyone can register. In email and URLs it travels as punycode (<code>xn--bank-43d4a0czb.example</code>). Some browsers display it in Unicode, where it looks exactly like the real brand.</p>
   <ul>
     <li>Decodes every <code>xn--</code> label back to Unicode, and encodes Unicode to punycode.</li>
     <li>Lists each character with its code point and script, and highlights the impostors.</li>

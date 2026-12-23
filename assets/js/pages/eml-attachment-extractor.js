@@ -2,8 +2,8 @@ import { attachmentFlags, flattenTree, MAX_EML, parseEml } from "../lib/eml.js";
 import { inspectFile } from "../lib/fileinspect.js";
 import { hashAll } from "../lib/hash.js";
 import { inspectHtml } from "../lib/htmllinks.js";
-import { htmlReportPanels } from "../htmllinks-view.js";
-import { $, copyButton, download, empty, errorBox, findingsList, h, live, pill, pivotLinks } from "../ui.js";
+import { htmlReportPanels, htmlTicket } from "../htmllinks-view.js";
+import { $, copyButton, download, empty, errorBox, findingsList, h, iocActions, live, pill, ticketButton } from "../ui.js";
 
 const root = document.body.dataset.root ?? "./";
 const SEV = { high: 0, medium: 1, low: 2, info: 3 };
@@ -126,6 +126,7 @@ ${wrap(SAMPLE_ZIP)}
 // ---------------------------------------------------------------- rendering
 const fmtSize = (n) => (n < 1024 ? `${n.toLocaleString()} bytes` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB (${n.toLocaleString()} bytes)` : `${(n / 1048576).toFixed(2)} MB (${n.toLocaleString()} bytes)`);
 const safeName = (name, i) => `${(name || `attachment-${i + 1}`).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069\\/:*?"<>|]+/g, "_").slice(0, 150)}.bin`;
+const addressOf = (v) => String(v).match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi)?.pop() ?? "";
 const domainOf = (v) => (String(v).match(/@([a-z0-9.-]+)>?\s*$/i)?.[1] ?? "").toLowerCase();
 
 function kv(rows) {
@@ -134,7 +135,10 @@ function kv(rows) {
 
 function headerPanel(r) {
   const order = ["From", "Reply-To", "Return-Path", "To", "Cc", "Subject", "Date", "Message-ID"];
-  const rows = order.filter((k) => r.key[k]).map((k) => [k, r.key[k]]);
+  const rows = order.filter((k) => r.key[k]).map((k) => {
+    const a = ["From", "Reply-To", "Return-Path"].includes(k) ? addressOf(r.key[k]) : "";
+    return [k, r.key[k], a ? h("div", {}, iocActions(a, "email")) : null];
+  });
   return h(
     "div.panel",
     {},
@@ -156,7 +160,7 @@ function messageFindings(r) {
   const from = domainOf(r.key.From ?? "");
   const reply = domainOf(r.key["Reply-To"] ?? "");
   const ret = domainOf(r.key["Return-Path"] ?? "");
-  if (from && reply && from !== reply) out.push({ severity: "medium", title: "Reply-To goes to a different domain than From", detail: `Replies go to ${reply}, not ${from}` });
+  if (from && reply && from !== reply) out.push({ severity: "medium", title: "Reply-To goes to a different domain than From", detail: `Replies go to ${reply}, not ${from}`, attack: "T1656" });
   if (from && ret && from !== ret && !ret.endsWith(`.${from}`)) out.push({ severity: "low", title: "Return-Path domain differs from From", detail: `${ret} vs ${from} (normal for mailing services, check SPF/DMARC)` });
   return out;
 }
@@ -199,7 +203,7 @@ function hashRows(hashes) {
   return h(
     "dl.kv",
     {},
-    Object.entries(types).flatMap(([k, t]) => [h("dt", {}, k), h("dd", {}, h("span.mono", {}, hashes[k]), " ", copyButton(hashes[k]), h("div", {}, pivotLinks(hashes[k], t)))]),
+    Object.entries(types).flatMap(([k, t]) => [h("dt", {}, k), h("dd", {}, h("span.mono", {}, hashes[k]), " ", copyButton(hashes[k]), h("div", {}, iocActions(hashes[k], t)))]),
   );
 }
 
@@ -231,7 +235,7 @@ function attachmentCard(a, i) {
         .filter(Boolean)
         .flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, h("span.mono", {}, v))]),
     ),
-    findingsList(flags.map((f) => ({ severity: f.severity, title: f.message }))),
+    findingsList(flags.map((f) => ({ severity: f.severity, title: f.message, attack: f.attack }))),
     a.zip ? h("div.stack", {}, h("h3", {}, `Inside the ZIP (${a.zip.length})`), h("pre.big-output.scroll", {}, a.zip.map((e) => `${e.encrypted ? "[encrypted] " : ""}${e.name}  (${e.size.toLocaleString()} bytes)`).join("\n"))) : null,
     h("h3", {}, "Hashes"),
     hashRows(a.hashes),
@@ -274,7 +278,7 @@ async function show(input, label) {
   const htmlFindings = r.bodies.filter((b) => b.type === "text/html").flatMap((b) => inspectHtml(b.text).findings.filter((f) => f.severity !== "info").map((f) => ({ ...f, title: `HTML body: ${f.title}` })));
   const all = [
     ...messageFindings(r),
-    ...attachments.flatMap((a) => a.flags.filter((f) => f.severity !== "info").map((f) => ({ severity: f.severity, title: `${a.node.filename || "attachment"}: ${f.message}` }))),
+    ...attachments.flatMap((a) => a.flags.filter((f) => f.severity !== "info").map((f) => ({ severity: f.severity, title: `${a.node.filename || "attachment"}: ${f.message}`, attack: f.attack }))),
     ...htmlFindings,
   ];
   const summary = [label, fmtSize(r.size), `${flattenTree(r.root).length} MIME parts`, `${attachments.length} attachment${attachments.length === 1 ? "" : "s"}`, `${r.bodies.length} body part${r.bodies.length === 1 ? "" : "s"}`];
@@ -284,7 +288,7 @@ async function show(input, label) {
   }
 
   $("#results").replaceChildren(...[
-    h("div.toolbar.top", {}, h("p.hint", {}, summary.filter(Boolean).join(" · "))),
+    h("div.toolbar.top", {}, h("p.hint", {}, summary.filter(Boolean).join(" · ")), h("span.spacer"), ticketButton(() => ticket(r, all, attachments))),
     r.warnings.length ? errorBox(r.warnings.join(" · ")) : null,
     headerPanel(r),
     h("div.panel", {}, h("h2", {}, "Findings"), all.length ? findingsList(all) : findingsList([{ severity: "info", title: "No risky attachments or links found", detail: "Still verify the sender with the header analyzer." }])),
@@ -293,6 +297,24 @@ async function show(input, label) {
     ...bodyPanels(r),
     treePanel(r),
   ].filter(Boolean));
+}
+
+function ticket(r, all, attachments) {
+  const high = all.filter((f) => f.severity === "high").length;
+  const medium = all.filter((f) => f.severity === "medium").length;
+  const verdict = high ? "Likely malicious message" : medium ? "Suspicious message" : "No strong signals";
+  const html = r.bodies.filter((b) => b.type === "text/html").map((b) => htmlTicket(inspectHtml(b.text)));
+  const emails = ["From", "Reply-To", "Return-Path"].map((k) => addressOf(r.key[k] ?? "")).filter(Boolean);
+  return {
+    summary: `${verdict}: "${r.key.Subject || "(no subject)"}" from ${addressOf(r.key.From ?? "") || "unknown sender"}, ${attachments.length} attachment${attachments.length === 1 ? "" : "s"}`,
+    findings: all,
+    iocs: [
+      ...emails.map((value) => ({ type: "email", value })),
+      ...attachments.map((a) => ({ type: "sha256", value: a.hashes["SHA-256"] })),
+      ...html.flatMap((t) => t.iocs),
+    ],
+    notes: attachments.map((a) => `Attachment: ${a.node.filename || "(no name)"} · ${a.inspect.type} · ${fmtSize(a.node.size)} · SHA-256 ${a.hashes["SHA-256"]}`).join("\n"),
+  };
 }
 
 function fail(err) {

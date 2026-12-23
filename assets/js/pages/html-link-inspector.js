@@ -1,6 +1,6 @@
 import { inspectHtml, MAX_HTML } from "../lib/htmllinks.js";
-import { htmlReportPanels, reportText, summaryText } from "../htmllinks-view.js";
-import { $, copyButton, empty, errorBox, h, live } from "../ui.js";
+import { htmlReportPanels, htmlTicket, reportText, summaryText } from "../htmllinks-view.js";
+import { $, copyButton, empty, errorBox, h, live, ticketButton } from "../ui.js";
 
 // Fictional samples: .example domains and documentation IP ranges only.
 const SAMPLES = {
@@ -47,7 +47,7 @@ function render() {
   }
   const r = inspectHtml(html);
   $("#results").replaceChildren(...[
-    h("div.toolbar.top", {}, h("p.hint", {}, [fileLabel, r.title ? `Title: “${r.title}”` : "", summaryText(r)].filter(Boolean).join(" · ")), h("span.spacer"), copyButton(() => reportText(r), "Copy report")),
+    h("div.toolbar.top", {}, h("p.hint", {}, [fileLabel, r.title ? `Title: “${r.title}”` : "", summaryText(r)].filter(Boolean).join(" · ")), h("span.spacer"), ticketButton(() => htmlTicket(r, fileLabel)), copyButton(() => reportText(r), "Copy report")),
     r.truncated ? errorBox(`Only the first ${MAX_HTML.toLocaleString()} characters were inspected.`) : null,
     ...htmlReportPanels(r),
   ].filter(Boolean));

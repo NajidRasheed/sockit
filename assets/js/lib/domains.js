@@ -100,10 +100,10 @@ export function analyzeDomain(input) {
   const scripts = [...new Set(chars.map((c) => c.script).filter((s) => s !== "Common"))];
   const skeleton = [...unicode].map((ch) => CONFUSABLES[ch] ?? ch).join("");
   const flags = [];
-  if (scripts.length > 1) flags.push({ severity: "high", message: `Mixes scripts (${scripts.join(" + ")}): a strong sign of a homograph attack` });
+  if (scripts.length > 1) flags.push({ severity: "high", message: `Mixes scripts (${scripts.join(" + ")}): a strong sign of a homograph attack`, attack: "T1583.001" });
   const confusable = chars.filter((c) => c.looksLike);
-  if (confusable.length) flags.push({ severity: scripts.length > 1 || scripts[0] !== "Latin" ? "high" : "medium", message: `${confusable.length} character(s) imitate Latin letters` });
-  if (skeleton !== unicode && /^[\x00-\x7f]+$/.test(skeleton)) flags.push({ severity: "high", message: `Visually reads as "${skeleton}"` });
+  if (confusable.length) flags.push({ severity: scripts.length > 1 || scripts[0] !== "Latin" ? "high" : "medium", message: `${confusable.length} character(s) imitate Latin letters`, attack: "T1583.001" });
+  if (skeleton !== unicode && /^[\x00-\x7f]+$/.test(skeleton)) flags.push({ severity: "high", message: `Visually reads as "${skeleton}"`, attack: "T1583.001" });
   if (ascii.includes("xn--") && !flags.length) flags.push({ severity: "low", message: "Internationalised domain: normal for non-English sites, but check who it belongs to" });
   if (!flags.length) flags.push({ severity: "info", message: "Plain ASCII domain: no homoglyphs" });
   return { unicode, ascii, skeleton, scripts, chars, flags };

@@ -86,19 +86,19 @@ export function inspectFile(bytes, name = "") {
   const ext = parts.length > 1 ? parts.pop() : "";
   const sig = SIGNATURES.find((s) => s.test(bytes));
   const flags = [];
-  const add = (severity, message) => flags.push({ severity, message });
+  const add = (severity, message, attack) => flags.push(attack ? { severity, message, attack } : { severity, message });
 
   if (sig && !sig.exts.includes(ext)) {
-    add(sig.risky ? "high" : "medium", `Content is a ${sig.type}, but the extension is ${ext ? "." + ext : "missing"}`);
+    add(sig.risky ? "high" : "medium", `Content is a ${sig.type}, but the extension is ${ext ? "." + ext : "missing"}`, "T1036.008");
   }
   if (parts.length > 1 && RISKY_EXTS.has(ext) && /^(pdf|doc|docx|xls|xlsx|jpg|jpeg|png|txt|zip|mp4|mp3)$/.test(parts[parts.length - 1])) {
-    add("high", `Double extension: "${parts[parts.length - 1]}.${ext}" disguises a .${ext} file`);
+    add("high", `Double extension: "${parts[parts.length - 1]}.${ext}" disguises a .${ext} file`, "T1036.007");
   }
-  if (/[\u202e\u202d\u200f]/.test(name)) add("high", "File name contains a right-to-left override character used to fake the extension");
+  if (/[\u202e\u202d\u200f]/.test(name)) add("high", "File name contains a right-to-left override character used to fake the extension", "T1036.002");
   if (sig?.risky || RISKY_EXTS.has(ext)) add("medium", "Executable or script content: do not open outside a sandbox");
   const ent = entropy(bytes.length > 4_000_000 ? bytes.subarray(0, 4_000_000) : bytes);
   if (ent > 7.2 && !/ZIP|GZIP|RAR|7-Zip|PNG|JPEG|GIF|ISO/.test(sig?.type ?? "")) {
-    add("medium", `High entropy (${ent.toFixed(2)} bits/byte): packed, compressed or encrypted content`);
+    add("medium", `High entropy (${ent.toFixed(2)} bits/byte): packed, compressed or encrypted content`, "T1027.002");
   }
   if (!flags.length) add("info", "Content matches the extension");
   return { type: sig?.type ?? "Unknown / plain data", ext, entropy: ent, pe: peInfo(bytes), flags, headHex: hex(bytes, 0, 64) };

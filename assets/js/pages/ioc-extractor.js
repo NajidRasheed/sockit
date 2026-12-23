@@ -1,5 +1,6 @@
 import { defangIndicator, describeIps, extractIocs } from "../lib/ioc.js";
-import { $, copyButton, copyText, download, empty, h, live, pill, pivotLinks } from "../ui.js";
+import { $, caseButton, copyButton, copyText, download, empty, h, iocActions, live, pill, sendToMenu, ticketButton } from "../ui.js";
+import { sendTo } from "../handoff.js";
 
 const LABELS = { url: "URLs", domain: "Domains", ipv4: "IPv4 addresses", ipv6: "IPv6 addresses", email: "Email addresses", sha256: "SHA-256", sha1: "SHA-1", md5: "MD5", cve: "CVEs" };
 const DEFANGABLE = new Set(["url", "domain", "ipv4", "email"]); // IPv6 has no common defang form
@@ -37,13 +38,20 @@ function render() {
           "ul.ioc-list",
           {},
           list.map((v) =>
-            h("li", {}, h("span", {}, show(type, v)), type === "ipv4" ? pill(ipInfo[v].kind === "public" ? "medium" : "neutral", ipInfo[v].kind) : null, type === "ipv4" && ipInfo[v].kind !== "public" ? null : pivotLinks(v, type)),
+            h("li", {}, h("span", {}, show(type, v)), type === "ipv4" ? pill(ipInfo[v].kind === "public" ? "medium" : "neutral", ipInfo[v].kind) : null, type === "ipv4" && ipInfo[v].kind !== "public" ? localActions(v, type) : iocActions(v, type)),
           ),
         ),
       ),
     );
   $("#results").replaceChildren(...(groups.length ? groups : [empty("Paste text on the left. Indicators appear here as you type.")]));
 }
+
+// Non-public IPs get no reputation pivots (they would leak internal addressing), but can still be sent on or cased.
+function localActions(v, type) {
+  return h("span.ioc-actions", {}, sendToMenu(v, type), caseButton(() => ({ kind: "ioc", type, value: v }), "+"));
+}
+
+const allIocs = () => Object.entries(current).flatMap(([type, list]) => list.map((value) => ({ type, value })));
 
 function asText() {
   return Object.entries(current)
@@ -52,6 +60,14 @@ function asText() {
     .join("\n\n");
 }
 
+$("#copy-all").before(
+  caseButton(() => allIocs().map((i) => ({ kind: "ioc", ...i })), "Add all to case"),
+  ticketButton(() => {
+    const iocs = allIocs();
+    return { summary: `${iocs.length} indicator${iocs.length === 1 ? "" : "s"} extracted`, iocs };
+  }),
+  h("button.small.ghost", { type: "button", title: "Open the incident note builder with these indicators as evidence", onclick: () => sendTo("incident-note-builder", asText()) }, "Incident note →"),
+);
 $("#copy-all").addEventListener("click", () => copyText(asText()));
 $("#csv").addEventListener("click", () => {
   const rows = [["type", "value"], ...Object.entries(current).flatMap(([t, l]) => l.map((v) => [t, show(t, v)]))];

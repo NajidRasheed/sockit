@@ -1,5 +1,5 @@
 import { fingerprints, loadCertificates, parseCertificate } from "../lib/x509.js";
-import { $, copyButton, empty, errorBox, findingsList, h, live } from "../ui.js";
+import { $, copyButton, empty, errorBox, findingsList, h, iocActions, live, ticketButton } from "../ui.js";
 
 // Fictional sample: CN=intranet.acme.example, issued by a made-up internal CA.
 const SAMPLE = `-----BEGIN CERTIFICATE-----
@@ -36,6 +36,23 @@ function nameRows(name) {
   return name.attrs.length ? name.attrs.map((a) => [a.type, a.value]) : [["(empty)", ""]];
 }
 
+// A SAN entry as an indicator: DNS names (wildcards trimmed) and IP addresses.
+function sanIoc(s) {
+  if (/dns/i.test(s.type)) return { type: "domain", value: s.value.replace(/^\*\./, "") };
+  if (/ip/i.test(s.type)) return { type: s.value.includes(":") ? "ipv6" : "ipv4", value: s.value };
+  return null;
+}
+
+function ticket(c, fp, title) {
+  const problems = c.flags.filter((f) => f.severity !== "info");
+  return {
+    summary: `Certificate ${title}: ${problems.length ? `${problems.length} issue${problems.length === 1 ? "" : "s"}` : "no issues found"}, valid ${c.notBefore.iso} to ${c.notAfter.iso}`,
+    findings: problems,
+    iocs: c.extensions.san.map(sanIoc).filter(Boolean),
+    notes: [`Subject: ${c.subject.text}`, `Issuer: ${c.issuer.text}`, `Serial: ${c.serialColon}`, `SHA-256 fingerprint: ${fp.sha256}`, `SHA-1 fingerprint: ${fp.sha1}`].join("\n"),
+  };
+}
+
 async function certPanel(der, index, total) {
   const c = parseCertificate(der, { now: new Date() });
   const fp = await fingerprints(der);
@@ -49,7 +66,7 @@ async function certPanel(der, index, total) {
     h(
       "div.cols",
       {},
-      h("div.panel", {}, h("h2", {}, "Findings"), findingsList(c.flags)),
+      h("div.panel", {}, h("div.toolbar.top", {}, h("h2", {}, "Findings"), h("span.spacer"), ticketButton(() => ticket(c, fp, title))), findingsList(c.flags)),
       h(
         "div.panel",
         {},
@@ -83,7 +100,7 @@ async function certPanel(der, index, total) {
         ? h(
             "div.table-wrap",
             {},
-            h("table.data", {}, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Type"), h("th", { scope: "col" }, "Value"))), h("tbody", {}, e.san.map((s) => h("tr", {}, h("td", {}, s.type), h("td.mono", {}, s.value))))),
+            h("table.data", {}, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Type"), h("th", { scope: "col" }, "Value"))), h("tbody", {}, e.san.map((s) => h("tr", {}, h("td", {}, s.type), h("td", {}, h("span.mono", {}, s.value), sanIoc(s) ? [" ", iocActions(sanIoc(s).value, sanIoc(s).type)] : null))))),
           )
         : empty("No subjectAltName extension."),
     ),

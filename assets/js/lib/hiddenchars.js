@@ -54,7 +54,7 @@ function classify(cp, prev, next, index) {
     return { category: "Zero-width", severity: "medium", note: "Invisible joiner outside an emoji sequence.", replace: "" };
   }
   if (cp === 0xfeff) return index === 0 ? { category: "Zero-width", severity: "info", note: "Byte order mark at the start of the text. Usually harmless.", replace: "" } : { category: "Zero-width", severity: "medium", note: "BOM in the middle of text is invisible and breaks string matching.", replace: "" };
-  if (cp === 0x202e) return { category: "Bidi control", severity: "high", note: "Right-to-left override reverses the text after it. Classic trick to disguise file extensions (invoice_fdp.exe shown as invoice_exe.pdf) and to hide code (Trojan Source).", replace: "" };
+  if (cp === 0x202e) return { category: "Bidi control", severity: "high", attack: "T1036.002", note: "Right-to-left override reverses the text after it. Classic trick to disguise file extensions (invoice_fdp.exe shown as invoice_exe.pdf) and to hide code (Trojan Source).", replace: "" };
   if ([0x202a, 0x202b, 0x202c, 0x202d, 0x2066, 0x2067, 0x2068, 0x2069].includes(cp)) return { category: "Bidi control", severity: "medium", note: "Changes the display order of text, so what you see is not the order the computer reads.", replace: "" };
   if ([0x200e, 0x200f, 0x061c].includes(cp)) return { category: "Bidi mark", severity: "low", note: "Invisible direction mark. Normal in right-to-left languages, suspicious in English text, URLs or code.", replace: "" };
   if (cp === 0x00ad) return { category: "Soft hyphen", severity: "low", note: "Invisible unless a line breaks there. Can split keywords (pass\u00adword) to dodge filters.", replace: "" };

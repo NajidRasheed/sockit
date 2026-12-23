@@ -1,16 +1,30 @@
 // Shared rendering of an inspectHtml() report (lib/htmllinks.js), used by the HTML Link Inspector and the EML Attachment Extractor.
 // Builds DOM nodes only; the inspected HTML itself is never rendered.
 
-import { copyButton, empty, findingsList, h, pill, pivotLinks } from "./ui.js";
+import { copyButton, empty, findingsList, h, iocActions, pill } from "./ui.js";
 
 const SEV = { high: 0, medium: 1, low: 2, info: 3 };
 const isIp = (host) => /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.startsWith("[");
+const hostType = (host) => (host.startsWith("[") || host.includes(":") ? "ipv6" : isIp(host) ? "ipv4" : "domain");
+const bare = (host) => host.replace(/^\[|\]$/g, "");
+const hostActions = (host) => iocActions(bare(host), hostType(host));
 const clip = (s, n = 220) => (s.length > n ? `${s.slice(0, n)}… (${s.length.toLocaleString()} characters)` : s);
 
 export function summaryText(r) {
   const parts = [`${r.counts.anchors} link${r.counts.anchors === 1 ? "" : "s"}`, `${r.counts.links - r.counts.anchors} other URL${r.counts.links - r.counts.anchors === 1 ? "" : "s"}`, `${r.counts.forms} form${r.counts.forms === 1 ? "" : "s"}`, `${r.counts.hosts} host${r.counts.hosts === 1 ? "" : "s"}`];
   for (const s of ["high", "medium", "low"]) if (r.counts[s]) parts.push(`${r.counts[s]} ${s}`);
   return parts.join(" · ");
+}
+
+/** formatTicket() input for an inspectHtml() report: verdict line, findings, and every host and http(s) URL as indicators. */
+export function htmlTicket(r, label = "") {
+  const verdict = r.counts.high ? "Likely phishing / malicious HTML" : r.counts.medium ? "Suspicious HTML" : "No strong signals in the HTML";
+  const urls = [...new Set(r.links.map((l) => l.url).filter((u) => u && /^https?:/i.test(u)))];
+  return {
+    summary: `${verdict}${label ? ` (${label})` : ""}: ${summaryText(r)}`,
+    findings: r.findings.filter((f) => f.severity !== "info"),
+    iocs: [...r.hosts.map((x) => ({ type: hostType(x.host), value: bare(x.host) })), ...urls.slice(0, 50).map((value) => ({ type: "url", value }))],
+  };
 }
 
 /** Plain-text report for copying into a ticket. */
@@ -33,12 +47,12 @@ function linkRow(l, i) {
     h("td", {}, String(i + 1)),
     h("td.mono", {}, `<${l.tag}${l.attr === "href" ? "" : ` ${l.attr}`}>`),
     h("td", {}, l.text ? clip(l.text, 140) : h("span.hint", {}, l.tag === "a" ? "(no text)" : "–")),
-    h("td", {}, h("span.mono", {}, clip(dest || "(empty)")), " ", dest ? copyButton(dest) : null, l.url && /^https?:/i.test(l.url) ? h("div", {}, pivotLinks(l.url, "url")) : null),
+    h("td", {}, h("span.mono", {}, clip(dest || "(empty)")), " ", dest ? copyButton(dest) : null, l.url && /^https?:/i.test(l.url) ? h("div", {}, iocActions(l.url, "url")) : null),
     h(
       "td",
       {},
       l.host ? h("span.mono", {}, l.hostUnicode !== l.host ? `${l.host} (${l.hostUnicode})` : l.host) : h("span.hint", {}, l.scheme ? `${l.scheme}:` : "relative"),
-      l.host ? h("div", {}, pivotLinks(l.host.replace(/^\[|\]$/g, ""), isIp(l.host) ? "ip" : "domain")) : null,
+      l.host ? h("div", {}, hostActions(l.host)) : null,
     ),
     h("td", {}, l.flags.length ? h("div.stack", {}, l.flags.map((f) => h("span", { title: f.detail }, pill(f.severity, f.label)))) : pill(worst === "info" ? "ok" : worst, "none")),
   );
@@ -80,7 +94,7 @@ export function formsTable(forms) {
             "tr",
             {},
             h("td.mono", {}, f.method.toUpperCase()),
-            h("td", {}, h("span.mono", {}, f.link.url ?? (f.action || "(this page / script)")), f.link.host ? h("div", {}, pivotLinks(f.link.host, isIp(f.link.host) ? "ip" : "domain")) : null),
+            h("td", {}, h("span.mono", {}, f.link.url ?? (f.action || "(this page / script)")), f.link.host ? h("div", {}, hostActions(f.link.host)) : null),
             h("td.mono", {}, f.inputs.map((x) => `${x.name || "(unnamed)"}:${x.type}`).join(", ") || "–"),
             h("td", {}, f.hasPassword ? pill("high", "asks for a password") : pill("neutral", "no password field")),
           ),
@@ -98,7 +112,7 @@ export function hostsList(hosts) {
       "table.data",
       {},
       h("thead", {}, h("tr", {}, h("th", {}, "Host"), h("th", {}, "URLs"), h("th", {}, "Reputation"))),
-      h("tbody", {}, hosts.map((x) => h("tr", {}, h("td.mono", {}, x.hostUnicode !== x.host ? `${x.host} (${x.hostUnicode})` : x.host), h("td", {}, String(x.count)), h("td", {}, pivotLinks(x.host.replace(/^\[|\]$/g, ""), isIp(x.host) ? "ip" : "domain"))))),
+      h("tbody", {}, hosts.map((x) => h("tr", {}, h("td.mono", {}, x.hostUnicode !== x.host ? `${x.host} (${x.hostUnicode})` : x.host), h("td", {}, String(x.count)), h("td", {}, hostActions(x.host))))),
     ),
   );
 }

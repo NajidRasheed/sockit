@@ -110,6 +110,12 @@ export const TOOLS = [
     description: "Lists every link in email or page HTML with its real destination and flags lying links and credential forms." },
   { slug: "eml-attachment-extractor", job: ".eml → attachments, hashes, risks", finds: ["email","file"], name: "EML Attachment Extractor", category: "files",
     description: "Opens a reported .eml: decoded headers, MIME tree, attachment hashes and risk flags, and link checks on HTML bodies." },
+  { slug: "web-log-analyzer", job: "Access log → attacks & top talkers", finds: ["log","ip","url"], name: "Web Access Log Analyzer", category: "decode",
+    description: "Paste Apache, Nginx or IIS access logs to flag SQLi, XSS, traversal and web shell hits, scanners, brute force and error bursts." },
+  { slug: "cmd-deobfuscator", job: "Obfuscated cmd → clean command", finds: ["command"], name: "CMD De-obfuscator", category: "decode",
+    description: "Undo cmd.exe carets, quote splitting, set-variable and %var:~x,y% substring tricks, then flag what the clean command does." },
+  { slug: "linux-command-explainer", job: "Bash / auditd → what it does", finds: ["command","log"], name: "Linux Command Explainer", category: "triage",
+    description: "Explain bash one-liners and auditd EXECVE records part by part, and flag reverse shells, curl | sh, Base64 payloads and persistence." },
 ];
 export const toolBySlug = (slug) => TOOLS.find((t) => t.slug === slug);
 export const categoryOf = (tool) => CATEGORIES.find((c) => c.id === tool.category);

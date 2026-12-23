@@ -1,5 +1,6 @@
 import { OFFSETS, buildTimeline, timelineCsv, timelineText } from "../lib/timeline.js";
-import { $, copyText, download, empty, h, live } from "../ui.js";
+import { $, caseButton, copyText, download, empty, h, live } from "../ui.js";
+import { sendTo } from "../handoff.js";
 
 const SAMPLE = `mail | 2026-11-03T09:01:55Z Delivered "Invoice 4471" from billing@invoices-portal.example to j.doe
 EDR | 2026-11-03T09:04:12Z WKS-FIN-07 winword.exe spawned powershell.exe -nop -w hidden
@@ -52,6 +53,10 @@ function render() {
   $("#results").replaceChildren(table, ...rest);
 }
 
+$("#copy").before(
+  h("button.small.ghost", { type: "button", title: "Open the incident note builder with this timeline as evidence", onclick: () => current.events?.length && sendTo("incident-note-builder", timelineText(current)) }, "Incident note →"),
+  caseButton(() => (current.events?.length ? { kind: "note", text: `Timeline (${current.events.length} events, ${current.events[0].iso} to ${current.events[current.events.length - 1].iso}):\n${timelineText(current)}` } : []), "+ Case"),
+);
 $("#copy").addEventListener("click", () => copyText(timelineText(current)));
 $("#csv").addEventListener("click", () => download("timeline.csv", timelineCsv(current), "text/csv"));
 $("#sample").addEventListener("click", () => {

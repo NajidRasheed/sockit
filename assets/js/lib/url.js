@@ -106,11 +106,11 @@ export function analyzeUrl(text) {
   const labels = host.split(".");
   const tld = labels[labels.length - 1];
   const flags = [];
-  const add = (severity, message) => flags.push({ severity, message });
+  const add = (severity, message, attack) => flags.push(attack ? { severity, message, attack } : { severity, message });
 
   if (u.username || u.password) add("high", `Contains "user@" before the host. The real destination is ${host}, not "${u.username}".`);
   if (parseIPv4(host) !== null || host.startsWith("[")) add("high", "Host is a raw IP address instead of a domain");
-  if (host.split(".").some((l) => l.startsWith("xn--"))) add("high", "Punycode (internationalised) domain: may imitate a known brand");
+  if (host.split(".").some((l) => l.startsWith("xn--"))) add("high", "Punycode (internationalised) domain: may imitate a known brand", "T1583.001");
   if (u.protocol === "http:") add("medium", "Unencrypted HTTP");
   if (u.protocol === "data:" || u.protocol === "javascript:") add("high", `${u.protocol} URL runs content directly`);
   if (SHORTENERS.has(host)) add("medium", "URL shortener hides the final destination");
@@ -122,7 +122,7 @@ export function analyzeUrl(text) {
   if (text.length > 200) add("low", "Very long URL");
   if (/%[0-9a-f]{2}/i.test(u.pathname + u.search) && /%2f|%3a|%40/i.test(u.pathname + u.search)) add("low", "Encoded characters in the path or query");
   if (/\.(exe|scr|js|vbs|hta|iso|img|lnk|zip|rar|7z|msi|ps1|bat|docm|xlsm)$/i.test(u.pathname)) {
-    add("high", `Links directly to a ${u.pathname.split(".").pop().toUpperCase()} file`);
+    add("high", `Links directly to a ${u.pathname.split(".").pop().toUpperCase()} file`, "T1204.001");
   }
   if (/login|signin|verify|account|update|secure|password|wallet|invoice/i.test(host + u.pathname) && !flags.length) {
     add("low", "Credential- or payment-themed words in the URL");

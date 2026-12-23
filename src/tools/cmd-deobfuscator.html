@@ -1,0 +1,22 @@
+<div class="panel">
+  <label for="input">Obfuscated cmd.exe command or batch script <span class="hint">e.g. the CommandLine field from Sysmon 1 / 4688, or a .bat file</span></label>
+  <textarea id="input" class="short" spellcheck="false" rows="6" placeholder='c^m^d /c "p^o^w^e^r^s^h^e^l^l -nop -w hidden"'></textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" data-sample="carets">Carets &amp; quotes</button>
+    <button type="button" class="ghost" data-sample="setvars">set variables</button>
+    <button type="button" class="ghost" data-sample="substring">Substring from env vars</button>
+    <button type="button" class="ghost" data-sample="call">call double expansion</button>
+    <button type="button" class="ghost" id="clear">Clear</button>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>What it undoes</h2>
+  <ul>
+    <li><strong>Caret escapes</strong> (<code>p^o^w^e^r^s^h^e^l^l</code>), including inside quotes handed to a nested <code>cmd /c</code>, and <code>^</code> line continuations.</li>
+    <li><strong>Variables:</strong> <code>set</code> and <code>set "x=…"</code> values, <code>%var%</code> and delayed <code>!var!</code>, substrings <code>%var:~start,len%</code>, find/replace <code>%var:old=new%</code> and <code>call</code> double expansion (<code>%%var%%</code>).</li>
+    <li><strong>Built-in variables</strong> such as <code>%ComSpec%</code> and <code>%PUBLIC%</code>, using typical default Windows values, which is what most "spell a command from %ComSpec%" tricks rely on.</li>
+    <li><strong>Quote splitting</strong> (<code>p""ow"er"shell</code>) and odd separators (<code>cmd,;/c</code>).</li>
+  </ul>
+  <p>Nothing is executed. The result is then checked against the <a href="../lolbin-explainer/">LOLBin Explainer</a> rules. Because the script never runs, a value read at run time (<code>set /p</code>, <code>for /f</code> output) cannot be resolved; it is left as it is.</p>
+</section>

@@ -45,4 +45,16 @@ $("#clear").addEventListener("click", () => {
   render();
   els.title.focus();
 });
+// Evidence handed over from another tool (or the case notebook) is a SOCkit ticket note: when the summary or
+// severity are still empty, take them from it. Runs on "change" (hand-off, paste-and-leave), not on every keystroke.
+els.evidence.addEventListener("change", () => {
+  const text = els.evidence.value;
+  const summary = text.match(/^Summary: (.+)$/m)?.[1];
+  if (summary && !els.summary.value.trim()) els.summary.value = summary.trim();
+  if (!els.severity.value) {
+    const sev = ["HIGH", "MEDIUM", "LOW"].find((s) => text.includes(`- [${s}]`));
+    if (sev) els.severity.value = sev[0] + sev.slice(1).toLowerCase();
+  }
+  render();
+});
 live([...Object.values(els), $("#format")], render);

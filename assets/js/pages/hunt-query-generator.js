@@ -1,6 +1,6 @@
-import { extractIocs } from "../lib/ioc.js";
+import { describeIps, extractIocs } from "../lib/ioc.js";
 import { allQueriesText, buildQueries } from "../lib/huntquery.js";
-import { $, copyButton, empty, h, live, pivotLinks } from "../ui.js";
+import { $, caseButton, copyButton, empty, h, iocActions, live, sendToMenu, ticketButton } from "../ui.js";
 
 const SAMPLES = {
   c2: `[EDR] Suspicious outbound connection on WKS-FIN-07 (user jdoe)
@@ -33,11 +33,19 @@ function summary(r) {
   return parts.join(" · ");
 }
 
+// Internal IPs get no reputation pivots (that would leak internal addressing); they can still be sent on or cased.
+function actions(i) {
+  if (i.type === "ipv4" && describeIps([i.value])[0]?.kind !== "public") {
+    return h("span.ioc-actions", {}, sendToMenu(i.value, i.type), caseButton(() => ({ kind: "ioc", type: i.type, value: i.value }), "+"));
+  }
+  return iocActions(i.value, i.type);
+}
+
 function indicatorList(items) {
   return h(
     "ul.ioc-list",
     {},
-    items.map((i) => h("li", {}, h("span", {}, i.value), h("span", {}, h("span.hint", {}, TYPE_LABEL[i.type] ?? i.type), pivotLinks(i.value, i.type)))),
+    items.map((i) => h("li", {}, h("span", {}, i.value), h("span", {}, h("span.hint", {}, TYPE_LABEL[i.type] ?? i.type), " ", actions(i)))),
   );
 }
 
@@ -76,7 +84,11 @@ function render() {
     return;
   }
   $("#results").replaceChildren(
-    h("div.toolbar.top", {}, h("p.hint", {}, summary(r)), h("span.spacer"), copyButton(() => allQueriesText(r, platform), "Copy all queries")),
+    h("div.toolbar.top", {}, h("p.hint", {}, summary(r)), h("span.spacer"), ticketButton(() => ({
+      summary: `Hunt queries built: ${summary(r)}`,
+      iocs: r.groups.flatMap((g) => g.items.map((i) => ({ type: i.type, value: i.value }))),
+      notes: allQueriesText(r, platform),
+    })), copyButton(() => allQueriesText(r, platform), "Copy all queries")),
     ...r.groups.map((g) => groupPanel(g, platform)),
   );
 }

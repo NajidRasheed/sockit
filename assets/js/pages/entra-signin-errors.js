@@ -1,5 +1,5 @@
 import { analyzeSignins, CODES, normaliseCode } from "../lib/entra.js";
-import { $, copyButton, empty, errorBox, findingsList, h, live, pill, pivotLinks } from "../ui.js";
+import { $, copyButton, empty, errorBox, findingsList, h, iocActions, live, pill, ticketButton } from "../ui.js";
 
 const SAMPLES = {
   spray: `Date (UTC),Request ID,User,Username,Application,Status,Sign-in error code,Failure reason,IP address,Location
@@ -94,7 +94,7 @@ function ipTable(ips) {
           h(
             "tr",
             {},
-            h("td", {}, h("span.mono", {}, i.ip), pivotLinks(i.ip, i.ip.includes(":") ? "ipv6" : "ipv4")),
+            h("td", {}, h("span.mono", {}, i.ip), " ", iocActions(i.ip, i.ip.includes(":") ? "ipv6" : "ipv4")),
             h("td.mono", {}, String(i.total)),
             h("td.mono", {}, String(i.fails)),
             h("td.mono", {}, String(i.users)),
@@ -121,7 +121,7 @@ function userTable(users) {
           h(
             "tr",
             {},
-            h("td.mono", {}, u.user),
+            h("td", {}, h("span.mono", {}, u.user), /@/.test(u.user) ? [" ", iocActions(u.user, "email")] : null),
             h("td.mono", {}, String(u.total)),
             h("td.mono", {}, String(u.fails)),
             h("td.mono", {}, String(u.mfaFail)),
@@ -141,6 +141,17 @@ function asText(r) {
   for (const c of r.codes) out.push(`  ${String(c.count).padStart(4)}  ${c.code}  ${c.info ? `${c.info.name}${c.info.pwOk && c.code !== "0" ? "  [PASSWORD WAS CORRECT]" : ""}` : "unknown"}`);
   if (r.ips.length) out.push("", "Source IPs:", ...r.ips.map((i) => `  ${i.ip}  events=${i.total} failedPw=${i.fails} accounts=${i.users} pwCorrect=${i.pwOk} success=${i.success}`));
   return out.join("\n");
+}
+
+function ticket(r, verdicts, summary) {
+  const top = [...verdicts].sort((a, b) => SEV[a.severity] - SEV[b.severity])[0];
+  const hot = r.ips.filter((i) => i.fails || i.pwOk || i.success);
+  return {
+    summary: `${top && top.severity !== "info" ? top.title : "No attack pattern recognised"} (${summary})`,
+    findings: verdicts.filter((v) => v.severity !== "info"),
+    iocs: hot.map((i) => ({ type: i.ip.includes(":") ? "ipv6" : "ipv4", value: i.ip })),
+    notes: r.codes.map((c) => `${c.code} ×${c.count}: ${c.info ? c.info.name : "unknown code"}${c.info?.pwOk && c.code !== "0" ? " [password was correct]" : ""}`).join("\n"),
+  };
 }
 
 function reference() {
@@ -178,7 +189,7 @@ function render() {
     .concat(r.users.length ? [`${r.users.length} account${r.users.length === 1 ? "" : "s"}`] : [])
     .join(" · ");
   $("#results").replaceChildren(...[
-    h("div.toolbar.top", {}, h("p.hint", {}, summary), h("span.spacer"), copyButton(() => asText(r), "Copy summary")),
+    h("div.toolbar.top", {}, h("p.hint", {}, summary), h("span.spacer"), ticketButton(() => ticket(r, verdicts, summary)), copyButton(() => asText(r), "Copy summary")),
     verdicts.length ? h("div.panel", {}, h("h2", {}, "Verdict"), findingsList([...verdicts].sort((a, b) => SEV[a.severity] - SEV[b.severity]))) : null,
     ...(single ? r.codes.map(codeCard) : [h("div.panel", {}, h("h2", {}, "Error codes"), codeTable(r.codes))]),
     r.ips.length ? h("div.panel", {}, h("h2", {}, "By source IP"), ipTable(r.ips)) : null,

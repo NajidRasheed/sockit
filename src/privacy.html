@@ -9,9 +9,16 @@
   <p>Every page sends a Content-Security-Policy with <code>connect-src 'none'</code>. That tells the browser to block every network request a script might try: <code>fetch</code>, <code>XMLHttpRequest</code>, WebSocket and beacons. Even a bug or a compromised script could not upload your data. You can check it yourself: open your browser's developer tools, go to the Network tab and use any tool. No requests appear after the page loads.</p>
   <h2>No tracking</h2>
   <p>No cookies, no analytics, no ads and no third-party scripts or fonts. Pages also set <code>referrer: no-referrer</code>, so links you follow don't tell other sites which tool you came from.</p>
-<p>The only thing SOCkit stores is your light/dark theme choice, saved in your browser's local storage under <code>sockit-theme</code>. It never leaves your device, and nothing you paste into a tool is ever stored.</p>
+<p>Your light/dark theme choice is saved in your browser's local storage under <code>sockit-theme</code>. Two features keep data in <em>session</em> storage, which belongs to this one browser tab, never leaves your device and is wiped when you close the tab:</p>
+  <ul>
+    <li><strong>Send to</strong>: when you send a value to another tool, it is parked under <code>sockit-handoff</code> just long enough for the next page to read it, then deleted.</li>
+    <li><strong>Case notebook</strong>: findings and indicators you add with “+ Case” are kept under <code>sockit-case</code> so they follow you between tools. Use <em>Clear</em> in the notebook, or close the tab, to remove them.</li>
+  </ul>
+  <p>Nothing else you paste into a tool is stored.</p>
 <h2>Reputation links</h2>
 <p>Some results show small links such as <em>VirusTotal</em>, <em>AbuseIPDB</em> or <em>urlscan</em> next to an indicator. SOCkit itself still sends nothing: these are ordinary links that open in a new tab, and only when you click one does that single indicator go to that site, under its own privacy policy. Pages use <code>no-referrer</code>, so the site does not learn which SOCkit page you came from.</p>
+  <h2>Offline mode</h2>
+  <p>On first visit a service worker saves a copy of SOCkit's own pages and scripts in your browser's cache, so every tool keeps working with no network, for example on a locked-down jump box. You can also install SOCkit as an app from your browser's address bar. The service worker only ever downloads SOCkit's own files from this site; it never sees or sends what you type.</p>
   <h2>Hosting</h2>
   <p>The site is static files served by GitHub Pages. Like any web host, GitHub sees the request for each page (your IP address and the page URL), but never anything you type into a tool. The source code is public on <a href="https://github.com/NajidRasheed/sockit">GitHub</a>.</p>
 </div>

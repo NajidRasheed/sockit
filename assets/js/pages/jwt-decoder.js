@@ -1,10 +1,21 @@
 import { decodeJwt } from "../lib/jwt.js";
 import { relative } from "../lib/time.js";
-import { $, copyButton, empty, errorBox, findingsList, h, live } from "../ui.js";
+import { $, copyButton, empty, errorBox, findingsList, h, live, ticketButton } from "../ui.js";
 
 const b64u = (o) => btoa(JSON.stringify(o)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const now = Math.floor(Date.now() / 1000);
 const SAMPLE = `${b64u({ alg: "HS256", typ: "JWT" })}.${b64u({ sub: "j.doe@corp.example", name: "J Doe", roles: ["helpdesk"], iat: now - 7200, exp: now - 3600, iss: "https://sso.corp.example" })}.c2lnbmF0dXJlLW5vdC12ZXJpZmllZA`;
+
+function ticket(r) {
+  const p = r.payload ?? {};
+  const who = [p.sub && `sub=${p.sub}`, p.iss && `iss=${p.iss}`, p.aud && `aud=${[p.aud].flat().join(",")}`].filter(Boolean).join(" ");
+  const high = r.warnings.some((w) => w.severity === "high");
+  return {
+    summary: `JWT ${r.header?.alg ?? "?"}${who ? ` ${who}` : ""}: ${high ? "unsafe token" : r.warnings.length ? `${r.warnings.length} warning${r.warnings.length === 1 ? "" : "s"}` : "no issues in the claims"} (signature not verified)`,
+    findings: r.warnings.map((w) => ({ ...w, title: w.message })),
+    notes: r.times.map((t) => `${t.claim}: ${t.date.toISOString().replace(".000Z", "Z")}`).join("\n"),
+  };
+}
 
 function render() {
   const raw = $("#input").value.trim();
@@ -21,7 +32,7 @@ function render() {
   }
   const json = (o) => JSON.stringify(o, null, 2);
   $("#results").replaceChildren(
-    h("div.panel", {}, h("h2", {}, "Checks"), findingsList(r.warnings.length ? r.warnings.map((w) => ({ ...w, title: w.message })) : [{ severity: "info", title: "No issues in the claims (signature not verified)" }])),
+    h("div.panel", {}, h("div.toolbar.top", {}, h("h2", {}, "Checks"), h("span.spacer"), ticketButton(() => ticket(r))), findingsList(r.warnings.length ? r.warnings.map((w) => ({ ...w, title: w.message })) : [{ severity: "info", title: "No issues in the claims (signature not verified)" }])),
     h(
       "div.cols",
       {},

@@ -1,6 +1,6 @@
 import { defangIndicator } from "../lib/ioc.js";
 import { decodePowerShell } from "../lib/powershell.js";
-import { $, copyButton, empty, errorBox, findingsList, h, live } from "../ui.js";
+import { $, copyButton, empty, errorBox, findingsList, h, iocActions, live, sendToMenu, ticketButton } from "../ui.js";
 
 const utf16b64 = (s) => {
   const bytes = new Uint8Array(s.length * 2);
@@ -36,17 +36,30 @@ async function render() {
     return;
   }
   if (id !== runId) return; // a newer input arrived while decoding
-  const iocs = [...r.iocs.url, ...r.iocs.ipv4, ...r.iocs.domain.filter((d) => !r.iocs.url.some((u) => u.includes(d)))];
+  const typed = [
+    ...r.iocs.url.map((value) => ({ type: "url", value })),
+    ...r.iocs.ipv4.map((value) => ({ type: "ipv4", value })),
+    ...r.iocs.domain.filter((d) => !r.iocs.url.some((u) => u.includes(d))).map((value) => ({ type: "domain", value })),
+  ];
+  const iocs = typed.map((i) => i.value);
+  const findings = r.flags.map((f) => ({ ...f, title: f.message }));
+  const high = findings.filter((f) => f.severity === "high").length;
+  const ticket = () => ({
+    summary: `${high ? `${high} high-severity behaviour${high === 1 ? "" : "s"}` : "No high-severity behaviour"} after ${r.layers.length} decoding layer${r.layers.length === 1 ? "" : "s"}`,
+    findings,
+    iocs: typed,
+    notes: `Decoded script (final layer):\n${r.final.length > 1500 ? `${r.final.slice(0, 1500)}…` : r.final}`,
+  });
   $("#results").replaceChildren(
     h(
       "div.cols",
       {},
-      h("div.panel", {}, h("h2", {}, "Behaviour"), findingsList(r.flags.map((f) => ({ ...f, title: f.message })))),
+      h("div.panel", {}, h("div.toolbar.top", {}, h("h2", {}, "Behaviour"), h("span.spacer"), ticketButton(ticket)), findingsList(findings)),
       h(
         "div.panel",
         {},
         h("h2", {}, "Indicators"),
-        iocs.length ? h("ul.ioc-list", {}, iocs.map((v) => h("li", {}, defangIndicator(v)))) : empty("No URLs, IPs or domains found."),
+        iocs.length ? h("ul.ioc-list", {}, typed.map((i) => h("li", {}, h("span", {}, defangIndicator(i.value)), iocActions(i.value, i.type)))) : empty("No URLs, IPs or domains found."),
         iocs.length ? h("div.toolbar", {}, copyButton(() => iocs.map(defangIndicator).join("\n"), "Copy defanged")) : null,
       ),
     ),
@@ -55,7 +68,7 @@ async function render() {
       {},
       h("h2", {}, `Decoded (${r.layers.length} layer${r.layers.length > 1 ? "s" : ""})`),
       r.layers.map((l, i) =>
-        h("div.layer", {}, h("div.layer-label", {}, `${i + 1}. ${l.label}`, copyButton(l.text)), h("pre.output", {}, l.text)),
+        h("div.layer", {}, h("div.layer-label", {}, `${i + 1}. ${l.label}`, copyButton(l.text), i === r.layers.length - 1 ? sendToMenu(l.text, "command", "Send decoded to") : null), h("pre.output", {}, l.text)),
       ),
     ),
   );

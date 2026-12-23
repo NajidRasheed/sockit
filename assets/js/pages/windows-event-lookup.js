@@ -1,5 +1,5 @@
 import { ENTRIES, searchEntries } from "../lib/winref.js";
-import { $, h, live } from "../ui.js";
+import { $, attackTag, h, live } from "../ui.js";
 
 // Allow deep links: ?q=4625
 const params = new URLSearchParams(location.search);
@@ -16,7 +16,7 @@ function render() {
             {},
             h("td.mono", {}, h("strong", {}, e.code), h("div.hint", {}, e.kind)),
             h("td", {}, e.source || "—"),
-            h("td", {}, h("strong", {}, e.name), e.detail ? h("div.hint", {}, e.detail) : null),
+            h("td", {}, h("strong", {}, e.name), e.attack ? attackTag(e.attack) : null, e.detail ? h("div.hint", {}, e.detail) : null),
             h("td", {}, e.check || "—"),
           ),
         )

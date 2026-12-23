@@ -466,7 +466,20 @@ export function analyzeSignins(text) {
     verdicts.push({ severity: "info", title: "No attack pattern recognised", detail: "No spraying, brute force, MFA fatigue or correct-password-after-failure pattern in this data. Still check unfamiliar IPs and countries." });
   }
 
+  for (const v of verdicts) if (VERDICT_ATTACK[v.title]) v.attack = VERDICT_ATTACK[v.title];
   return { events, codes, unknown, ips, users, verdicts };
 }
+
+// ATT&CK techniques for the verdicts above, by title.
+const VERDICT_ATTACK = {
+  "Password spray pattern": "T1110.003",
+  "Brute force against specific accounts": "T1110.001",
+  "Many failed passwords": "T1110",
+  "Possible MFA fatigue / push bombing": "T1621",
+  "MFA prompt may have been approved": "T1621",
+  "Correct password + open MFA registration": "T1098.005",
+  "Escalate: password guessed from an attacking IP": "T1078.004",
+  "Escalate: failures mixed with correct-password codes": "T1078.004",
+};
 
 export { CODES };

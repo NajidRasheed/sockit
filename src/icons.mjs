@@ -42,6 +42,9 @@ export const ICONS = {
   "hunt-query-generator": '<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M9 9l-2 2 2 2M13 9l2 2-2 2"/>',
   "html-link-inspector": '<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/><path d="M10.5 13.5a2.5 2.5 0 0 0 3.5 0l1.5-1.5a2.5 2.5 0 0 0-3.5-3.5l-.5.5"/><path d="M13.5 10.5a2.5 2.5 0 0 0-3.5 0L8.5 12a2.5 2.5 0 0 0 3.5 3.5l.5-.5"/>',
   "eml-attachment-extractor": '<rect x="3" y="5" width="14" height="11" rx="2"/><path d="m3 7 7 5 7-5"/><path d="M20 11v6a3 3 0 0 1-6 0v-5a1.5 1.5 0 0 1 3 0v5"/>',
+  "web-log-analyzer": '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M8 8h6M8 12h3"/><circle cx="16.5" cy="15.5" r="3.5"/><path d="m19 18 2.5 2.5"/>',
+  "cmd-deobfuscator": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m6.5 14 2.5-4.5 2.5 4.5M14 14h4"/>',
+  "linux-command-explainer": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M11 9.2c-.4-.7-1.1-1-2-1-1.1 0-2 .6-2 1.4 0 1.9 4 1 4 2.9 0 .8-.9 1.4-2 1.4-.9 0-1.6-.3-2-1M9 7v9M14 15h4"/>',
 };
 
 export const icon = (slug, cls = "ico") =>

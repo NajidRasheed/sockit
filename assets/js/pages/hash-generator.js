@@ -1,7 +1,8 @@
 import { hashAll, identifyHash } from "../lib/hash.js";
-import { $, copyButton, errorBox, h, live, pill, pivotLinks } from "../ui.js";
+import { $, copyButton, errorBox, h, iocActions, live, pill, ticketButton } from "../ui.js";
 
 const MAX_BYTES = 512 * 1024 * 1024;
+const TYPES = { MD5: "md5", "SHA-1": "sha1", "SHA-256": "sha256" };
 let lastHashes = null;
 let runId = 0;
 
@@ -25,12 +26,17 @@ function show(hashes) {
               {},
               h("th", { scope: "row" }, name),
               h("td.mono", {}, value, alg === name ? " " : "", alg === name ? pill(value === want ? "ok" : "high", value === want ? "match" : "no match") : ""),
-              h("td", {}, copyButton(value), " ", pivotLinks(value, { MD5: "md5", "SHA-1": "sha1", "SHA-256": "sha256" }[name])),
+              h("td", {}, copyButton(value), " ", TYPES[name] ? iocActions(value, TYPES[name]) : null),
             ),
           ),
         ),
       ),
     ),
+    h("div.toolbar", {}, h("span.spacer"), ticketButton(() => ({
+      summary: $("#source").textContent,
+      iocs: Object.entries(hashes).filter(([n]) => TYPES[n]).map(([n, value]) => ({ type: TYPES[n], value })),
+      notes: want && alg ? `Compared with expected ${alg}: ${hashes[alg] === want ? "match" : "NO MATCH"}` : "",
+    }))),
     want && !alg ? errorBox("The comparison value is not a valid MD5, SHA-1, SHA-256 or SHA-512 hex digest.") : "",
   );
 }

@@ -1,4 +1,64 @@
-// Home page "What are you holding?" finder: one chip at a time shows the tools tagged with that intent.
+import { h, debounce } from "../ui.js";
+import { sendTo } from "../handoff.js";
+import { detect } from "../lib/detect.js";
+import { TOOLS, categoryOf } from "../tools.js";
+
+// ---- "Paste anything": classify the pasted text locally and offer the best tools, top match first.
+const pasteInput = document.getElementById("paste-input");
+const pasteList = document.getElementById("paste-matches");
+const pasteStatus = document.getElementById("paste-status");
+const BY_SLUG = new Map(TOOLS.map((t) => [t.slug, t]));
+let matches = [];
+
+function renderMatches() {
+  const text = pasteInput.value;
+  matches = detect(text);
+  pasteList.replaceChildren();
+  if (!text.trim()) {
+    pasteList.hidden = true;
+    pasteStatus.textContent = "";
+    return;
+  }
+  if (!matches.length) {
+    pasteList.hidden = true;
+    pasteStatus.textContent = "Nothing recognised. Try the finder below or open the IOC Extractor.";
+    return;
+  }
+  pasteStatus.textContent = `${matches.length} suggested tool${matches.length === 1 ? "" : "s"}. Best match: ${BY_SLUG.get(matches[0].slug).name}.`;
+  pasteList.append(
+    ...matches.map((m, i) => {
+      const tool = BY_SLUG.get(m.slug);
+      return h(
+        `li.paste-match.c-${categoryOf(tool)?.color ?? "sky"}`,
+        {},
+        h(
+          i === 0 ? "button.primary" : "button",
+          { type: "button", onclick: () => sendTo(m.slug, pasteInput.value), title: `Open ${tool.name} with this text filled in` },
+          `Open in ${tool.name}`,
+          i === 0 ? h("kbd.paste-kbd", { "aria-hidden": "true" }, "Ctrl+Enter") : null,
+        ),
+        h("span.paste-reason", {}, m.reason),
+      );
+    }),
+  );
+  pasteList.hidden = false;
+}
+
+if (pasteInput) {
+  const run = debounce(renderMatches, 180);
+  pasteInput.addEventListener("input", run);
+  pasteInput.addEventListener("paste", () => setTimeout(renderMatches, 0));
+  pasteInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      renderMatches();
+      if (matches[0]) sendTo(matches[0].slug, pasteInput.value);
+    }
+  });
+  if (pasteInput.value) renderMatches(); // text restored by the browser after Back
+}
+
+// ---- "What are you holding?" finder: one chip at a time shows the tools tagged with that intent.
 const chips = [...document.querySelectorAll(".finder-chip")];
 const results = document.getElementById("finder-results");
 const status = document.getElementById("finder-status");

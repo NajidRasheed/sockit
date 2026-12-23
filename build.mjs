@@ -1,7 +1,8 @@
 // Build the static site into dist/: one page per tool from src/template.html, plus home, privacy, 404 and sitemap.
 // Usage: node build.mjs
 
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { CATEGORIES, INTENTS, TOOLS, categoryOf } from "./assets/js/tools.js";
 import { icon } from "./src/icons.mjs";
 
@@ -113,6 +114,14 @@ page({
   <nav class="index" aria-label="Divisions">
     ${CATEGORIES.map((c) => `<a class="c-${c.color}" href="#cat-${c.id}"><span class="div-code">DIV ${division(c)}</span>${esc(c.name)}<span class="n">${TOOLS.filter((t) => t.category === c.id).length}</span></a>`).join("")}
   </nav>
+  <section class="paste" id="paste" aria-labelledby="paste-h">
+    <h2 id="paste-h">Paste anything</h2>
+    <p class="hint">An alert, email headers, a log line, a URL, a hash, a command… SOCkit recognises it and suggests the right tool.</p>
+    <textarea id="paste-input" class="paste-input" spellcheck="false" autocomplete="off" aria-labelledby="paste-h" aria-describedby="paste-privacy paste-status" placeholder="Paste anything: an alert, email headers, a log line, a URL, a hash, a command…"></textarea>
+    <p class="paste-privacy hint" id="paste-privacy"><span aria-hidden="true">🔒</span> Detection runs in your browser; nothing is uploaded. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> opens the top match.</p>
+    <p class="paste-status hint" id="paste-status" aria-live="polite"></p>
+    <ol class="paste-matches" id="paste-matches" aria-label="Suggested tools" hidden></ol>
+  </section>
   <section class="finder" aria-labelledby="finder-h">
     <h2 id="finder-h">What are you holding?</h2>
     <p class="hint">Pick what landed on your desk and SOCkit shows the tools for it.</p>
@@ -189,4 +198,42 @@ writeFileSync(
 );
 writeFileSync(`${OUT}/robots.txt`, `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`);
 writeFileSync(`${OUT}/.nojekyll`, "");
+
+// ---- installable app + offline cache
+writeFileSync(
+  `${OUT}/manifest.webmanifest`,
+  JSON.stringify(
+    {
+      name: "SOCkit: browser tools for SOC analysts",
+      short_name: "SOCkit",
+      description: `${TOOLS.length} alert-triage tools that run entirely in your browser, online or offline.`,
+      start_url: "./",
+      scope: "./",
+      display: "standalone",
+      background_color: "#fbfaf6",
+      theme_color: "#fbfaf6",
+      icons: [
+        { src: "assets/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
+        { src: "assets/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
+        { src: "assets/icon.svg", sizes: "any", type: "image/svg+xml" },
+      ],
+      shortcuts: TOOLS.filter((t) => t.featured).slice(0, 4).map((t) => ({ name: t.name, url: `tools/${t.slug}/` })),
+    },
+    null,
+    2,
+  ),
+);
+const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`]));
+const cached = walk(OUT)
+  .map((f) => f.slice(OUT.length + 1))
+  .filter((f) => !/^(sw\.js|\.nojekyll|robots\.txt|sitemap\.xml)$/.test(f))
+  .sort();
+const version = createHash("sha256");
+for (const f of cached) version.update(f).update(readFileSync(`${OUT}/${f}`));
+writeFileSync(
+  `${OUT}/sw.js`,
+  readFileSync("src/sw.js", "utf8")
+    .replace("{{version}}", version.digest("hex").slice(0, 12))
+    .replace("{{files}}", () => JSON.stringify(cached.map((f) => (f === "index.html" ? "./" : f.replace(/index\.html$/, ""))))),
+);
 console.log(`Built ${TOOLS.length} tool pages into ${OUT}/`);

@@ -471,3 +471,68 @@ pre mark, pre.highlight mark { color: #1f1d1a; }
 
 details.panel > summary { cursor: pointer; font-weight: 700; }
 details.panel[open] > summary { margin-bottom: 12px; }
+
+/* ---- workflow: send-to, case notebook, ATT&CK tags, command palette */
+.findings li { grid-template-columns: auto 1fr auto; }
+.findings li > .case-add { align-self: start; }
+.attack-tag { display: inline-block; margin: 2px 0 0 0; margin-left: 6px; font: 700 0.7rem var(--mono); padding: 1px 6px; border-radius: 5px; border: 1px solid var(--ink); color: var(--ink); background: var(--lavender-soft); text-decoration: none; vertical-align: 1px; }
+.attack-tag:hover, .attack-tag:focus-visible { background: var(--lavender); color: #fff; }
+button.case-add { height: 24px; padding: 0 8px; font-size: 0.74rem; white-space: nowrap; }
+.ioc-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; vertical-align: middle; }
+.ioc-actions .pivots { margin-left: 0; }
+details.sendto { position: relative; display: inline-block; vertical-align: middle; }
+details.sendto > summary { list-style: none; cursor: pointer; font-size: 0.72rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--ink); background: var(--c-soft, var(--surface-2)); color: var(--ink); white-space: nowrap; }
+details.sendto > summary::-webkit-details-marker { display: none; }
+details.sendto > summary::after { content: " ▾"; }
+details.sendto[open] > summary::after { content: " ▴"; }
+.sendto-menu { position: absolute; z-index: 15; top: calc(100% + 4px); left: 0; display: grid; gap: 2px; min-width: 160px; padding: 6px; background: var(--surface); border: 1.5px solid var(--ink); border-radius: 10px; box-shadow: var(--shadow); }
+.sendto-menu button { justify-content: flex-start; width: 100%; }
+button.danger { color: var(--high); }
+
+.case-fab { position: fixed; right: 18px; bottom: 18px; z-index: 18; height: 40px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 999px; background: var(--lemon); color: #1d2b4f; font-weight: 800; box-shadow: 3px 3px 0 var(--ink); }
+.case-fab:hover { filter: brightness(1.04); border-color: var(--ink); }
+.case-panel { position: fixed; right: 18px; bottom: 68px; z-index: 19; width: min(440px, calc(100vw - 24px)); max-height: min(70vh, 640px); display: flex; flex-direction: column; gap: 8px; padding: 14px; background: var(--surface); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 5px 5px 0 var(--ink); }
+.case-panel[hidden] { display: none; }
+.case-head { display: flex; align-items: center; justify-content: space-between; }
+.case-panel .hint { margin: 0; font-size: 0.8rem; }
+.case-list { list-style: none; margin: 0; padding: 0; overflow: auto; display: grid; gap: 6px; }
+.case-item { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 8px; align-items: center; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: 0.84rem; }
+.case-kind { font: 700 0.68rem var(--mono); text-transform: uppercase; padding: 1px 6px; border-radius: 5px; background: var(--surface-2); }
+.case-item.s-high .case-kind { background: var(--high-soft); color: var(--high); }
+.case-item.s-medium .case-kind { background: var(--medium-soft); color: var(--medium); }
+.case-item.s-low .case-kind { background: var(--low-soft); color: var(--low); }
+.case-text { min-width: 0; overflow-wrap: anywhere; font-family: var(--mono); font-size: 0.8rem; }
+.case-tool { grid-column: 2; color: var(--muted); font-size: 0.72rem; }
+.case-rm { grid-row: 1 / span 2; grid-column: 3; }
+.case-panel .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.kbd-btn { height: 30px; padding: 0 8px; font: 700 0.72rem var(--mono); border: 1.5px solid var(--ink); border-radius: 6px; background: var(--surface); color: var(--ink); }
+dialog.palette { width: min(620px, calc(100vw - 24px)); margin-top: 12vh; padding: 0; border: 2px solid var(--ink); border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: 6px 6px 0 var(--ink); }
+dialog.palette::backdrop { background: rgb(15 20 35 / 45%); }
+dialog.palette input { width: 100%; border: 0; border-bottom: 1.5px solid var(--border); border-radius: 0; padding: 14px 16px; font-size: 1.05rem; background: transparent; color: var(--text); outline: none; }
+dialog.palette ul { list-style: none; margin: 0; padding: 6px; max-height: 52vh; overflow: auto; }
+dialog.palette li { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+dialog.palette li small { color: var(--muted); font-size: 0.8rem; }
+dialog.palette li[aria-selected="true"] { background: var(--c-soft); outline: 1.5px solid var(--ink); }
+.palette-foot { margin: 0; padding: 8px 14px; border-top: 1px solid var(--border); color: var(--muted); font: 0.74rem var(--mono); }
+@media (max-width: 640px) { .kbd-btn { display: none; } .case-fab { right: 12px; bottom: 12px; } }
+@media print { .case-fab, .case-panel { display: none !important; } }
+
+/* ---- paste anything (home) */
+/* "Paste anything" box on the home page (sits above the finder; same card style). Uses theme variables only, so dark mode follows. */
+.paste { margin-top: 34px; padding: 22px 24px; border: 2px solid var(--ink); border-radius: 16px; background: var(--surface); box-shadow: 6px 6px 0 var(--coral); scroll-margin-top: 80px; }
+.paste h2 { margin: 0 0 4px; color: var(--ink); }
+.paste-input { margin-top: 12px; min-height: 140px; font-family: var(--mono); font-size: 0.88rem; }
+.paste-privacy { margin: 8px 0 0; }
+.paste-privacy kbd, .paste-kbd { font: 700 0.72rem var(--mono); padding: 1px 5px; border: 1px solid currentColor; border-radius: 4px; opacity: 0.8; }
+.paste-status { margin: 10px 0 0; font-weight: 700; }
+.paste-status:empty { display: none; }
+.paste-matches { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.paste-match { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 10px; border: 1px solid var(--border); border-left: 4px solid var(--c, var(--accent)); border-radius: 10px; background: var(--c-tint, transparent); }
+.paste-match button { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+.paste-match:first-child { border-color: var(--ink); border-left-color: var(--c, var(--accent)); box-shadow: 3px 3px 0 var(--ink); }
+.paste-reason { color: var(--text); font-size: 0.88rem; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .paste { padding: 18px 16px; } .paste-kbd { display: none; } }
+.findings li > div > strong { display: inline; }
+.findings li > div > .detail { display: block; }
+.findings li > div > .attack-tag { margin-left: 8px; }

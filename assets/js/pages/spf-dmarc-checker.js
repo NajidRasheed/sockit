@@ -1,5 +1,5 @@
 import { checkRecord } from "../lib/emailauth.js";
-import { $, empty, errorBox, findingsList, h, live, pill } from "../ui.js";
+import { $, empty, errorBox, findingsList, h, live, pill, ticketButton } from "../ui.js";
 
 const SAMPLES = {
   spf: `"v=spf1 ip4:192.0.2.0/24 ip4:198.51.100.17 include:_spf.mail.example include:spf.crm.example " "include:mailgun.example a mx ptr ~all"`,
@@ -84,7 +84,17 @@ function render() {
     return;
   }
   const view = r.type === "spf" ? spfView(r) : r.type === "dmarc" ? dmarcView(r) : dkimView(r);
-  $("#results").replaceChildren(h("div.panel", {}, h("h2", {}, `${NAMES[r.type]}: checks`), h("pre.big-output.scroll", {}, r.record), findingsList(r.findings)), view);
+  const problems = r.findings.filter((f) => f.severity !== "info");
+  const worst = ["high", "medium", "low"].find((s) => problems.some((f) => f.severity === s));
+  const ticket = () => ({
+    summary: `${NAMES[r.type]}: ${worst ? `${problems.length} issue${problems.length === 1 ? "" : "s"} (worst: ${worst})` : "no issues found"}`,
+    findings: problems,
+    notes: `Record: ${r.record}`,
+  });
+  $("#results").replaceChildren(
+    h("div.panel", {}, h("div.toolbar.top", {}, h("h2", {}, `${NAMES[r.type]}: checks`), h("span.spacer"), ticketButton(ticket)), h("pre.big-output.scroll", {}, r.record), findingsList(r.findings)),
+    view,
+  );
 }
 
 document.querySelectorAll("[data-sample]").forEach((b) =>

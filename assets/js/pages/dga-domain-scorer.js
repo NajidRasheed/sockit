@@ -1,5 +1,5 @@
 import { scoreDomains } from "../lib/dga.js";
-import { $, download, empty, h, live, pill } from "../ui.js";
+import { $, attackTag, download, empty, h, iocActions, live, pill, ticketButton } from "../ui.js";
 
 const SAMPLE = `# DNS queries from one host (fictional)
 mail.example.com
@@ -37,7 +37,13 @@ function render() {
     h(
       "div.panel",
       {},
-      h("p.hint", {}, `${last.length} domain${last.length === 1 ? "" : "s"} · `, pill("high", `${counts.high} high`), " ", pill("medium", `${counts.medium} medium`), " ", pill("ok", `${counts.low} low`)),
+      h(
+        "div.toolbar.top",
+        {},
+        h("p.hint", {}, `${last.length} domain${last.length === 1 ? "" : "s"} · `, pill("high", `${counts.high} high`), " ", pill("medium", `${counts.medium} medium`), " ", pill("ok", `${counts.low} low`), counts.high ? [" · ", ...attackTag("T1568.002")] : null),
+        h("span.spacer"),
+        ticketButton(() => ticket(counts)),
+      ),
       h(
         "div.table-wrap",
         {},
@@ -52,7 +58,7 @@ function render() {
               h(
                 "tr",
                 {},
-                h("td.mono", {}, r.host),
+                h("td", {}, h("span.mono", {}, r.host), r.level === "low" ? null : h("div", {}, iocActions(r.host, "domain"))),
                 h("td.mono", {}, r.label),
                 h("td", {}, pill(r.level === "low" ? "ok" : r.level, String(r.score))),
                 ...FEATURES.map(([key, , fmt]) => h("td.mono", { title: `${r.points[key]} points` }, `${fmt(r.features)} `, h("span.hint", {}, `+${r.points[key]}`))),
@@ -64,6 +70,15 @@ function render() {
       h("p.hint", {}, "Each feature shows its raw value and the points it added. Hover a cell for details."),
     ),
   );
+}
+
+function ticket(counts) {
+  const flagged = last.filter((r) => r.level !== "low").sort((a, b) => b.score - a.score);
+  return {
+    summary: `${counts.high} of ${last.length} domain${last.length === 1 ? "" : "s"} score high for DGA-like names (${counts.medium} medium)`,
+    findings: flagged.map((r) => ({ severity: r.level, title: `${r.host} scores ${r.score}`, detail: `Label "${r.label}", entropy ${r.features.entropy.toFixed(2)}`, attack: r.level === "high" ? "T1568.002" : undefined })),
+    iocs: flagged.map((r) => ({ type: "domain", value: r.host })),
+  };
 }
 
 $("#sample").addEventListener("click", () => {

@@ -1,5 +1,5 @@
 import { analyzeHeaders } from "../lib/email.js";
-import { $, empty, findingsList, h, live, pill, pivotLinks } from "../ui.js";
+import { $, empty, findingsList, h, iocActions, live, pill, ticketButton } from "../ui.js";
 
 const SAMPLE = `Received: from mail.corp.example (mail.corp.example [10.0.0.25])
 	by mx01.corp.example with ESMTPS; Mon, 3 Nov 2026 09:00:40 +0000
@@ -31,18 +31,19 @@ function render() {
     Object.entries(r.auth).map(([k, v]) => h("span", {}, h("strong", {}, `${k.toUpperCase()} `), pill(AUTH_SEVERITY[v] ?? "neutral", v || "not found"))),
   );
   const field = (label, value) => (value ? [h("dt", {}, label), h("dd", {}, value)] : []);
+  const addr = (a) => (a ? h("span", {}, `${a} `, iocActions(a, "email")) : null);
   const summary = h(
     "dl.kv",
     {},
-    field("From", r.from.display ? `${r.from.display} <${r.from.address}>` : r.from.address),
-    field("Reply-To", r.replyTo?.address),
-    field("Return-Path", r.returnPath?.address),
+    field("From", r.from.address ? h("span", {}, r.from.display ? `${r.from.display} <${r.from.address}> ` : `${r.from.address} `, iocActions(r.from.address, "email")) : r.from.display),
+    field("Reply-To", addr(r.replyTo?.address)),
+    field("Return-Path", addr(r.returnPath?.address)),
     field("To", r.to),
     field("Subject", r.subject),
     field("Date", r.date),
     field("Message-ID", r.messageId),
     field("Mailer", r.xMailer),
-    field("Origin IP", r.origin ? h("span", {}, `${r.origin.ip} (first public hop) `, pivotLinks(r.origin.ip, "ipv4")) : r.xOriginatingIp),
+    field("Origin IP", r.origin ? h("span", {}, `${r.origin.ip} (first public hop) `, iocActions(r.origin.ip, "ipv4")) : r.xOriginatingIp),
   );
   const hops = r.hops.length
     ? h(
@@ -60,9 +61,26 @@ function render() {
     : empty("No Received headers found.");
 
   $("#results").replaceChildren(
-    h("div.panel", {}, h("h2", {}, "Findings"), auth, findingsList(r.findings)),
+    h("div.panel", {}, h("div.toolbar.top", {}, h("h2", {}, "Findings"), h("span.spacer"), ticketButton(() => ticket(r))), auth, findingsList(r.findings)),
     h("div.cols", {}, h("div.panel", {}, h("h2", {}, "Message"), summary), h("div.panel", {}, h("h2", {}, `Delivery path (${r.hops.length} hops, oldest first)`), hops)),
   );
+}
+
+function ticket(r) {
+  const n = (sev) => r.findings.filter((f) => f.severity === sev).length;
+  const authLine = Object.entries(r.auth).map(([k, v]) => `${k.toUpperCase()}=${v || "none"}`).join(" ");
+  const verdict = n("high") ? "Likely spoofed / phishing" : n("medium") ? "Suspicious" : "No strong phishing signals";
+  const iocs = [
+    r.from.address && { type: "email", value: r.from.address },
+    r.replyTo?.address && { type: "email", value: r.replyTo.address },
+    r.returnPath?.address && { type: "email", value: r.returnPath.address },
+    r.origin && { type: "ipv4", value: r.origin.ip },
+  ].filter(Boolean);
+  return {
+    summary: `${verdict}: "${r.subject || "(no subject)"}" from ${r.from.address || "unknown sender"} (${authLine})`,
+    findings: r.findings.filter((f) => f.severity !== "info"),
+    iocs,
+  };
 }
 
 $("#sample").addEventListener("click", () => { $("#input").value = SAMPLE; render(); });

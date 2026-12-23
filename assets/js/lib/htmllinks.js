@@ -306,11 +306,11 @@ export function inspectHtml(input) {
   const forms = [];
   const findings = [];
   const seen = new Set();
-  const find = (severity, title, detail) => {
+  const find = (severity, title, detail, attack) => {
     const key = `${severity}|${title}|${detail}`;
     if (seen.has(key)) return;
     seen.add(key);
-    findings.push({ severity, title, detail });
+    findings.push(attack ? { severity, title, detail, attack } : { severity, title, detail });
   };
 
   const stack = []; // open elements: { name, link?, hidden?, form? }
@@ -387,7 +387,7 @@ export function inspectHtml(input) {
         form.inputs.push(field);
         if (type === "password") form.hasPassword = true;
       } else if (type === "password") {
-        find("high", "Password field outside a form", "A script probably reads and sends what is typed into it");
+        find("high", "Password field outside a form", "A script probably reads and sends what is typed into it", "T1056.003");
       }
       if (attrs.formaction) addLink(name, "formaction", attrs.formaction);
     } else if (name === "meta" && /^refresh$/i.test(attrs["http-equiv"] ?? "")) {
@@ -440,7 +440,7 @@ export function inspectHtml(input) {
         l.flags.push({ severity: imageOnly ? "low" : "medium", label: "base64 data URI", detail: `${l.dataType}, ${l.raw.length.toLocaleString()} characters of embedded data` });
       }
     }
-    for (const f of l.flags) find(f.severity, `${f.label}${l.tag === "a" ? "" : ` (<${l.tag} ${l.attr}>)`}`, `${f.detail}: ${short(where)}`);
+    for (const f of l.flags) find(f.severity, `${f.label}${l.tag === "a" ? "" : ` (<${l.tag} ${l.attr}>)`}`, `${f.detail}: ${short(where)}`, LINK_FLAG_ATTACK[f.label]);
 
     if ((l.tag === "a" || l.tag === "area") && l.text) {
       const claimed = claimedHost(l.text);
@@ -448,7 +448,7 @@ export function inspectHtml(input) {
         const f = { severity: "high", label: "text shows a different destination", detail: `Text shows ${claimed} but the link goes to ${l.host || l.scheme + ":"}` };
         l.flags.unshift(f);
         l.mismatch = claimed;
-        find("high", "Link text shows a different destination", `"${short(l.text, 80)}" actually goes to ${short(where)}`);
+        find("high", "Link text shows a different destination", `"${short(l.text, 80)}" actually goes to ${short(where)}`, "T1566.002");
       }
     }
   }
@@ -457,7 +457,7 @@ export function inspectHtml(input) {
     const target = f.link.url ?? (f.action ? f.link.raw : "(no action: submits to the page itself or is sent by script)");
     if (f.hasPassword) {
       f.link.flags.unshift({ severity: "high", label: "credential form", detail: "Form asks for a password" });
-      find("high", "Credential form (password field)", `${f.method.toUpperCase()} to ${short(target)} · fields: ${f.inputs.map((i) => i.name || i.type).join(", ") || "none named"}`);
+      find("high", "Credential form (password field)", `${f.method.toUpperCase()} to ${short(target)} · fields: ${f.inputs.map((i) => i.name || i.type).join(", ") || "none named"}`, "T1056.003");
     }
     if (/^mailto:/i.test(f.action)) find("medium", "Form submits by email", f.action);
   }
@@ -481,3 +481,11 @@ function short(s, max = 140) {
   const t = String(s);
   return t.length > max ? `${t.slice(0, max)}…` : t;
 }
+
+// ATT&CK techniques for per-link flags, by label (used when they are rolled up into findings).
+const LINK_FLAG_ATTACK = {
+  "data: URL": "T1027.006",
+  "user@host trick": "T1566.002",
+  "punycode host": "T1583.001",
+  "direct file download": "T1204.001",
+};

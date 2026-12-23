@@ -1,11 +1,15 @@
 import { OPERATIONS, runRecipe, suggest } from "../lib/decoder.js";
-import { $, errorBox, h, live } from "../ui.js";
+import { $, errorBox, h, live, sendToMenu } from "../ui.js";
 
 let recipe = [];
+const sendSlot = h("span.sendto-slot");
+$("#to-input").after(sendSlot);
 
 function render() {
   const result = runRecipe(recipe, $("#input").value);
   $("#output").value = result.output;
+  // Decoded output is often a script or command line: offer it to the IOC extractor, PowerShell decoder and LOLBin explainer.
+  sendSlot.replaceChildren(...[result.output.trim() && !result.steps.some((s) => s.error) ? sendToMenu(result.output, "command", "Send output to") : null].filter(Boolean));
   const failed = result.steps.find((s) => s.error);
   $("#error").replaceChildren(...(failed ? [errorBox(`${OPERATIONS[failed.op]?.label ?? failed.op}: ${failed.error}`)] : []));
 
