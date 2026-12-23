@@ -1,5 +1,5 @@
 import { parseUserAgent } from "../lib/useragent.js";
-import { $, empty, findingsList, h, live } from "../ui.js";
+import { $, empty, findingsList, h, live, ticketButton } from "../ui.js";
 
 const SAMPLES = [
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0",
@@ -15,7 +15,11 @@ function card(ua) {
   return h(
     "div.panel",
     {},
-    h("p.mono.ua-line", {}, ua),
+    h("div.toolbar.top", {}, h("p.mono.ua-line", {}, ua), h("span.spacer"), ticketButton(() => ({
+      summary: `User-Agent: ${r.client ?? [r.browser, r.version].filter(Boolean).join(" ")} on ${[r.os, r.osVersion].filter(Boolean).join(" ") || "unknown OS"}`,
+      findings: r.flags.map((f) => ({ ...f, title: f.message })),
+      notes: ua,
+    }))),
     h(
       "div.cols",
       {},

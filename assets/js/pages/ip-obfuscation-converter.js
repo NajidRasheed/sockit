@@ -1,5 +1,5 @@
 import { convertIp } from "../lib/ipformats.js";
-import { $, copyButton, empty, errorBox, findingsList, h, live, pill } from "../ui.js";
+import { $, copyButton, empty, errorBox, findingsList, h, iocActions, live, pill, ticketButton } from "../ui.js";
 
 const KIND_PILL = { public: "medium", private: "neutral", loopback: "neutral" };
 
@@ -19,7 +19,12 @@ function render() {
     h(
       "div.panel",
       {},
-      h("h2", {}, r.canonical),
+      h("div.toolbar.top", {}, h("h2", {}, r.canonical), h("span.spacer"), ticketButton(() => ({
+        summary: `${r.host} (${r.form}) is ${r.canonical}${c ? `, ${c.label}` : ""}`,
+        findings: r.findings,
+        iocs: [{ type: "ipv4", value: r.canonical }],
+      }))),
+      c?.kind === "public" ? h("p", {}, iocActions(r.canonical, "ipv4")) : null,
       h(
         "dl.kv",
         {},

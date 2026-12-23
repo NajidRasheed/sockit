@@ -103,6 +103,11 @@ export function detect(text) {
     add("html-link-inspector", multipart ? 70 : 86, form ? "HTML with a <form>: check where it posts and where the links really go" : "HTML markup: compare link text with where each link really goes");
   }
 
+  // ---- Sigma rules (YAML with detection + condition)
+  if (/^detection:\s*$/m.test(s) && /^\s+condition:/m.test(s) && /^(?:title|logsource):/m.test(s)) {
+    add("sigma-converter", 97, "Sigma rule (title / logsource / detection / condition)");
+  }
+
   // ---- certificates, tokens
   if (PEM_CERT_RE.test(s)) add("certificate-decoder", 97, "PEM certificate (-----BEGIN CERTIFICATE-----)");
   const jwt = s.match(JWT_RE);

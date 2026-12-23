@@ -1,5 +1,5 @@
 import { decodeMask, parseAccessCodes } from "../lib/winsec.js";
-import { $, h, live, pill, empty, errorBox, findingsList } from "../ui.js";
+import { $, h, live, pill, empty, errorBox, findingsList, ticketButton } from "../ui.js";
 
 const hex = (n) => "0x" + n.toString(16).toUpperCase();
 
@@ -31,7 +31,10 @@ function render() {
     return;
   }
   parts.push(
-    h("h3.mono", {}, `${r.hex} (${r.value})`, r.named ? [" = ", h("strong", {}, r.named)] : null),
+    h("div.toolbar.top", {}, h("h3.mono", {}, `${r.hex} (${r.value})`, r.named ? [" = ", h("strong", {}, r.named)] : null), h("span.spacer"), ticketButton(() => ({
+      summary: `Access mask ${r.hex} (${type}): ${r.named ?? r.rights.map((x) => x.name).join(", ")}`,
+      findings: r.findings,
+    }))),
     h(
       "div.table-wrap",
       {},

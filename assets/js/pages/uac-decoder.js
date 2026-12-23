@@ -1,5 +1,5 @@
 import { UAC_FLAGS, decodeUac, encodeUac } from "../lib/winsec.js";
-import { $, h, live, pill, copyButton, empty, errorBox, findingsList } from "../ui.js";
+import { $, h, live, pill, copyButton, empty, errorBox, findingsList, ticketButton } from "../ui.js";
 
 const hex = (n) => "0x" + n.toString(16).toUpperCase();
 
@@ -9,7 +9,10 @@ function decodeBlock(line) {
   return h(
     "div.stack",
     {},
-    h("h3.mono", {}, `${r.value} = ${r.hex}`),
+    h("div.toolbar.top", {}, h("h3.mono", {}, `${r.value} = ${r.hex}`), h("span.spacer"), ticketButton(() => ({
+      summary: `userAccountControl ${r.value} (${r.hex}): ${r.flags.map((f) => f.name).join(", ") || "no flags"}`,
+      findings: r.findings,
+    }))),
     h(
       "div.table-wrap",
       {},

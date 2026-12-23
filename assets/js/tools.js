@@ -116,6 +116,10 @@ export const TOOLS = [
     description: "Undo cmd.exe carets, quote splitting, set-variable and %var:~x,y% substring tricks, then flag what the clean command does." },
   { slug: "linux-command-explainer", job: "Bash / auditd → what it does", finds: ["command","log"], name: "Linux Command Explainer", category: "triage",
     description: "Explain bash one-liners and auditd EXECVE records part by part, and flag reverse shells, curl | sh, Base64 payloads and persistence." },
+  { slug: "triage-playbooks", job: "Alert type → step-by-step runbook", finds: ["email","log","report"], name: "Alert Triage Playbooks", category: "response", featured: true,
+    description: "Interactive runbooks for the ten alerts juniors see most, from phishing to exfiltration: checklists, KQL/SPL queries, true vs false positive signs and when to escalate." },
+  { slug: "sigma-converter", job: "Sigma YAML → KQL / SPL / Elastic", finds: ["log","report"], name: "Sigma Rule Converter", category: "response",
+    description: "Convert a Sigma detection rule into Microsoft Defender XDR / Sentinel KQL, Splunk SPL and Elastic queries, with ATT&CK tags and warnings for anything that does not convert exactly." },
 ];
 export const toolBySlug = (slug) => TOOLS.find((t) => t.slug === slug);
 export const categoryOf = (tool) => CATEGORIES.find((c) => c.id === tool.category);

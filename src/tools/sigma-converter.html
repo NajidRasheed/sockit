@@ -1,0 +1,32 @@
+<div class="panel">
+  <label for="input">Sigma rule <span class="hint">paste one rule in YAML; it is converted as you type</span></label>
+  <textarea id="input" spellcheck="false" rows="16" placeholder="title: …&#10;logsource:&#10;  product: windows&#10;  category: process_creation&#10;detection:&#10;  selection:&#10;    Image|endswith: '\example.exe'&#10;  condition: selection"></textarea>
+  <div class="toolbar">
+    <label for="backend" class="visually-hidden">Backend</label>
+    <select id="backend" class="inline-select">
+      <option value="">All backends</option>
+      <option value="defender">Microsoft Defender XDR (KQL)</option>
+      <option value="sentinel">Microsoft Sentinel (KQL)</option>
+      <option value="splunk">Splunk (SPL)</option>
+      <option value="elastic">Elastic (Lucene, ECS)</option>
+    </select>
+  </div>
+  <div class="toolbar">
+    <button type="button" class="ghost" data-sample="powershell">Encoded PowerShell</button>
+    <button type="button" class="ghost" data-sample="certutil">Certutil download</button>
+    <button type="button" class="ghost" data-sample="lsass">LSASS access</button>
+    <button type="button" class="ghost" id="clear">Clear</button>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>From a Sigma rule to a query you can run</h2>
+  <p>Sigma is the open, vendor-neutral format for detection rules. Paste a rule and get a query for Microsoft Defender XDR advanced hunting, Microsoft Sentinel, Splunk and Elastic, plus a summary of the rule: level, ATT&amp;CK techniques, logsource and anything that could not be converted exactly. Nothing leaves your browser.</p>
+  <p><strong>Supported:</strong> named selections (a map is AND, a list of maps is OR, a list of strings is a keyword search), value lists (OR), <code>null</code>, the wildcards <code>*</code> and <code>?</code>, and the modifiers <code>contains</code>, <code>startswith</code>, <code>endswith</code>, <code>all</code>, <code>re</code> (with <code>i</code>, <code>m</code>, <code>s</code>), <code>cidr</code>, <code>gt</code>/<code>gte</code>/<code>lt</code>/<code>lte</code>, <code>exists</code>, <code>cased</code>, <code>windash</code>, <code>base64</code>, <code>base64offset</code> and <code>utf16le</code>/<code>utf16be</code>/<code>utf16</code>/<code>wide</code>. Conditions can use <code>and</code>, <code>or</code>, <code>not</code>, parentheses, <code>1 of selection_*</code>, <code>all of selection_*</code>, <code>1 of them</code> and <code>all of them</code>, plus one <code>| count(Field) by Group &gt; N</code> aggregation. Anything else, such as <code>expand</code> or <code>fieldref</code>, is reported as an error instead of being dropped.</p>
+  <p><strong>Field names</strong> are mapped for a few common logsources: Windows process creation, process access, network connection, file events and the Security log, and Entra ID sign-ins. Defender and Sentinel use their own column names (for example <code>Image</code> becomes <code>FolderPath</code> in DeviceProcessEvents and <code>NewProcessName</code> in SecurityEvent). Splunk keeps the Sigma field names, with a Sysmon or Windows event log base search you should adjust to your indexes. Elastic uses ECS fields such as <code>process.executable</code> and <code>process.command_line</code>. A field that is not in the table is kept as-is, with a warning.</p>
+  <p><strong>Check before you deploy.</strong> Elastic matches keyword fields case-sensitively, Lucene regular expressions are anchored and simpler than Sigma's, and Splunk can only run regex and CIDR tests in a <code>| where</code> clause. Each query lists its own warnings. YAML support is limited to what Sigma rules use: anchors, aliases, tags, flow maps and multi-document files are rejected, with the line number.</p>
+  <details class="panel">
+    <summary>Field mapping table</summary>
+    <div id="mapping" class="table-wrap"></div>
+  </details>
+</section>

@@ -45,6 +45,8 @@ export const ICONS = {
   "web-log-analyzer": '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M8 8h6M8 12h3"/><circle cx="16.5" cy="15.5" r="3.5"/><path d="m19 18 2.5 2.5"/>',
   "cmd-deobfuscator": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m6.5 14 2.5-4.5 2.5 4.5M14 14h4"/>',
   "linux-command-explainer": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M11 9.2c-.4-.7-1.1-1-2-1-1.1 0-2 .6-2 1.4 0 1.9 4 1 4 2.9 0 .8-.9 1.4-2 1.4-.9 0-1.6-.3-2-1M9 7v9M14 15h4"/>',
+  "triage-playbooks": '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M8 10l1.5 1.5L12 9M8 15l1.5 1.5L12 14M14 10.5h2M14 15.5h2"/>',
+  "sigma-converter": '<path d="M17 5H6l6 7-6 7h11"/>',
 };
 
 export const icon = (slug, cls = "ico") =>

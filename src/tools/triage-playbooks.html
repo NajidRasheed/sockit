@@ -1,0 +1,16 @@
+<nav class="panel pb-pick" aria-labelledby="pb-pick-h">
+  <h2 id="pb-pick-h" class="pb-pick-title">Which alert are you working?</h2>
+  <ul class="pb-grid" id="pb-list"></ul>
+</nav>
+<div id="pb-view" class="pb-view"></div>
+<section class="about-tool">
+  <h2>How to use a playbook</h2>
+  <p>Each playbook is the checklist a senior analyst runs in their head: <strong>Scope</strong> what fired, <strong>Investigate</strong> the evidence that decides it, <strong>Decide</strong> true or false positive, <strong>Contain</strong> if it is real, and <strong>Close</strong> with a note someone else can follow.</p>
+  <ul>
+    <li><strong>Tick steps as you go</strong> and add a short note to any step. "Copy ticket note" turns the checklist into plain text with completed steps, open steps and your notes.</li>
+    <li><strong>+ Case</strong> adds a step (and its note) to the case notebook, so it ends up in the same ticket as findings from other tools.</li>
+    <li><strong>Example queries</strong> use Microsoft Sentinel / Defender XDR table names (SigninLogs, AuditLogs, OfficeActivity, EmailEvents, DeviceProcessEvents, SecurityEvent) and common Splunk sourcetypes. Table, index and field names vary by environment and licence, so treat them as a starting point; replace the sample user, host and IP values.</li>
+    <li><strong>When in doubt, escalate.</strong> The escalation criteria list the situations where a junior analyst should hand over to L2 or incident response rather than continue alone.</li>
+  </ul>
+  <p>Your ticks and notes are kept in this tab's session storage so they survive a trip to a linked tool and back. Closing the tab clears them; nothing is uploaded.</p>
+</section>

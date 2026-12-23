@@ -14,8 +14,10 @@ const CO = "Collection";
 const C2 = "Command and Control";
 const EF = "Exfiltration";
 const IM = "Impact";
+const RE = "Reconnaissance";
+const RD = "Resource Development";
 
-export const TACTICS = [IA, EX, PE, PR, DE, CA, DI, LM, CO, C2, EF, IM];
+export const TACTICS = [RE, RD, IA, EX, PE, PR, DE, CA, DI, LM, CO, C2, EF, IM];
 
 const t = (id, name, tactics, hint) => ({ id, name, tactics, hint });
 
@@ -140,6 +142,68 @@ export const TECHNIQUES = [
   t("T1490", "Inhibit System Recovery", [IM], "vssadmin delete shadows, wmic shadowcopy delete, bcdedit /set recoveryenabled no, wbadmin delete catalog."),
   t("T1489", "Service Stop", [IM], "net stop / sc stop / taskkill against backup, database and security services (7036 / 7040 bursts)."),
   t("T1485", "Data Destruction", [IM], "Mass deletes, wiper tools, cipher /w, overwriting disks or backups."),
+  // ---- Reconnaissance & resource development
+  t("T1595", "Active Scanning", [RE], "Bursts of 404s, many ports or paths from one source; scanner user-agents in web and firewall logs."),
+  t("T1595.002", "Vulnerability Scanning", [RE], "Requests for known-vulnerable paths (/.env, /wp-admin, /cgi-bin) and scanner UAs like nuclei, sqlmap, nikto."),
+  t("T1595.003", "Wordlist Scanning", [RE], "Hundreds of 404s for guessed directories and files from one IP in minutes (dirbuster, gobuster, ffuf)."),
+  t("T1583.001", "Domains", [RD], "Newly registered look-alike, typosquat or punycode domains used for phishing or C2."),
+  // ---- Execution & persistence (Linux and cloud)
+  t("T1059.004", "Unix Shell", [EX], "bash -c / sh -c one-liners, /dev/tcp reverse shells, curl | sh in auditd EXECVE or EDR."),
+  t("T1059.006", "Python", [EX], "python -c with socket/subprocess/pty, base64 exec payloads."),
+  t("T1053.002", "At", [EX, PE, PR], "at / atd jobs (Linux) or at.exe (legacy Windows) scheduling a command."),
+  t("T1053.003", "Cron", [EX, PE, PR], "crontab -e / edits to /etc/crontab, /etc/cron.d, /var/spool/cron with download or shell commands."),
+  t("T1037.004", "RC Scripts", [PE, PR], "Changes to /etc/rc.local or rc.d scripts that run at boot."),
+  t("T1543.002", "Systemd Service", [PE, PR], "New or modified .service units in /etc/systemd/system; systemctl enable of unknown services."),
+  t("T1546.004", "Unix Shell Configuration Modification", [PE, PR], "Writes to .bashrc, .profile, /etc/profile.d adding commands that run at login."),
+  t("T1547.006", "Kernel Modules and Extensions", [PE, PR], "insmod / modprobe of unknown modules; rootkit loading."),
+  t("T1098.003", "Additional Cloud Roles", [PE, PR], "AuditLogs 'Add member to role' for Global Admin or other privileged roles, especially from unusual actors."),
+  t("T1098.004", "SSH Authorized Keys", [PE, PR], "Writes to ~/.ssh/authorized_keys outside of config management."),
+  t("T1098.005", "Device Registration", [PE, PR], "Attacker registers their own MFA method or device right after a suspicious sign-in (AuditLogs: User registered security info)."),
+  t("T1136", "Create Account", [PE], "Event 4720 (local or domain user created), Entra 'Add user', useradd on Linux."),
+  // ---- Privilege escalation
+  t("T1548.001", "Setuid and Setgid", [PE, PR, DE], "chmod u+s / find -perm -4000 searches for SUID binaries."),
+  t("T1548.003", "Sudo and Sudo Caching", [PE, PR, DE], "Edits to /etc/sudoers, sudo -l enumeration, NOPASSWD entries."),
+  t("T1574.006", "Dynamic Linker Hijacking", [PE, PR, DE], "LD_PRELOAD set in commands or /etc/ld.so.preload modified."),
+  t("T1611", "Escape to Host", [PR], "Containers run --privileged, mounting the host root or docker.sock, nsenter into PID 1."),
+  // ---- Defense evasion
+  t("T1027.002", "Software Packing", [DE], "High-entropy executables, UPX or other packer sections, small import tables."),
+  t("T1027.006", "HTML Smuggling", [DE], "HTML attachments that build a file in JavaScript (Blob, data: URLs, msSaveBlob) and trigger a download."),
+  t("T1027.010", "Command Obfuscation", [DE], "Carets, quotes, %var:~x,y% substrings, string concatenation and env-var tricks in command lines."),
+  t("T1027.013", "Encrypted/Encoded File", [DE], "Password-protected ZIPs or encoded payloads that scanners cannot open."),
+  t("T1036.002", "Right-to-Left Override", [DE], "U+202E (right-to-left override) in file names, so invoice[RLO]fdp.exe displays as invoiceexe.pdf."),
+  t("T1036.007", "Double File Extension", [DE], "invoice.pdf.exe, scan.docx.js: the real extension is the last one."),
+  t("T1036.008", "Masquerade File Type", [DE], "File content (magic bytes) does not match its extension, e.g. an MZ executable named .jpg."),
+  t("T1070.002", "Clear Linux or Mac System Logs", [DE], "Truncating or deleting /var/log files, journalctl --vacuum, rm of auth.log."),
+  t("T1070.003", "Clear Command History", [DE], "history -c, unset HISTFILE, rm ~/.bash_history, Clear-History."),
+  t("T1070.006", "Timestomp", [DE], "touch -r / -t on dropped files, or $STANDARD_INFORMATION times older than $FILE_NAME times."),
+  t("T1127.001", "MSBuild", [DE], "MSBuild.exe running inline-task .xml/.csproj files from user folders."),
+  t("T1202", "Indirect Command Execution", [DE], "forfiles, pcalua or conhost used to launch other programs."),
+  t("T1218.004", "InstallUtil", [DE], "InstallUtil.exe /U on a DLL from Temp or user folders."),
+  t("T1218.007", "Msiexec", [DE], "msiexec /q /i http://… installing a remote package."),
+  t("T1218.008", "Odbcconf", [DE], "odbcconf.exe /a {REGSVR …} loading a DLL."),
+  t("T1218.013", "Mavinject", [DE], "mavinject.exe /INJECTRUNNING injecting a DLL into a process."),
+  t("T1222.002", "Linux and Mac File and Directory Permissions Modification", [DE], "chmod 777 / chmod +x on files in /tmp or /dev/shm, chattr +i to lock files."),
+  t("T1562.004", "Disable or Modify System Firewall", [DE], "netsh advfirewall set allprofiles state off, iptables -F, ufw disable."),
+  t("T1564.001", "Hidden Files and Directories", [DE], "attrib +h +s on dropped files; dot-directories in /tmp or home folders."),
+  t("T1564.003", "Hidden Window", [DE], "powershell -WindowStyle Hidden / -w hidden, start /min, VBS Run with window style 0."),
+  t("T1620", "Reflective Code Loading", [DE], "[Reflection.Assembly]::Load of byte arrays; .NET assemblies loaded with no file on disk."),
+  t("T1656", "Impersonation", [DE], "Display-name or Reply-To spoofing and executive/vendor impersonation in BEC emails."),
+  t("T1550.004", "Web Session Cookie", [DE, LM], "Session replayed from a new IP or device with no new sign-in (token theft after AiTM phishing)."),
+  // ---- Credential access & collection
+  t("T1003.008", "/etc/passwd and /etc/shadow", [CA], "Reads or copies of /etc/shadow, unshadow, cat /etc/passwd by non-admin processes."),
+  t("T1056.003", "Web Portal Capture", [CA, CO], "Fake login pages and HTML forms posting credentials to attacker domains."),
+  t("T1552.004", "Private Keys", [CA], "find / -name id_rsa, reads of *.pem / *.key files, copying ~/.ssh."),
+  t("T1557", "Adversary-in-the-Middle", [CA, CO], "AiTM phishing proxies (sign-in from a hosting IP right after the user's, then a session from elsewhere)."),
+  t("T1074.001", "Local Data Staging", [CO], "Large archives or copied documents collected in Temp, ProgramData or a single folder before exfiltration."),
+  t("T1114.002", "Remote Email Collection", [CO], "MailItemsAccessed from unfamiliar IPs or apps; Graph / EWS bulk mailbox reads."),
+  t("T1530", "Data from Cloud Storage", [CO], "Mass FileDownloaded / FileAccessed in SharePoint or OneDrive; storage-account reads from new IPs."),
+  t("T1560.001", "Archive via Utility", [CO], "7z / rar / zip / tar of document folders, often with a password (-p)."),
+  // ---- Lateral movement, C2, impact
+  t("T1534", "Internal Spearphishing", [LM], "A compromised mailbox sending phishing links or attachments to colleagues."),
+  t("T1095", "Non-Application Layer Protocol", [C2], "Raw TCP/UDP sockets (System.Net.Sockets.TCPClient, /dev/tcp, nc) to uncommon ports."),
+  t("T1573.002", "Asymmetric Cryptography", [C2], "openssl s_client or TLS-wrapped reverse shells to non-standard hosts and ports."),
+  t("T1496", "Resource Hijacking", [IM], "Cryptominers: xmrig, stratum+tcp:// pools, sustained high CPU."),
+  t("T1499", "Endpoint Denial of Service", [IM], "Floods of requests to one endpoint, 5xx bursts, exhausted worker pools."),
 ];
 
 /** "T1003.001" -> https://attack.mitre.org/techniques/T1003/001/ */

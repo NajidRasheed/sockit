@@ -126,3 +126,8 @@ test("detect: 1 MB input finishes quickly", () => {
     assert.ok(ms < 1500, `took ${ms.toFixed(0)} ms`);
   }
 });
+
+test("a Sigma rule routes to the Sigma converter", () => {
+  const rule = "title: Certutil download\nlogsource:\n  product: windows\n  category: process_creation\ndetection:\n  selection:\n    Image|endswith: '\\\\certutil.exe'\n    CommandLine|contains: 'urlcache'\n  condition: selection\nlevel: high\n";
+  assert.equal(detect(rule)[0].slug, "sigma-converter");
+});

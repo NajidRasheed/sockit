@@ -97,7 +97,15 @@ export function sendToMenu(value, type, label = "Send to") {
   if (!routes.length || !value) return null;
   return h(
     "details.sendto",
-    {},
+    {
+      ontoggle: (e) => {
+        const d = e.currentTarget;
+        if (!d.open) return;
+        const menu = d.querySelector(".sendto-menu");
+        menu.classList.remove("flip");
+        if (menu.getBoundingClientRect().right > document.documentElement.clientWidth - 4) menu.classList.add("flip");
+      },
+    },
     h("summary", { title: "Open this in another SOCkit tool (stays in your browser)" }, label),
     h("div.sendto-menu", {}, routes.map((r) => h("button.small.ghost", { type: "button", onclick: () => sendTo(r.slug, value) }, r.label))),
   );
@@ -154,3 +162,11 @@ export function pivotLinks(value, type) {
     links.map((l) => h("a.pivot", { href: l.url, target: "_blank", rel: "noopener noreferrer" }, l.name)),
   );
 }
+
+// Close an open "Send to" menu when you click outside it or press Escape.
+document.addEventListener("click", (e) => {
+  for (const d of document.querySelectorAll("details.sendto[open]")) if (!d.contains(e.target)) d.open = false;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") for (const d of document.querySelectorAll("details.sendto[open]")) d.open = false;
+});

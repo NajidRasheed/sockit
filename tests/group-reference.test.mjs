@@ -89,7 +89,7 @@ test("ATT&CK: unique IDs, valid tactics, URLs", () => {
 
 test("ATT&CK search by ID prefix, keyword and tactic", () => {
   const ids = searchTechniques("t1003").map((x) => x.id);
-  assert.deepEqual(ids, ["T1003", "T1003.001", "T1003.002", "T1003.003", "T1003.006"]);
+  assert.deepEqual(ids, ["T1003", "T1003.001", "T1003.002", "T1003.003", "T1003.006", "T1003.008"]);
   assert.ok(searchTechniques("kerberoasting").some((x) => x.id === "T1558.003"));
   assert.ok(searchTechniques("lsass").some((x) => x.id === "T1003.001"));
   assert.ok(searchTechniques("4769").length >= 2);
