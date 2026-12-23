@@ -282,6 +282,29 @@ function setupPalette(casePanel) {
 // Offline use: a service worker caches the whole site on first visit, so it keeps working with no network.
 function registerOffline() {
   if (!("serviceWorker" in navigator) || !/^(https:|http:\/\/(localhost|127\.0\.0\.1))/.test(location.href)) return;
+  // The cache is cache-first, so after a deploy this page is the old build. When the new worker takes over,
+  // offer a reload instead of forcing one, so nothing the analyst has typed is lost.
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || document.querySelector(".update-bar")) return;
+    const bar = document.createElement("div");
+    bar.className = "update-bar";
+    bar.setAttribute("role", "status");
+    const text = document.createElement("span");
+    text.textContent = "SOCkit has been updated.";
+    const reload = document.createElement("button");
+    reload.type = "button";
+    reload.className = "small primary";
+    reload.textContent = "Reload";
+    reload.addEventListener("click", () => location.reload());
+    const later = document.createElement("button");
+    later.type = "button";
+    later.className = "small ghost";
+    later.textContent = "Later";
+    later.addEventListener("click", () => bar.remove());
+    bar.append(text, reload, later);
+    document.body.append(bar);
+  });
   navigator.serviceWorker.register(`${root}sw.js`, { scope: root }).catch(() => { /* offline mode is a bonus; ignore failures */ });
 }
 
