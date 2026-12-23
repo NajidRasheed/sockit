@@ -204,6 +204,19 @@ export const TECHNIQUES = [
   t("T1573.002", "Asymmetric Cryptography", [C2], "openssl s_client or TLS-wrapped reverse shells to non-standard hosts and ports."),
   t("T1496", "Resource Hijacking", [IM], "Cryptominers: xmrig, stratum+tcp:// pools, sustained high CPU."),
   t("T1499", "Endpoint Denial of Service", [IM], "Floods of requests to one endpoint, 5xx bursts, exhausted worker pools."),
+
+  // ---- Added for the ransomware, insider, OAuth and cloud playbooks
+  t("T1484.001", "Group Policy Modification", [DE, PR], "5136 on groupPolicyContainer objects, new scheduled tasks or scripts in SYSVOL Policies folders, GPO edits outside a change window (ransomware deployment)."),
+  t("T1213.002", "Sharepoint", [CO], "FileDownloaded / FileSyncDownloadedFull bursts in OfficeActivity, many sites or libraries touched by one user, searches for sensitive keywords."),
+  t("T1052.001", "Exfiltration over USB", [EF], "DeviceEvents UsbDriveMounted followed by DeviceFileEvents writes to the removable drive letter; Device Control and DLP removable-storage events."),
+  t("T1528", "Steal Application Access Token", [CA], "AuditLogs \"Consent to application\" for an unverified multi-tenant app asking for Mail.Read, Files.ReadWrite.All or offline_access; illicit consent-grant phishing."),
+  t("T1550.001", "Application Access Token", [DE, LM], "Graph or Exchange activity by an OAuth app's AppId (MicrosoftGraphActivityLogs, non-interactive sign-ins) without interactive user sign-ins; tokens replayed from new IPs."),
+  t("T1098.001", "Additional Cloud Credentials", [PE, PR], "AWS CreateAccessKey / CreateLoginProfile for another user; Entra \"Add service principal credentials\" or new app secrets and certificates."),
+  t("T1578.002", "Create Cloud Instance", [DE], "CloudTrail RunInstances or Azure virtualMachines/write from an unusual identity, region or IP, often large GPU instance types (cryptomining)."),
+  t("T1580", "Cloud Infrastructure Discovery", [DI], "Bursts of Describe* / List* / Get* calls (DescribeInstances, ListBuckets, GetCallerIdentity) from a new IP or access key."),
+  t("T1555.006", "Cloud Secrets Management Stores", [CA], "CloudTrail GetSecretValue / ssm GetParameter with decryption, or Key Vault SecretGet, by an identity that does not normally read secrets."),
+  t("T1535", "Unused/Unsupported Cloud Regions", [DE], "Resources created or API calls made in AWS regions or Azure locations the organisation never uses."),
+  t("T1562.008", "Disable or Modify Cloud Logs", [DE], "CloudTrail StopLogging / DeleteTrail / PutEventSelectors, Azure diagnostic settings deleted, audit log retention changed."),
 ];
 
 /** "T1003.001" -> https://attack.mitre.org/techniques/T1003/001/ */

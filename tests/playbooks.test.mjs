@@ -4,17 +4,31 @@ import { test } from "node:test";
 import { PHASES, PLAYBOOKS, allSteps, caseNote, playbookById, playbookFromHash, progress, referencedTechniques, referencedTools, toTicket } from "../assets/js/lib/playbooks.js";
 import { TOOLS } from "../assets/js/tools.js";
 import { formatTicket } from "../assets/js/lib/ticket.js";
+import { TECHNIQUES } from "../assets/js/lib/attack.js";
 
 const PHASE_IDS = PHASES.map((p) => p.id);
 const ATTACK_RE = /^T\d{4}(\.\d{3})?$/;
 
-test("playbooks: ten playbooks with all required fields", () => {
-  assert.equal(PLAYBOOKS.length, 10);
+test("playbooks: nineteen playbooks with all required fields", () => {
+  assert.equal(PLAYBOOKS.length, 19);
   for (const pb of PLAYBOOKS) {
     assert.match(pb.id, /^[a-z][a-z0-9-]*$/, pb.id);
     for (const f of ["name", "alert", "summary"]) assert.ok(pb[f] && pb[f].length > 10, `${pb.id}.${f}`);
     for (const f of ["tp", "fp", "escalate", "attack"]) assert.ok(Array.isArray(pb[f]) && pb[f].length >= 2, `${pb.id}.${f}`);
   }
+});
+
+test("playbooks: all 19 expected playbook ids exist", () => {
+  const ids = ["phishing", "impossible-travel", "password-spray", "mfa-fatigue", "malware", "encoded-powershell", "inbox-rule", "new-admin", "web-attack", "data-exfil",
+    "ransomware", "insider-threat", "oauth-consent", "credential-dumping", "lateral-movement", "c2-beaconing", "persistence", "exploit-public-app", "cloud-key-abuse"];
+  assert.equal(ids.length, 19);
+  assert.deepEqual(PLAYBOOKS.map((p) => p.id), ids, "playbook order changed");
+  for (const id of ids) assert.equal(playbookById(id)?.id, id, id);
+});
+
+test("playbooks: every ATT&CK id used is in the ATT&CK lookup", () => {
+  const known = new Set(TECHNIQUES.map((t) => t.id));
+  for (const id of referencedTechniques()) assert.ok(known.has(id), `${id} is not in lib/attack.js`);
 });
 
 test("playbooks: every playbook has all five phases in order, each with steps", () => {
@@ -56,7 +70,7 @@ test("playbooks: every ATT&CK id is well formed", () => {
 test("playbooks: queries use real table names, sample values stay fictional", () => {
   let kql = 0;
   let spl = 0;
-  const TABLES = /^(SigninLogs|AuditLogs|OfficeActivity|EmailEvents|UrlClickEvents|DeviceProcessEvents|DeviceFileEvents|DeviceNetworkEvents|DeviceRegistryEvents|SecurityEvent|Event|W3CIISLog|CommonSecurityLog|let |union)/;
+  const TABLES = /^(SigninLogs|AuditLogs|OfficeActivity|EmailEvents|UrlClickEvents|DeviceProcessEvents|DeviceFileEvents|DeviceNetworkEvents|DeviceRegistryEvents|SecurityEvent|Event|W3CIISLog|CommonSecurityLog|DeviceEvents|DeviceLogonEvents|DeviceTvmSoftwareVulnerabilities|DnsEvents|AWSCloudTrail|AzureActivity|MicrosoftGraphActivityLogs|AADNonInteractiveUserSignInLogs|let |union)/;
   for (const pb of PLAYBOOKS) {
     for (const s of allSteps(pb)) {
       if (s.kql) {

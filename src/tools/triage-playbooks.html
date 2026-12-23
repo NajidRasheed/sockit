@@ -9,7 +9,7 @@
   <ul>
     <li><strong>Tick steps as you go</strong> and add a short note to any step. "Copy ticket note" turns the checklist into plain text with completed steps, open steps and your notes.</li>
     <li><strong>+ Case</strong> adds a step (and its note) to the case notebook, so it ends up in the same ticket as findings from other tools.</li>
-    <li><strong>Example queries</strong> use Microsoft Sentinel / Defender XDR table names (SigninLogs, AuditLogs, OfficeActivity, EmailEvents, DeviceProcessEvents, SecurityEvent) and common Splunk sourcetypes. Table, index and field names vary by environment and licence, so treat them as a starting point; replace the sample user, host and IP values.</li>
+    <li><strong>Example queries</strong> use Microsoft Sentinel / Defender XDR table names (SigninLogs, AuditLogs, OfficeActivity, EmailEvents, DeviceProcessEvents, DeviceEvents, SecurityEvent, DnsEvents, AWSCloudTrail, AzureActivity) and common Splunk sourcetypes (WinEventLog, sysmon, o365:management:activity, azure:aad:audit, aws:cloudtrail, stream:dns, pan:traffic). Table, index and field names vary by environment and licence, so treat them as a starting point; replace the sample user, host and IP values.</li>
     <li><strong>When in doubt, escalate.</strong> The escalation criteria list the situations where a junior analyst should hand over to L2 or incident response rather than continue alone.</li>
   </ul>
   <p>Your ticks and notes are kept in this tab's session storage so they survive a trip to a linked tool and back. Closing the tab clears them; nothing is uploaded.</p>

@@ -151,7 +151,7 @@ Turn findings into tickets, timelines, detection rules and clean IOC lists.
 | [YARA Rule Builder](https://najidrasheed.github.io/sockit/tools/yara-rule-builder/) | `Strings → YARA rule` | Turn strings and byte patterns from an investigation into a valid, escaped YARA rule. |
 | [IOC List Compare](https://najidrasheed.github.io/sockit/tools/list-compare/) | `Two IOC lists → differences` | Compare two indicator lists: what is only in A, only in B, or in both. Refangs and de-duplicates first. |
 | [Hunt Query Generator](https://najidrasheed.github.io/sockit/tools/hunt-query-generator/) | `IOCs → SIEM hunt queries` | Turn pasted IOCs into ready-to-run Sentinel/Defender KQL, Splunk SPL and Elastic hunting queries. |
-| [Alert Triage Playbooks](https://najidrasheed.github.io/sockit/tools/triage-playbooks/) | `Alert type → step-by-step runbook` | Interactive runbooks for the ten alerts juniors see most, from phishing to exfiltration: checklists, KQL/SPL queries, true vs false positive signs and when to escalate. |
+| [Alert Triage Playbooks](https://najidrasheed.github.io/sockit/tools/triage-playbooks/) | `Alert type → step-by-step runbook` | Interactive runbooks for 19 alerts juniors see most, from phishing and ransomware to insider threat and leaked cloud keys: checklists, KQL/SPL queries, true vs false positive signs and when to escalate. |
 | [Sigma Rule Converter](https://najidrasheed.github.io/sockit/tools/sigma-converter/) | `Sigma YAML → KQL / SPL / Elastic` | Convert a Sigma detection rule into Microsoft Defender XDR / Sentinel KQL, Splunk SPL and Elastic queries, with ATT&CK tags and warnings for anything that does not convert exactly. |
 <!-- tables:end -->
 
