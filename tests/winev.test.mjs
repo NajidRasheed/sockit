@@ -47,3 +47,13 @@ test("log filter lists each log once and narrows the search", () => {
   assert.ok(sysmon.length > 0 && sysmon.every((e) => e.source === "Sysmon"));
   assert.equal(searchEntries("4625", "", "Security")[0].code, "4625");
 });
+
+test("multi-word searches match each word, not the whole phrase", () => {
+  for (const q of ["1100 shutdown", "shutdown 1100", "event 1100", "Event ID 1100"]) {
+    assert.equal(searchEntries(q)[0]?.code, "1100", q);
+  }
+  assert.ok(searchEntries("rdp logon").length > 0);
+  assert.ok(searchEntries("sysmon dns").some((e) => e.source === "Sysmon" && e.code === "22"));
+  assert.equal(searchEntries("1149")[0].code, "1149");
+  assert.equal(searchEntries("nonsenseword 1100").length, 0);
+});

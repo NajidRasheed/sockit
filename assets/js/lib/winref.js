@@ -164,14 +164,24 @@ for (const e of ENTRIES) {
   if (id) e.attack = id;
 }
 
-/** Case-insensitive search over code, name, detail and source. */
+// Words people type around an ID that say nothing about which event they mean.
+const FILLER = new Set(["event", "events", "id", "ids", "eventid", "code", "codes", "windows", "log", "logs"]);
+
+/**
+ * Case-insensitive search over code, name, detail, source, check and ATT&CK id.
+ * Each word must match somewhere ("1100 shutdown", "event 4625", "rdp logon");
+ * entries whose code equals one of the words come first.
+ */
 export function searchEntries(query, kind = "", source = "") {
-  const q = String(query).trim().toLowerCase();
+  const words = String(query).toLowerCase().split(/[\s,]+/).filter(Boolean);
+  const terms = words.filter((w) => !FILLER.has(w));
+  const wanted = terms.length ? terms : words;
+  const exact = (e) => Number(wanted.includes(e.code.toLowerCase()));
   return ENTRIES.filter((e) => {
     if (kind && e.kind !== kind) return false;
     if (source && e.source !== source) return false;
-    if (!q) return true;
-    if (e.code.toLowerCase() === q) return true;
-    return [e.code, e.name, e.detail, e.source, e.check, e.attack ?? ""].join(" ").toLowerCase().includes(q);
-  }).sort((a, b) => Number(b.code.toLowerCase() === q) - Number(a.code.toLowerCase() === q));
+    if (!wanted.length) return true;
+    const text = [e.code, e.name, e.detail, e.source, e.check, e.attack ?? ""].join(" ").toLowerCase();
+    return wanted.every((w) => w === e.code.toLowerCase() || text.includes(w));
+  }).sort((a, b) => exact(b) - exact(a));
 }
