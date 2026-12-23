@@ -38,7 +38,7 @@ SOCkit puts those jobs in one place that **can't** see your data, and joins them
 - Σ **Sigma → KQL / SPL / Elastic.** Paste a Sigma rule and get Defender, Sentinel, Splunk and Elastic queries, with honest warnings for fields a backend can't express.
 - 🧩 **ATT&CK on every finding.** Encoded PowerShell, password spray, MFA fatigue, double extensions, log clearing and more are tagged with their technique ID, one click from the ATT&CK lookup.
 - ✈️ **Works offline.** Install it as an app; a service worker keeps every tool working on an air-gapped jump box.
-- ⌨️ **Keyboard first.** `Ctrl K` jumps to any tool, `/` searches, `C` opens the case.
+- ⌨️ **Keyboard first.** `Ctrl K` jumps to any tool, `/` searches, `C` opens the case, `Backspace` goes back.
 - 🎯 **Built for triage, not general dev work.** LOLBins, Safe Links, DMARC, AADSTS sign-in errors, 4625 codes, LSASS access masks, YARA, ATT&CK: the things that actually show up in an analyst's queue.
 - 🔎 **One click from indicator to reputation.** IPs, domains, URLs, hashes and CVEs get VirusTotal, AbuseIPDB, urlscan, MalwareBazaar and NVD links. They're plain links, so an indicator only leaves your machine when you click one.
 - 📨 **Built for the phishing queue.** Open a reported `.eml`, hash its attachments, expose lying links in the HTML, then turn the IOCs into Sentinel, Splunk and Elastic hunt queries.

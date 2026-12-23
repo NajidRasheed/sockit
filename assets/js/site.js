@@ -308,8 +308,23 @@ function registerOffline() {
   navigator.serviceWorker.register(`${root}sw.js`, { scope: root }).catch(() => { /* offline mode is a bonus; ignore failures */ });
 }
 
+// Backspace goes back a page, like older browsers did, but never while typing or in an open dialog.
+function setupBackKey() {
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Backspace" || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    const el = document.activeElement;
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName) || el?.isContentEditable;
+    if (typing || document.querySelector("dialog[open]")) return;
+    e.preventDefault();
+    const cameFromSite = document.referrer && new URL(document.referrer).origin === location.origin;
+    if (cameFromSite && history.length > 1) history.back();
+    else if (new URL(root, location.href).pathname !== location.pathname) location.href = root;
+  });
+}
+
 setupSearch();
 setupDrawer();
+setupBackKey();
 setupTheme();
 const casePanel = setupCasePanel({ copyText, download: saveFile });
 setupPalette(casePanel);
