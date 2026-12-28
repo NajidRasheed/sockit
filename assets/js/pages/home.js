@@ -177,13 +177,14 @@ function showRecent() {
   document.getElementById("recent-clear").hidden = !slugs.length;
   document.getElementById("stat-recent").textContent = String(slugs.length);
   document.getElementById("stat-train").textContent = String(trainingCleared());
-  // "Add to your toolkit": priority tools first, then new ones, skipping anything opened recently.
-  const seen = new Set(slugs);
-  const pool = [...TOOLS.filter((t) => t.featured), ...TOOLS.filter((t) => t.isNew), ...TOOLS].map((t) => t.slug);
-  const picks = [...new Set(pool)].filter((s) => !seen.has(s)).slice(0, 3);
-  document.getElementById("hm-suggest").replaceChildren(...picks.map((s) => miniRow(s, true)));
+  syncWelcome();
 }
-const showCase = () => { document.getElementById("stat-case").textContent = String(caseItems().length); };
+const showCase = () => { document.getElementById("stat-case").textContent = String(caseItems().length); syncWelcome(); };
+// First visit: a welcome prompt instead of three zeros.
+function syncWelcome() {
+  const total = ["stat-recent", "stat-case", "stat-train"].reduce((n, id) => n + Number(document.getElementById(id).textContent || 0), 0);
+  document.querySelector(".hm-profile").classList.toggle("is-new", total === 0);
+}
 
 document.getElementById("recent-clear").addEventListener("click", () => {
   try {

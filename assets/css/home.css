@@ -212,3 +212,13 @@ body:has(.hm) .site-footer { margin-top: 40px; }
 .hm-check-list a { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; color: var(--muted); text-decoration: none; font-weight: 700; }
 .hm-check-list a:hover, .hm-check-list a:focus-visible { background: var(--mint-soft); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .hm-meter span { transition: none; } }
+
+/* first visit: a welcome prompt in place of the zero stats */
+.hm-welcome { display: none; padding: 12px 16px 14px; border-top: 1px solid var(--border); text-align: center; }
+.hm-welcome p { margin: 0 0 10px; font-size: 0.84rem; color: var(--muted); }
+.hm-welcome-btn { display: block; margin-top: 8px; padding: 7px 12px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--ink); color: var(--surface); font-weight: 700; font-size: 0.84rem; text-decoration: none; }
+.hm-welcome-btn.alt { background: none; color: var(--ink); }
+.hm-welcome-btn:hover { box-shadow: 3px 3px 0 var(--lemon); transform: translate(-1px, -1px); }
+.hm-profile.is-new .hm-stats { display: none; }
+.hm-profile.is-new .hm-welcome { display: block; }
+/* the site footer already carries About / Privacy / Source */

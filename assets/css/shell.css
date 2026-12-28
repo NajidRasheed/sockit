@@ -38,3 +38,14 @@ body { background: var(--app-bg); }
 .surface-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--card-r); box-shadow: 0 0 0 1px rgb(0 0 0 / 2%), 0 2px 4px rgb(0 0 0 / 4%); }
 .rail-title { margin: 0 0 10px; font-size: 0.98rem; color: var(--ink); }
 .rail-sticky { position: sticky; top: 72px; }
+
+/* Page background in its own colour, so cards stand out from it instead of sharing one navy/cream tone. */
+:root { --app-bg: #e6eaf2; }
+:root[data-theme="dark"] { --app-bg: #07080c; --surface: #1c2236; --surface-2: #252c42; --border: #343d58; }
+:root:not([data-crt="on"]) body {
+  background-color: var(--app-bg);
+  background-image: radial-gradient(color-mix(in srgb, var(--muted) 22%, transparent) 1px, transparent 1.4px);
+  background-size: 22px 22px; background-attachment: fixed;
+}
+:root:not([data-crt="on"]) .site-header { background: color-mix(in srgb, var(--surface) 92%, transparent); }
+:root[data-crt="on"] { --app-bg: var(--bg); }

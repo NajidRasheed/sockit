@@ -106,6 +106,11 @@ export function homeBody({ TOOLS, CATEGORIES, INTENTS, categoryOf, icon, esc, ca
         <li><button type="button" class="hm-stat" data-case-open><span>In your case</span><b id="stat-case">0</b></button></li>
         <li><a class="hm-stat" href="{{root}}tools/soc-training-lab/"><span>Scenarios cleared</span><b id="stat-train">0</b></a></li>
       </ul>
+      <div class="hm-welcome" id="hm-welcome">
+        <p>Nothing logged yet. Start your shift:</p>
+        <a class="hm-welcome-btn" href="#paste">Paste an alert</a>
+        <a class="hm-welcome-btn alt" href="{{root}}tools/soc-training-lab/">Try a practice alert</a>
+      </div>
       <a class="hm-profile-foot" href="{{root}}privacy/"><span class="led" aria-hidden="true"></span>Storage stays in this browser</a>
     </section>
     <section class="surface-card hm-check" aria-labelledby="hm-check-h">
@@ -143,27 +148,6 @@ export function homeBody({ TOOLS, CATEGORIES, INTENTS, categoryOf, icon, esc, ca
       <h2 class="rail-title" id="hm-new-h">New in SOCkit</h2>
       <ul class="hm-minis">${fresh.map(miniRow).join("")}</ul>
     </section>
-    <div class="rail-sticky hm-stack">
-      <section class="surface-card hm-add" aria-labelledby="hm-add-h">
-        <h2 class="rail-title" id="hm-add-h">Add to your toolkit</h2>
-        <ul class="hm-minis" id="hm-suggest">${featured.slice(0, 3).map(miniRow).join("")}</ul>
-      </section>
-      <section class="surface-card hm-keys" aria-labelledby="hm-keys-h">
-        <h2 class="rail-title" id="hm-keys-h">Shortcuts</h2>
-        <dl>
-          <div><dt><kbd>Ctrl</kbd><kbd>K</kbd></dt><dd>Jump to any tool</dd></div>
-          <div><dt><kbd>/</kbd></dt><dd>Search tools</dd></div>
-          <div><dt><kbd>C</kbd></dt><dd>Case notebook</dd></div>
-          <div><dt><kbd>Ctrl</kbd><kbd>Enter</kbd></dt><dd>Route a paste</dd></div>
-          <div><dt><kbd>Backspace</kbd></dt><dd>Back a page</dd></div>
-          <div><dt><kbd>night</kbd></dt><dd>Type it for CRT mode</dd></div>
-        </dl>
-      </section>
-      <nav class="hm-foot" aria-label="About SOCkit">
-        <a href="{{root}}about/">About</a><a href="{{root}}privacy/">Privacy</a><a href="https://github.com/NajidRasheed/sockit" rel="noopener">Source</a><a href="https://github.com/NajidRasheed/sockit/blob/main/LICENSE" rel="noopener">MIT licence</a>
-        <span class="hm-foot-brand">${TRIAD}<span>SOC<b>kit</b> © 2026</span></span>
-      </nav>
-    </div>
   </aside>
 </div>`;
 }
