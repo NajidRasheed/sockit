@@ -1,0 +1,140 @@
+/* tool page layout: main column + right rail (src/pages/tool.mjs). Everything is scoped to .tool-page because
+   every stylesheet loads on every page. */
+
+.tool-page .crumbs { margin: 18px 0 12px; }
+.tool-page .crumbs [aria-current] { color: var(--ink); }
+
+.tp-grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--rail-r); gap: var(--gap); align-items: start; }
+.tp-main { min-width: 0; }
+
+/* ---- top card: banner, overlapping avatar, name, headline, meta, actions */
+.tp-top { position: relative; overflow: hidden; margin-bottom: 16px; }
+.tp-banner {
+  position: relative; height: 104px; background-color: var(--c);
+  background-image:
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 24%) 0 10px, transparent 10px 24px),
+    linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: auto, 22px 22px, 22px 22px;
+  border-bottom: 1px solid var(--border);
+}
+.tp-banner-code {
+  position: absolute; right: 14px; top: 12px; font: 800 0.72rem var(--mono); letter-spacing: 0.16em;
+  color: #1d2b4f; background: rgb(255 255 255 / 70%); border-radius: 4px; padding: 2px 8px;
+}
+.tp-top-body { position: relative; display: flow-root; padding: 0 24px 20px; }
+.tp-avatar {
+  display: grid; place-items: center; width: 112px; height: 112px; margin-top: -60px; margin-bottom: 10px;
+  border-radius: 24px; border: 4px solid var(--surface); color: #1d2b4f; background-color: var(--c);
+  background-image: repeating-linear-gradient(-45deg, rgb(255 255 255 / 22%) 0 6px, transparent 6px 14px);
+  box-shadow: 0 0 0 1px var(--border), 5px 5px 0 var(--ink);
+}
+.tp-avatar .ico { width: 54px; height: 54px; }
+.tp-stamp { position: absolute; top: 16px; right: 24px; }
+.tp-top h1 { margin: 0 0 4px; color: var(--ink); font-size: clamp(1.55rem, 3vw, 2rem); line-height: 1.15; }
+.tp-headline { margin: 0 0 6px; font: 650 1.02rem/1.4 var(--mono); color: var(--c-ink); }
+.tp-top .file-meta { margin: 0 0 14px; color: var(--muted); }
+.tp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tp-pill {
+  display: inline-flex; align-items: center; height: 34px; padding: 0 16px; border-radius: 999px;
+  border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); font: 650 0.88rem var(--sans);
+  text-decoration: none; cursor: pointer;
+}
+.tp-pill.primary { background: var(--ink); color: var(--surface); }
+.tp-pill:hover { background: var(--c-soft); color: var(--ink); border-color: var(--ink); }
+.tp-pill.primary:hover { background: var(--c-ink); color: var(--surface); }
+.tp-pill:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+
+/* ---- the tool itself: panels and notes as cards on the soft page background */
+.tp-work { scroll-margin-top: 72px; }
+.tp-work > * + * { margin-top: 16px; }
+.tp-work .panel { border-radius: var(--card-r); }
+.tp-work .about-tool {
+  max-width: none; margin-top: 16px; padding: 18px 22px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--card-r); box-shadow: 0 0 0 1px rgb(0 0 0 / 2%), 0 2px 4px rgb(0 0 0 / 4%);
+}
+.tp-work .about-tool > h2:first-child { margin-top: 0; }
+.tp-work .about-tool h2 { font-size: 1.12rem; color: var(--ink); }
+.tp-work .table-wrap, .tp-work .output, .tp-work pre { max-width: 100%; }
+.tp-work img, .tp-work svg:not(.ico) { max-width: 100%; }
+
+/* ---- right rail */
+.tp-rail { min-width: 0; align-self: stretch; }
+.tp-rail-inner { display: flex; flex-direction: column; gap: 12px; height: 100%; }
+.tp-stick { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 72px; }
+.tp-card { padding: 14px 16px; }
+.tp-card p { margin: 0; font-size: 0.86rem; color: var(--muted); line-height: 1.5; }
+.tp-sub { margin: 12px 0 6px !important; font: 700 0.7rem var(--mono) !important; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.tp-tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.tp-tags li { font: 600 0.76rem var(--sans); padding: 3px 9px; border-radius: 999px; background: var(--c-soft); color: var(--c-ink); border: 1px solid var(--c); }
+
+.tp-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.tp-row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; margin: 0 -8px; border-radius: 8px; color: var(--text); text-decoration: none; }
+.tp-row:hover, .tp-row:focus-visible { background: var(--c-tint); }
+.tp-row:focus-visible { outline: 2px solid var(--c-ink); outline-offset: -2px; }
+.tp-row-ico {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px;
+  background: var(--c-soft); border: 1px solid var(--c); color: var(--c-ink);
+}
+.tp-row-ico .ico { width: 20px; height: 20px; }
+.tp-row-text { min-width: 0; display: flex; flex-direction: column; }
+.tp-row-text b { font-size: 0.86rem; line-height: 1.3; color: var(--ink); }
+.tp-row-text small { font-size: 0.76rem; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+.tp-more { display: inline-block; margin-top: 10px; font: 650 0.82rem var(--sans); color: var(--c-ink); text-decoration: none; }
+.tp-more:hover { text-decoration: underline; }
+
+.tp-privacy .rail-title { display: flex; align-items: center; gap: 8px; }
+.tp-privacy code { font-size: 0.8em; color: var(--ink); background: var(--surface-2); border-radius: 4px; padding: 0 4px; }
+
+.tp-keys { margin: 0; display: grid; gap: 6px; }
+.tp-keys div { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.tp-keys dt { margin: 0; white-space: nowrap; }
+.tp-keys dd { margin: 0; font-size: 0.84rem; color: var(--muted); text-align: right; }
+.tp-keys kbd {
+  display: inline-block; min-width: 22px; padding: 1px 6px; border: 1px solid var(--border); border-bottom-width: 2px;
+  border-radius: 5px; background: var(--surface-2); color: var(--ink); font-size: 0.74rem; text-align: center;
+}
+
+/* CRT: phosphor colours instead of the pastel fills */
+:root[data-crt="on"] .tp-banner-code { color: var(--bg); background: var(--c); }
+:root[data-crt="on"] .tp-avatar { color: var(--c); background-color: var(--bg); box-shadow: 0 0 0 1px var(--c); }
+:root[data-crt="on"] .tp-pill.primary { background: var(--c); color: var(--bg); border-color: var(--c); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tp-pill, .tp-row { transition: background-color 0.15s, transform 0.15s; }
+  .tp-row:hover .tp-row-ico { transform: rotate(-6deg); }
+  .tp-row-ico { transition: transform 0.15s; }
+}
+
+/* ---- responsive: rail below the tool, as a two-column card grid, then a single column */
+@media (max-width: 1080px) {
+  .tp-grid { grid-template-columns: minmax(0, 1fr); }
+  .tp-rail-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; height: auto; }
+  .tp-stick { position: static; display: contents; }
+}
+@media (max-width: 760px) {
+  .tp-rail-inner { grid-template-columns: minmax(0, 1fr); }
+  .tp-top-body { padding: 0 16px 16px; }
+  .tp-banner { height: 80px; }
+  .tp-avatar { width: 84px; height: 84px; margin-top: -44px; border-radius: 18px; }
+  .tp-avatar .ico { width: 40px; height: 40px; }
+  .tp-stamp { position: static; margin-bottom: 10px; transform: rotate(-2deg); }
+  .tp-work .about-tool { padding: 14px 16px; }
+}
+
+@media print {
+  .tp-rail, .tp-actions, .tp-banner { display: none !important; }
+  .tp-grid { display: block; }
+  .tp-avatar { margin-top: 0; box-shadow: none; }
+}
+
+/* label lines under a monospace cell (e.g. "Event ID") wrap at words, so auto table layout never squeezes the column
+   into one letter per line; long values in the cell itself still break anywhere */
+.tp-work table.data td.mono .hint { word-break: normal; overflow-wrap: normal; white-space: nowrap; }
+/* one long unbroken value (a log channel path, a GUID) must not set a column's minimum width and push the rest
+   of the table out of view; cells wrap it instead, and .table-wrap still scrolls if a table truly can't fit */
+.tp-work table.data td { overflow-wrap: anywhere; }
+
+/* "Keep going" row under the tool: practice links + keyboard, so short tools don't leave the main column empty */
+.tool-page .tp-next { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
+.tool-page .tp-next .tp-card { margin: 0; }
+@media print { .tool-page .tp-next { display: none; } }

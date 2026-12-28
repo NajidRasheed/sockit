@@ -5,9 +5,11 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { createHash } from "node:crypto";
 import { CATEGORIES, INTENTS, TOOLS, categoryOf } from "./assets/js/tools.js";
 import { icon } from "./src/icons.mjs";
+import { homeBody } from "./src/pages/home.mjs";
+import { toolBody } from "./src/pages/tool.mjs";
 
 export const SITE_URL = "https://najidrasheed.github.io/sockit/";
-const OUT = "dist";
+const OUT = process.env.SOCKIT_OUT || "dist";
 const template = readFileSync("src/template.html", "utf8");
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -89,78 +91,17 @@ const RADAR = (() => {
     </svg>`;
 })();
 
+// Everything the page modules in src/pages/ need to build their markup.
+const ctx = { TOOLS, CATEGORIES, INTENTS, categoryOf, icon, esc, card, caseId, division, RADAR };
+
 // ---- home
-const featured = TOOLS.filter((t) => t.featured);
-const sections = CATEGORIES.map((c) => {
-  const tools = TOOLS.filter((t) => t.category === c.id);
-  return `<section class="section c-${c.color}" aria-labelledby="cat-${c.id}">
-    <div class="section-head"><h2 id="cat-${c.id}"><span class="tri" aria-hidden="true"></span><span class="div-code">DIV ${division(c)}</span>${esc(c.name)}</h2><p>${esc(c.blurb)}</p></div>
-    <div class="grid">${tools.map((t) => card(t)).join("")}</div>
-  </section>`;
-}).join("\n");
+
 page({
   path: "",
   script: "assets/js/pages/home.js",
   title: "SOCkit: free browser tools for SOC analysts",
   description: `${TOOLS.length} free tools for alert triage: IOC extraction, PowerShell decoding, email header analysis, Windows event lookup and more. Everything runs in your browser; nothing is uploaded.`,
-  body: `<div class="wrap">
-  <section class="hero">
-    <div class="hero-text">
-      <p class="kicker">Field kit for SOC analysts · built on the CIA triad</p>
-      <h1>Triage the alert.<br><span class="hl">Keep the evidence local.</span></h1>
-      <p class="lede">Extract indicators, decode payloads, read email headers, inspect files and look up event codes. Every tool runs entirely in your browser, so logs, emails and payloads never leave your machine.</p>
-      <ul class="specs">
-        <li class="c-coral"><b>${TOOLS.length}</b> tools</li>
-        <li class="c-mint"><b>0</b> uploads (CSP-enforced)</li>
-        <li class="c-lavender">no account</li>
-        <li class="c-sky">no tracking</li>
-      </ul>
-      <div class="hero-actions">
-        <a class="btn primary" href="#tools">Browse all ${TOOLS.length} tools ↓</a>
-        <button type="button" class="ghost" data-drawer-open>Open the side index</button>
-      </div>
-    </div>
-    <div class="feed" aria-labelledby="feed-h">
-      <div class="feed-head"><span class="led" aria-hidden="true"></span><strong id="feed-h">Demo alert queue</strong><span>fictional alerts · click one to open its tool</span></div>
-      <ol class="feed-list" id="feed"></ol>
-    </div>
-    <div class="hero-art">
-    ${RADAR}
-      <span class="stamp">Local only</span>
-    </div>
-  </section>
-  <nav class="index" aria-label="Divisions">
-    ${CATEGORIES.map((c) => `<a class="c-${c.color}" href="#cat-${c.id}"><span class="div-code">DIV ${division(c)}</span>${esc(c.name)}<span class="n">${TOOLS.filter((t) => t.category === c.id).length}</span></a>`).join("")}
-  </nav>
-  <section class="section recent" id="recent" aria-labelledby="recent-h" hidden>
-    <div class="section-head"><h2 id="recent-h"><span class="tri" aria-hidden="true"></span>Recently opened</h2><p>Saved in this browser only. <button type="button" class="small ghost" id="recent-clear">Clear</button></p></div>
-    <div class="grid" id="recent-grid"></div>
-  </section>
-  <div class="start">
-  <section class="paste" id="paste" aria-labelledby="paste-h">
-    <h2 id="paste-h">Paste anything</h2>
-    <p class="hint">An alert, email headers, a log line, a URL, a hash, a command… SOCkit recognises it and suggests the right tool.</p>
-    <textarea id="paste-input" class="paste-input" spellcheck="false" autocomplete="off" aria-labelledby="paste-h" aria-describedby="paste-privacy paste-status" placeholder="Paste anything: an alert, email headers, a log line, a URL, a hash, a command…"></textarea>
-    <p class="paste-privacy hint" id="paste-privacy"><span aria-hidden="true">🔒</span> Detection runs in your browser; nothing is uploaded. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> opens the top match.</p>
-    <p class="paste-status hint" id="paste-status" aria-live="polite"></p>
-    <ol class="paste-matches" id="paste-matches" aria-label="Suggested tools" hidden></ol>
-  </section>
-  <section class="finder" aria-labelledby="finder-h">
-    <h2 id="finder-h">What are you holding?</h2>
-    <p class="hint">Pick what landed on your desk and SOCkit shows the tools for it.</p>
-    <div class="finder-chips" role="group" aria-label="Filter tools by what you have">
-      ${INTENTS.map((i) => `<button type="button" class="finder-chip" data-intent="${i.id}" aria-pressed="false">${esc(i.label)}</button>`).join("")}
-    </div>
-    <p class="finder-status hint" id="finder-status" aria-live="polite"></p>
-  </section>
-  </div>
-  <div class="grid" id="finder-results" hidden>${TOOLS.map((t) => card(t)).join("")}</div>
-  <section class="section c-lemon" aria-labelledby="featured">
-    <div class="section-head"><h2 id="featured"><span class="tri" aria-hidden="true"></span><span class="div-code">P1</span>Priority queue</h2><p>Open these first when a new alert lands.</p></div>
-    <div class="grid">${featured.map((t) => card(t)).join("")}</div>
-  </section>
-  <div id="tools">${sections}</div>
-</div>`,
+  body: homeBody(ctx),
 });
 
 // ---- tool pages
@@ -177,21 +118,7 @@ for (const tool of TOOLS) {
     description: tool.description,
     script: `assets/js/pages/${tool.slug}.js`,
     bodyClass: `c-${category.color}`,
-    body: `<div class="wrap">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="{{root}}">SOCkit</a> / <a href="{{root}}#cat-${category.id}">${esc(category.name)}</a></nav>
-  <div class="tool-head">
-    <span class="head-icon">${icon(tool.slug)}</span>
-    <p class="file-meta">CASE ${caseId(tool)} <span>/</span> DIV ${division(category)} · ${esc(category.name)}</p>
-    <h1>${esc(tool.name)}</h1>
-    <p class="lede">${esc(tool.description)}</p>
-    <span class="stamp">Local only · nothing uploaded</span>
-  </div>
-  ${readFileSync(srcFile, "utf8")}
-  <section class="section related" aria-labelledby="related-h">
-    <div class="section-head"><h2 id="related-h"><span class="tri" aria-hidden="true"></span>Related files</h2></div>
-    <div class="grid">${related.map((t) => card(t)).join("")}</div>
-  </section>
-</div>`,
+    body: toolBody(ctx, { tool, category, related, content: readFileSync(srcFile, "utf8") }),
   });
 }
 

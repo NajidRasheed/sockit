@@ -2,7 +2,7 @@
 
 import { TOOLS, CATEGORIES } from "./tools.js";
 import { applyHandoff } from "./handoff.js";
-import { setupCasePanel } from "./case.js";
+import { caseItems, onCaseChange, setupCasePanel } from "./case.js";
 
 const root = document.body.dataset.root ?? "./";
 
@@ -322,6 +322,23 @@ function rememberTool() {
   }
 }
 
+// Top bar: mark the current section, open the case notebook, and show how many items the case holds.
+function setupTopNav(casePanel) {
+  const here = location.pathname.match(/\/(?:tools\/)?([a-z0-9-]+)\/?$/)?.[1] ?? "home";
+  const key = location.pathname.replace(/\/$/, "") === new URL(root, location.href).pathname.replace(/\/$/, "") ? "home" : here;
+  const current = document.querySelector(`.tn[data-tn="${key}"]`) ?? (location.pathname.includes("/tools/") ? document.querySelector('.tn[data-tn="tools"]') : null);
+  current?.setAttribute("aria-current", "page");
+  document.querySelectorAll("[data-case-open]").forEach((b) => b.addEventListener("click", () => casePanel.open()));
+  const badge = document.getElementById("tn-case-count");
+  const sync = (items = caseItems()) => {
+    if (!badge) return;
+    badge.textContent = items.length > 99 ? "99+" : String(items.length);
+    badge.hidden = !items.length;
+  };
+  onCaseChange(sync);
+  sync();
+}
+
 function setupBackKey() {
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Backspace" || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
@@ -447,6 +464,7 @@ setupCrt();
 setupTheme();
 const casePanel = setupCasePanel({ copyText, download: saveFile });
 setupPalette(casePanel);
+setupTopNav(casePanel);
 registerOffline();
 // Page scripts are modules that run after this one; take any hand-off once they have wired their inputs.
 document.addEventListener("DOMContentLoaded", applyHandoff);

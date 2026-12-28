@@ -1,48 +1,168 @@
-<div class="wrap">
-  <div class="tool-head c-sky">
-    <p class="file-meta">FILE SK-00 <span>/</span> About this kit</p>
-    <h1>About SOCkit</h1>
-    <p class="lede">{{toolCount}} free tools for SOC analysts. They do the small, constant jobs of alert triage without sending your evidence anywhere.</p>
-    <span class="stamp">Local only · nothing uploaded</span>
+<div class="wrap pf-page">
+  <div class="pf-main">
+
+    <section class="surface-card pf-top" aria-labelledby="pf-name">
+      <div class="pf-banner" aria-hidden="true">
+        <span class="pf-rings"></span>
+        <span class="pf-sweep"></span>
+        <span class="pf-ping p1"></span><span class="pf-ping p2"></span><span class="pf-ping p3"></span>
+        <span class="pf-banner-tag">FILE SK-00 · field kit · signal clear</span>
+      </div>
+      <div class="pf-id">
+        <div class="pf-avatar">
+          <svg viewBox="0 0 32 32" role="img" aria-label="SOCkit logo: the CIA triad"><path d="M16 5 27.5 25H4.5Z" class="av-tri"/><circle cx="16" cy="5" r="3.6" class="av-c"/><circle cx="4.5" cy="25" r="3.6" class="av-i"/><circle cx="27.5" cy="25" r="3.6" class="av-a"/></svg>
+          <span class="pf-onshift">On shift</span>
+        </div>
+        <div class="pf-idtext">
+          <h1 id="pf-name"><span>SOC<b>kit</b></span> <span class="pf-verified" title="Every page ships connect-src 'none'">✔ Local only</span></h1>
+          <p class="pf-headline">Browser-only field kit for SOC analysts</p>
+          <p class="pf-loc">Runs in your tab · works offline · open source</p>
+          <ul class="pf-meta" aria-label="At a glance">
+            <li><b>{{toolCount}}</b> tools</li>
+            <li><b>19</b> playbooks</li>
+            <li><b>16</b> practice alerts</li>
+            <li><b>671</b> Windows event IDs</li>
+            <li><b>0</b> uploads</li>
+          </ul>
+          <div class="pf-actions">
+            <a class="pf-pill primary" href="{{root}}#tools">Open the tools</a>
+            <a class="pf-pill" href="https://github.com/NajidRasheed/sockit" rel="noopener">View source</a>
+            <a class="pf-pill" href="{{root}}privacy/">Privacy</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="surface-card pf-sec" aria-labelledby="pf-about">
+      <h2 id="pf-about">About</h2>
+      <p>{{toolCount}} free tools for SOC analysts. They do the small, constant jobs of alert triage without sending your evidence anywhere.</p>
+      <p>A shift in a security operations centre is full of small jobs: refang an indicator, decode a PowerShell blob, read an email header, check what an event ID means, score a CVE. The usual answer is a pile of random websites. Many of them log what you paste, and that might be a customer's email, an internal hostname or a live credential. SOCkit puts those jobs in one place that never sees your data.</p>
+      <p>Each tool is filed as a numbered case (SK-01, SK-02…) inside a division: phishing and triage, decoding and parsing, reference, files and web, and response and reporting. Open the <button type="button" class="linklike" data-drawer-open>side index</button> at any time to jump between them.</p>
+      <p class="hint">SOCkit's tools help with analysis but do not replace your organisation's processes, sandboxes or threat intelligence. Always confirm findings before you act on them.</p>
+    </section>
+
+    <section class="surface-card pf-sec" aria-labelledby="pf-hl">
+      <div class="pf-sec-head"><h2 id="pf-hl">Highlights</h2><a href="{{root}}#tools">All {{toolCount}} tools →</a></div>
+      <ul class="pf-hl">
+        <li class="c-coral"><a href="{{root}}tools/phishing-triage/"><span class="pf-hl-band"><span class="pf-hl-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg></span></span><span class="pf-hl-body"><b>Phishing Triage Report</b><small>Reported email → scored verdict</small></span></a></li>
+        <li class="c-lavender"><a href="{{root}}tools/process-tree/"><span class="pf-hl-band"><span class="pf-hl-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="17" width="6" height="4" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/><path d="M12 7v5M6 17v-5h12v5"/></svg></span></span><span class="pf-hl-body"><b>Process Tree</b><small>Process events → parent/child tree</small></span></a></li>
+        <li class="c-sky"><a href="{{root}}tools/pcap-analyzer/"><span class="pf-hl-band"><span class="pf-hl-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></span></span><span class="pf-hl-body"><b>PCAP Analyzer</b><small>Capture → conversations, DNS, TLS</small></span></a></li>
+        <li class="c-mint"><a href="{{root}}tools/signin-log-analyzer/"><span class="pf-hl-band"><span class="pf-hl-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span></span><span class="pf-hl-body"><b>Sign-in Log Analyzer</b><small>Spray, brute force, MFA fatigue</small></span></a></li>
+        <li class="c-lemon"><a href="{{root}}tools/beacon-detector/"><span class="pf-hl-band"><span class="pf-hl-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/></svg></span></span><span class="pf-hl-body"><b>Beacon Detector</b><small>Connection logs → regular C2 callbacks</small></span></a></li>
+        <li class="c-coral"><a href="{{root}}tools/soc-training-lab/"><span class="pf-hl-band"><span class="pf-hl-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg></span></span><span class="pf-hl-body"><b>Training Lab</b><small>16 fictional alerts, scored</small></span></a></li>
+      </ul>
+    </section>
+
+    <section class="surface-card pf-sec" aria-labelledby="pf-local">
+      <h2 id="pf-local">How it keeps data local</h2>
+      <ul class="pf-proof">
+        <li class="c-mint"><span class="pf-proof-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span><div><b>Enforced, not promised</b><p>Every page ships a Content-Security-Policy with <code>connect-src 'none'</code>, so the browser itself refuses any network request a script tries to make.</p></div></li>
+        <li class="c-sky"><span class="pf-proof-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><div><b>No server</b><p>SOCkit is a set of static files. Every tool is plain JavaScript that runs in your browser tab.</p></div></li>
+        <li class="c-coral"><span class="pf-proof-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></span><div><b>No accounts, analytics or cookies</b><p>Nothing to sign up for and nothing tracking you.</p></div></li>
+        <li class="c-lavender"><span class="pf-proof-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/></svg></span><div><b>Works offline</b><p>A service worker keeps a copy of SOCkit's own files, so every tool keeps working with no network.</p></div></li>
+      </ul>
+      <p class="pf-more">Every line, plus the tests behind each tool, is on <a href="https://github.com/NajidRasheed/sockit" rel="noopener">GitHub</a>. <a href="{{root}}privacy/">Read the full privacy notes →</a></p>
+    </section>
+
+    <section class="surface-card pf-sec" aria-labelledby="pf-triad">
+      <h2 id="pf-triad">The CIA triad</h2>
+      <p>The logo is the <strong>CIA triad</strong>, the oldest model in information security. Every alert a SOC handles is ultimately a threat to one of its three corners, and SOCkit's divisions line up with them:</p>
+      <div class="triad-cards">
+        <section class="c-coral">
+          <h3><span class="pin">C</span>Confidentiality</h3>
+          <p>Keep data away from people who should not see it. Phishing, credential theft and exfiltration all attack it.</p>
+          <p class="hint">Tools: <a href="{{root}}tools/email-header-analyzer/">Email Header Analyzer</a>, <a href="{{root}}tools/lookalike-domains/">Look-alike Domains</a>, <a href="{{root}}tools/hidden-character-detector/">Hidden Characters</a></p>
+        </section>
+        <section class="c-lavender">
+          <h3><span class="pin">I</span>Integrity</h3>
+          <p>Make sure data and systems have not been tampered with. That covers malware, tampered binaries, forged tokens and certificates.</p>
+          <p class="hint">Tools: <a href="{{root}}tools/hash-generator/">Hash Generator</a>, <a href="{{root}}tools/file-inspector/">File Inspector</a>, <a href="{{root}}tools/certificate-decoder/">Certificate Decoder</a></p>
+        </section>
+        <section class="c-sky">
+          <h3><span class="pin">A</span>Availability</h3>
+          <p>Keep services up for the people who need them. That means ransomware, destructive commands and exposed services.</p>
+          <p class="hint">Tools: <a href="{{root}}tools/lolbin-explainer/">LOLBin Explainer</a>, <a href="{{root}}tools/port-reference/">Port Reference</a>, <a href="{{root}}tools/cvss-calculator/">CVSS Calculator</a></p>
+        </section>
+      </div>
+    </section>
+
+    <section class="surface-card pf-sec" aria-labelledby="pf-rel">
+      <h2 id="pf-rel">Release history</h2>
+      <ol class="pf-time">
+        <li class="c-lemon"><span class="pf-dot" aria-hidden="true"></span><div><b>Ops-floor design</b><span class="pf-when">28 Dec 2026</span><p>Radar hero, demo alert queue, UTC status strip, tilting cards and the Night-shift CRT look.</p></div></li>
+        <li class="c-coral"><span class="pf-dot" aria-hidden="true"></span><div><b>Six analyst tools</b><span class="pf-when">28 Dec 2026</span><p>Phishing triage report, process tree, PCAP analyzer, sign-in log analyzer, beacon detector and the training lab, plus a printable case report.</p></div></li>
+        <li class="c-sky"><span class="pf-dot" aria-hidden="true"></span><div><b>671 Windows event IDs</b><span class="pf-when">23 Dec 2026</span><p>Event lookup grew from 100 to 671 IDs, with a log filter and per-word search.</p></div></li>
+        <li class="c-mint"><span class="pf-dot" aria-hidden="true"></span><div><b>19 playbooks and a Sigma converter</b><span class="pf-when">23 Dec 2026</span><p>Step-by-step triage for phishing, ransomware, insider threat, lateral movement, C2 beaconing, leaked cloud keys and more.</p></div></li>
+        <li class="c-lavender"><span class="pf-dot" aria-hidden="true"></span><div><b>SOC workflow upgrade</b><span class="pf-when">23 Dec 2026</span><p>One triage workflow: paste router, case notebook, send-to between tools, ATT&amp;CK tags and offline mode.</p></div></li>
+        <li class="c-coral"><span class="pf-dot" aria-hidden="true"></span><div><b>Phishing and identity tools</b><span class="pf-when">22 Dec 2026</span><p>Four new tools and reputation pivot links.</p></div></li>
+        <li class="c-sky"><span class="pf-dot" aria-hidden="true"></span><div><b>Launch</b><span class="pf-when">21 Dec 2026</span><p>38 tools, the CIA-triad identity, the side index and dark mode.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="surface-card pf-sec" aria-labelledby="pf-skills">
+      <h2 id="pf-skills">Skills</h2>
+      <ul class="pf-chips">
+        <li class="c-coral">Phishing triage</li><li class="c-sky">Log analysis</li><li class="c-sky">Windows events</li>
+        <li class="c-lavender">Network forensics</li><li class="c-mint">Detection engineering</li><li class="c-lemon">ATT&amp;CK mapping</li>
+        <li class="c-mint">Incident reporting</li><li class="c-coral">Identity and sign-ins</li><li class="c-lavender">Decoding and deobfuscation</li>
+        <li class="c-lemon">Threat hunting</li><li class="c-sky">File triage</li>
+      </ul>
+    </section>
+
+    <section class="surface-card pf-sec" aria-labelledby="pf-by">
+      <h2 id="pf-by">Built by</h2>
+      <div class="pf-person">
+        <span class="pf-initials" aria-hidden="true">NR</span>
+        <div>
+          <b>Najid Rasheed</b>
+          <p>Aspiring SOC analyst. SOCkit is a practical kit for analysts and a portfolio project. Feedback and tool ideas are welcome as GitHub issues.</p>
+          <a class="pf-pill" href="https://github.com/NajidRasheed" rel="noopener">GitHub profile</a>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <div class="prose about">
-    <h2>Why it exists</h2>
-    <p>A shift in a security operations centre is full of small jobs: refang an indicator, decode a PowerShell blob, read an email header, check what an event ID means, score a CVE. The usual answer is a pile of random websites. Many of them log what you paste, and that might be a customer's email, an internal hostname or a live credential. SOCkit puts those jobs in one place that never sees your data.</p>
-
-    <h2>Why a triangle?</h2>
-    <p>The logo is the <strong>CIA triad</strong>, the oldest model in information security. Every alert a SOC handles is ultimately a threat to one of its three corners, and SOCkit's divisions line up with them:</p>
-    <div class="triad-cards">
-      <section class="c-coral">
-        <h3><span class="pin">C</span>Confidentiality</h3>
-        <p>Keep data away from people who should not see it. Phishing, credential theft and exfiltration all attack it.</p>
-        <p class="hint">Tools: <a href="{{root}}tools/email-header-analyzer/">Email Header Analyzer</a>, <a href="{{root}}tools/lookalike-domains/">Look-alike Domains</a>, <a href="{{root}}tools/hidden-character-detector/">Hidden Characters</a></p>
+  <aside class="pf-rail" aria-label="More about SOCkit">
+      <section class="surface-card pf-card" aria-labelledby="pf-facts">
+        <h2 class="rail-title" id="pf-facts">Quick facts</h2>
+        <dl class="pf-facts">
+          <div><dt>Tools</dt><dd>{{toolCount}}</dd></div>
+          <div><dt>Divisions</dt><dd>5</dd></div>
+          <div><dt>Playbooks</dt><dd>19</dd></div>
+          <div><dt>Practice alerts</dt><dd>16</dd></div>
+          <div><dt>Event IDs</dt><dd>671</dd></div>
+          <div><dt>Dependencies</dt><dd>0</dd></div>
+          <div><dt>Bytes uploaded</dt><dd>0</dd></div>
+        </dl>
       </section>
-      <section class="c-lavender">
-        <h3><span class="pin">I</span>Integrity</h3>
-        <p>Make sure data and systems have not been tampered with. That covers malware, tampered binaries, forged tokens and certificates.</p>
-        <p class="hint">Tools: <a href="{{root}}tools/hash-generator/">Hash Generator</a>, <a href="{{root}}tools/file-inspector/">File Inspector</a>, <a href="{{root}}tools/certificate-decoder/">Certificate Decoder</a></p>
+      <section class="surface-card pf-card" aria-labelledby="pf-used">
+        <h2 class="rail-title" id="pf-used">Most used tools</h2>
+        <ul class="pf-links">
+          <li class="c-coral"><a href="{{root}}tools/ioc-extractor/">IOC Extractor</a></li>
+          <li class="c-coral"><a href="{{root}}tools/email-header-analyzer/">Email Header Analyzer</a></li>
+          <li class="c-lavender"><a href="{{root}}tools/powershell-decoder/">PowerShell Decoder</a></li>
+          <li class="c-sky"><a href="{{root}}tools/windows-event-lookup/">Windows Event Lookup</a></li>
+          <li class="c-lavender"><a href="{{root}}tools/decoder/">Decoder</a></li>
+          <li class="c-mint"><a href="{{root}}tools/triage-playbooks/">Triage Playbooks</a></li>
+        </ul>
       </section>
-      <section class="c-sky">
-        <h3><span class="pin">A</span>Availability</h3>
-        <p>Keep services up for the people who need them. That means ransomware, destructive commands and exposed services.</p>
-        <p class="hint">Tools: <a href="{{root}}tools/lolbin-explainer/">LOLBin Explainer</a>, <a href="{{root}}tools/port-reference/">Port Reference</a>, <a href="{{root}}tools/cvss-calculator/">CVSS Calculator</a></p>
+    <div class="rail-sticky">
+      <section class="surface-card pf-card" aria-labelledby="pf-keys">
+        <h2 class="rail-title" id="pf-keys">Keyboard shortcuts</h2>
+        <dl class="pf-keys">
+          <div><dt><kbd>/</kbd></dt><dd>Search tools</dd></div>
+          <div><dt><kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Jump to any tool</dd></div>
+          <div><dt><kbd>C</kbd></dt><dd>Case notebook</dd></div>
+          <div><dt><kbd>Backspace</kbd></dt><dd>Back a page</dd></div>
+          <div><dt><kbd>Esc</kbd></dt><dd>Close a panel</dd></div>
+          <div><dt><kbd>night</kbd></dt><dd>Night-shift CRT</dd></div>
+        </dl>
+      </section>
+      <section class="surface-card pf-card pf-oss" aria-labelledby="pf-oss">
+        <h2 class="rail-title" id="pf-oss">Open source · MIT</h2>
+        <p>Every line and every test is public. Plain ES modules, zero dependencies.</p>
+        <a class="pf-pill" href="https://github.com/NajidRasheed/sockit" rel="noopener">Read the code</a>
       </section>
     </div>
-
-    <h2>How your data stays on your machine</h2>
-    <ul>
-      <li><strong>No server.</strong> SOCkit is a set of static files. Every tool is plain JavaScript that runs in your browser tab.</li>
-      <li><strong>Enforced, not promised.</strong> Every page ships a Content-Security-Policy with <code>connect-src 'none'</code>, so the browser itself refuses any network request a script tries to make.</li>
-      <li><strong>No accounts, analytics or cookies.</strong> Nothing to sign up for and nothing tracking you.</li>
-      <li><strong>Open source.</strong> Every line, plus the tests behind each tool, is on <a href="https://github.com/NajidRasheed/sockit" rel="noopener">GitHub</a>.</li>
-    </ul>
-
-    <h2>How it is organised</h2>
-    <p>Each tool is filed as a numbered case (SK-01, SK-02…) inside a division: phishing and triage, decoding and parsing, reference, files and web, and response and reporting. Open the <button type="button" class="linklike" data-drawer-open>side index</button> at any time to jump between them.</p>
-
-    <h2>Who made it</h2>
-    <p>SOCkit is built by <strong>Najid Rasheed</strong> as a practical kit for analysts and as a portfolio project. Feedback and tool ideas are welcome as GitHub issues.</p>
-    <p class="hint">SOCkit's tools help with analysis but do not replace your organisation's processes, sandboxes or threat intelligence. Always confirm findings before you act on them.</p>
-  </div>
+  </aside>
 </div>

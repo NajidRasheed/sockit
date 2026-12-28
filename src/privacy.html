@@ -1,25 +1,105 @@
-<div class="wrap prose">
-  <section class="hero">
-    <h1>Privacy</h1>
-    <p class="lede">SOCkit is built for data you are not allowed to paste into random websites: logs, alert details, email headers, tokens and payloads.</p>
-  </section>
-  <h2>Nothing leaves your browser</h2>
-  <p>Every tool is plain JavaScript that runs on your device. There is no server-side code, no API, no account and no database. Files you hash are read with the browser's File API and stay in memory on your machine.</p>
-  <h2>Enforced, not just promised</h2>
-  <p>Every page sends a Content-Security-Policy with <code>connect-src 'none'</code>. That tells the browser to block every network request a script might try: <code>fetch</code>, <code>XMLHttpRequest</code>, WebSocket and beacons. Even a bug or a compromised script could not upload your data. You can check it yourself: open your browser's developer tools, go to the Network tab and use any tool. No requests appear after the page loads.</p>
-  <h2>No tracking</h2>
-  <p>No cookies, no analytics, no ads and no third-party scripts or fonts. Pages also set <code>referrer: no-referrer</code>, so links you follow don't tell other sites which tool you came from.</p>
-<p>Your light/dark theme choice is saved in your browser's local storage under <code>sockit-theme</code>, and the names of the last four tools you opened under <code>sockit-recent</code> (only the tool names, for the home page's “Recently opened” row; <em>Clear</em> there removes them). If you switch on the Night-shift CRT look, that choice is kept under <code>sockit-crt</code>. The SOC Alert Training Lab keeps which scenarios you have completed and your best score for each under <code>sockit-training</code>; it stores no answers or other text, and <em>Reset progress</em> on that page deletes it. Two features keep data in <em>session</em> storage, which belongs to this one browser tab, never leaves your device and is wiped when you close the tab:</p>
-  <ul>
-    <li><strong>Send to</strong>: when you send a value to another tool, it is parked under <code>sockit-handoff</code> just long enough for the next page to read it, then deleted.</li>
-    <li><strong>Case notebook</strong>: findings and indicators you add with “+ Case” are kept under <code>sockit-case</code> so they follow you between tools. Use <em>Clear</em> in the notebook, or close the tab, to remove them.</li>
-    <li><strong>Triage playbooks</strong>: the steps you tick and the notes you write are kept under <code>sockit-playbook</code>, so they survive a trip to a linked tool and back. <em>Reset</em> clears them, and so does closing the tab.</li>
-  </ul>
-  <p>Nothing else you paste into a tool is stored.</p>
-<h2>Reputation links</h2>
-<p>Some results show small links such as <em>VirusTotal</em>, <em>AbuseIPDB</em> or <em>urlscan</em> next to an indicator. SOCkit itself still sends nothing: these are ordinary links that open in a new tab, and only when you click one does that single indicator go to that site, under its own privacy policy. Pages use <code>no-referrer</code>, so the site does not learn which SOCkit page you came from.</p>
-  <h2>Offline mode</h2>
-  <p>On first visit a service worker saves a copy of SOCkit's own pages and scripts in your browser's cache, so every tool keeps working with no network, for example on a locked-down jump box. You can also install SOCkit as an app from your browser's address bar. The service worker only ever downloads SOCkit's own files from this site; it never sees or sends what you type.</p>
-  <h2>Hosting</h2>
-  <p>The site is static files served by GitHub Pages. Like any web host, GitHub sees the request for each page (your IP address and the page URL), but never anything you type into a tool. The source code is public on <a href="https://github.com/NajidRasheed/sockit">GitHub</a>.</p>
+<div class="wrap pf-page">
+  <div class="pf-main">
+
+    <section class="surface-card pf-top pf-top-privacy" aria-labelledby="pv-title">
+      <div class="pf-banner" aria-hidden="true">
+        <span class="pf-rings"></span>
+        <span class="pf-sweep"></span>
+        <span class="pf-banner-tag">connect-src 'none' · 0 bytes out</span>
+      </div>
+      <div class="pf-id">
+        <div class="pf-avatar pf-avatar-lock" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/></svg>
+        </div>
+        <div class="pf-idtext">
+          <h1 id="pv-title">Privacy</h1>
+          <p class="pf-headline">SOCkit is built for data you are not allowed to paste into random websites: logs, alert details, email headers, tokens and payloads.</p>
+          <div class="pf-actions">
+            <a class="pf-pill primary" href="{{root}}#tools">Open the tools</a>
+            <a class="pf-pill" href="{{root}}about/">About SOCkit</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="surface-card pf-sec pv-sec c-mint" aria-labelledby="pv-local">
+      <h2 id="pv-local"><span class="pv-num">01</span>Nothing leaves your browser</h2>
+      <p>Every tool is plain JavaScript that runs on your device. There is no server-side code, no API, no account and no database. Files you hash are read with the browser's File API and stay in memory on your machine.</p>
+    </section>
+
+    <section class="surface-card pf-sec pv-sec c-sky" aria-labelledby="pv-csp">
+      <h2 id="pv-csp"><span class="pv-num">02</span>Enforced, not just promised</h2>
+      <p>Every page sends a Content-Security-Policy with <code>connect-src 'none'</code>. That tells the browser to block every network request a script might try: <code>fetch</code>, <code>XMLHttpRequest</code>, WebSocket and beacons. Even a bug or a compromised script could not upload your data. You can check it yourself: open your browser's developer tools, go to the Network tab and use any tool. No requests appear after the page loads.</p>
+    </section>
+
+    <section class="surface-card pf-sec pv-sec c-coral" aria-labelledby="pv-track">
+      <h2 id="pv-track"><span class="pv-num">03</span>No tracking</h2>
+      <p>No cookies, no analytics, no ads and no third-party scripts or fonts. Pages also set <code>referrer: no-referrer</code>, so links you follow don't tell other sites which tool you came from.</p>
+    </section>
+
+    <section class="surface-card pf-sec pv-sec c-lavender" aria-labelledby="pv-store">
+      <h2 id="pv-store"><span class="pv-num">04</span>What your browser keeps</h2>
+      <p>A few small settings live in your browser's <em>local storage</em>, on your device only:</p>
+      <ul class="pv-keys">
+        <li><code>sockit-theme</code><span>Your light/dark theme choice.</span></li>
+        <li><code>sockit-recent</code><span>The names of the last four tools you opened (only the tool names, for the home page's “Recently opened” row; <em>Clear</em> there removes them).</span></li>
+        <li><code>sockit-shift</code><span>Which items of the home page's shift checklist you ticked today. It resets every UTC day.</span></li>
+        <li><code>sockit-crt</code><span>Whether you switched on the Night-shift CRT look.</span></li>
+        <li><code>sockit-training</code><span>Which SOC Alert Training Lab scenarios you have completed and your best score for each. It stores no answers or other text, and <em>Reset progress</em> on that page deletes it.</span></li>
+      </ul>
+      <p>Three features keep data in <em>session</em> storage, which belongs to this one browser tab, never leaves your device and is wiped when you close the tab:</p>
+      <ul class="pv-keys">
+        <li><code>sockit-handoff</code><span><strong>Send to</strong>: when you send a value to another tool, it is parked here just long enough for the next page to read it, then deleted.</span></li>
+        <li><code>sockit-case</code><span><strong>Case notebook</strong>: findings and indicators you add with “+ Case” are kept here so they follow you between tools. Use <em>Clear</em> in the notebook, or close the tab, to remove them.</span></li>
+        <li><code>sockit-playbook</code><span><strong>Triage playbooks</strong>: the steps you tick and the notes you write are kept here, so they survive a trip to a linked tool and back. <em>Reset</em> clears them, and so does closing the tab.</span></li>
+      </ul>
+      <p class="pv-callout">Nothing else you paste into a tool is stored.</p>
+    </section>
+
+    <section class="surface-card pf-sec pv-sec c-lemon" aria-labelledby="pv-rep">
+      <h2 id="pv-rep"><span class="pv-num">05</span>Reputation links</h2>
+      <p>Some results show small links such as <em>VirusTotal</em>, <em>AbuseIPDB</em> or <em>urlscan</em> next to an indicator. SOCkit itself still sends nothing: these are ordinary links that open in a new tab, and only when you click one does that single indicator go to that site, under its own privacy policy. Pages use <code>no-referrer</code>, so the site does not learn which SOCkit page you came from.</p>
+    </section>
+
+    <section class="surface-card pf-sec pv-sec c-mint" aria-labelledby="pv-off">
+      <h2 id="pv-off"><span class="pv-num">06</span>Offline mode</h2>
+      <p>On first visit a service worker saves a copy of SOCkit's own pages and scripts in your browser's cache, so every tool keeps working with no network, for example on a locked-down jump box. You can also install SOCkit as an app from your browser's address bar. The service worker only ever downloads SOCkit's own files from this site; it never sees or sends what you type.</p>
+    </section>
+
+    <section class="surface-card pf-sec pv-sec c-sky" aria-labelledby="pv-host">
+      <h2 id="pv-host"><span class="pv-num">07</span>Hosting</h2>
+      <p>The site is static files served by GitHub Pages. Like any web host, GitHub sees the request for each page (your IP address and the page URL), but never anything you type into a tool. The source code is public on <a href="https://github.com/NajidRasheed/sockit">GitHub</a>.</p>
+    </section>
+  </div>
+
+  <aside class="pf-rail" aria-label="Privacy summary">
+    <div class="rail-sticky">
+      <section class="surface-card pf-card" aria-labelledby="pv-glance">
+        <h2 class="rail-title" id="pv-glance">At a glance</h2>
+        <ul class="pv-glance">
+          <li>No uploads</li>
+          <li>No cookies</li>
+          <li>No analytics</li>
+          <li>No accounts</li>
+          <li>Works offline</li>
+        </ul>
+      </section>
+      <section class="surface-card pf-card" aria-labelledby="pv-verify">
+        <h2 class="rail-title" id="pv-verify">Verify it yourself</h2>
+        <ol class="pv-steps">
+          <li>Open your browser's developer tools (<kbd>F12</kbd>) and go to the <b>Network</b> tab.</li>
+          <li>Use any tool: paste a log, decode a blob, hash a file.</li>
+          <li>No requests appear after the page loads.</li>
+          <li>In <b>Elements</b>, find the CSP meta tag in the page head:</li>
+        </ol>
+        <pre class="pv-csp-tag"><code>&lt;meta http-equiv="Content-Security-Policy"
+  content="… connect-src 'none' …"&gt;</code></pre>
+      </section>
+      <section class="surface-card pf-card" aria-labelledby="pv-storage">
+        <h2 class="rail-title" id="pv-storage">Storage keys</h2>
+        <p class="pv-small">Local: <code>sockit-theme</code> <code>sockit-recent</code> <code>sockit-crt</code> <code>sockit-training</code> <code>sockit-shift</code></p>
+        <p class="pv-small">This tab only: <code>sockit-handoff</code> <code>sockit-case</code> <code>sockit-playbook</code></p>
+      </section>
+    </div>
+  </aside>
 </div>

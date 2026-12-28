@@ -1,0 +1,40 @@
+/* App shell, laid out like a professional-network feed: a slim top bar of icon-over-label links, a centred
+   1128px page and cards on a soft background. SOCkit keeps its own colours, logo and card styles. */
+
+:root { --page-w: 1128px; --rail-l: 225px; --rail-r: 300px; --gap: 24px; --card-r: 10px; --app-bg: #f4f2ee; }
+:root[data-theme="dark"] { --app-bg: #0f121b; }
+:root[data-crt="on"] { --app-bg: var(--bg); }
+body { background: var(--app-bg); }
+.wrap { width: min(var(--page-w), 100% - 32px); }
+
+/* top bar */
+.site-header .wrap { height: 56px; gap: 14px; }
+.site-header .search { flex: 0 1 280px; }
+.topnav { gap: 0; margin-left: auto; align-items: stretch; height: 100%; }
+.topnav .tn {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-width: 76px; padding: 0 8px; height: 100%; border: 0; border-radius: 0; background: none; box-shadow: none;
+  color: var(--muted); font: 500 0.74rem/1.1 var(--sans); text-decoration: none; cursor: pointer;
+}
+.tn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.topnav .tn:hover, .topnav .tn:focus-visible { color: var(--ink); background: none; transform: none; }
+.tn[aria-current="page"] { color: var(--ink); }
+.tn[aria-current="page"]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px; background: var(--ink); border-radius: 2px 2px 0 0; }
+.tn > span { position: relative; }
+.tn-badge { position: absolute; top: -27px; left: 50%; margin-left: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--high); color: #fff; font: 700 0.66rem/18px var(--sans); text-align: center; }
+.tn-sep { width: 1px; margin: 10px 10px; background: var(--border); }
+.topnav .kbd-btn, .topnav .theme-toggle { align-self: center; }
+.topnav .kbd-btn { margin-right: 10px; }
+@media (max-width: 1080px) { .topnav .tn-wide { display: none; } }
+@media (max-width: 760px) {
+  .site-header .wrap { height: auto; flex-wrap: wrap; padding: 8px 0 0; }
+  .site-header .search { order: 3; flex: 1 1 100%; }
+  .topnav { width: 100%; order: 4; justify-content: space-between; height: 52px; margin: 0; }
+  .topnav .tn { min-width: 0; flex: 1; padding: 0 2px; font-size: 0.68rem; }
+  .tn-sep, .topnav .kbd-btn { display: none; }
+}
+
+/* shared card surface for rails and feed blocks (used by home.css, tool.css and about.css) */
+.surface-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--card-r); box-shadow: 0 0 0 1px rgb(0 0 0 / 2%), 0 2px 4px rgb(0 0 0 / 4%); }
+.rail-title { margin: 0 0 10px; font-size: 0.98rem; color: var(--ink); }
+.rail-sticky { position: sticky; top: 72px; }
