@@ -62,6 +62,33 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT);
 cpSync("assets", `${OUT}/assets`, { recursive: true });
 
+// Home hero art: a threat radar. A sweep turns every 6 s (SMIL, so no inline styles under the CSP); each blip
+// lights up the moment the sweep passes its bearing. The CIA triad sits in the middle as the thing being defended.
+const RADAR = (() => {
+  const C = 160, PERIOD = 6;
+  const BLIPS = [[22, 108, "4625"], [62, 104, "T1110.003"], [112, 130, "DGA"], [158, 98, "4688"], [204, 128, "beacon"], [248, 112, "50074"], [296, 126, "T1566"], [336, 96, "SNI"]];
+  const pt = (deg, r) => [C + r * Math.cos((deg * Math.PI) / 180), C + r * Math.sin((deg * Math.PI) / 180)].map((n) => n.toFixed(1));
+  const blips = BLIPS.map(([deg, r, label], i) => {
+    const [x, y] = pt(deg, r);
+    const begin = ((deg / 360) * PERIOD).toFixed(2);
+    const out = (x > C) === (r < 120); // near the rim, labels point inwards so they stay on the scope
+    const anchor = out ? "start" : "end";
+    const lx = (Number(x) + (out ? 9 : -9)).toFixed(1);
+    return `<g class="blip b${i % 5}"><circle cx="${x}" cy="${y}" r="4.5" opacity="0.2"><animate attributeName="opacity" values="1;0.2" dur="${PERIOD}s" begin="${begin}s" repeatCount="indefinite"/><animate attributeName="r" values="8;4.5;4.5" keyTimes="0;0.2;1" dur="${PERIOD}s" begin="${begin}s" repeatCount="indefinite"/></circle><text x="${lx}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="${anchor}" opacity="0.25">${label}<animate attributeName="opacity" values="0.95;0.25" dur="${PERIOD}s" begin="${begin}s" repeatCount="indefinite"/></text></g>`;
+  }).join("");
+  const [wx, wy] = pt(-38, 150);
+  return `<svg class="radar" viewBox="0 0 320 320" role="img" aria-label="A threat radar sweeping around the CIA triad: confidentiality, integrity and availability">
+      <defs><radialGradient id="rg-sweep" cx="160" cy="160" r="150" gradientUnits="userSpaceOnUse"><stop offset="0" class="sweep-a"/><stop offset="1" class="sweep-b"/></radialGradient></defs>
+      <circle class="radar-face" cx="160" cy="160" r="150"/>
+      <g class="radar-rings"><circle cx="160" cy="160" r="37.5"/><circle cx="160" cy="160" r="75"/><circle cx="160" cy="160" r="112.5"/><path d="M160 10v300M10 160h300M54 54l212 212M266 54 54 266"/></g>
+      <g class="radar-sweep"><path d="M160 160L310 160A150 150 0 0 0 ${wx} ${wy}Z" fill="url(#rg-sweep)"/><path class="sweep-edge" d="M160 160H310"/><animateTransform attributeName="transform" type="rotate" from="0 160 160" to="360 160 160" dur="${PERIOD}s" repeatCount="indefinite"/></g>
+      ${blips}
+      <g class="radar-triad"><path d="M160 104 210 190H110Z"/><text class="triad-core" x="160" y="166" text-anchor="middle">SOC</text>
+      <circle class="v-c" cx="160" cy="104" r="15"/><circle class="v-i" cx="110" cy="190" r="15"/><circle class="v-a" cx="210" cy="190" r="15"/>
+      <text class="triad-letter" x="160" y="110" text-anchor="middle">C</text><text class="triad-letter" x="110" y="196" text-anchor="middle">I</text><text class="triad-letter" x="210" y="196" text-anchor="middle">A</text></g>
+    </svg>`;
+})();
+
 // ---- home
 const featured = TOOLS.filter((t) => t.featured);
 const sections = CATEGORIES.map((c) => {
@@ -93,21 +120,12 @@ page({
         <button type="button" class="ghost" data-drawer-open>Open the side index</button>
       </div>
     </div>
+    <div class="feed" aria-labelledby="feed-h">
+      <div class="feed-head"><span class="led" aria-hidden="true"></span><strong id="feed-h">Demo alert queue</strong><span>fictional alerts · click one to open its tool</span></div>
+      <ol class="feed-list" id="feed"></ol>
+    </div>
     <div class="hero-art">
-    <svg class="triad" viewBox="0 0 300 250" role="img" aria-label="The CIA triad: confidentiality, integrity and availability">
-      <path d="M150 34 260 200H40Z" fill="#fff4c2" stroke="#1d2b4f" stroke-width="5" stroke-linejoin="round"/>
-      <text class="triad-core" x="150" y="148" text-anchor="middle">SOC</text>
-      <text class="triad-sub" x="150" y="168" text-anchor="middle">detect · respond</text>
-      <circle cx="150" cy="34" r="24" fill="#ff7a59" stroke="#1d2b4f" stroke-width="3"/>
-      <circle cx="40" cy="200" r="24" fill="#9b7bff" stroke="#1d2b4f" stroke-width="3"/>
-      <circle cx="260" cy="200" r="24" fill="#4b9bff" stroke="#1d2b4f" stroke-width="3"/>
-      <text class="triad-letter" x="150" y="42" text-anchor="middle">C</text>
-      <text class="triad-letter" x="40" y="208" text-anchor="middle">I</text>
-      <text class="triad-letter" x="260" y="208" text-anchor="middle">A</text>
-      <text class="triad-label" x="182" y="30">Confidentiality</text>
-      <text class="triad-label" x="40" y="244" text-anchor="middle">Integrity</text>
-      <text class="triad-label" x="260" y="244" text-anchor="middle">Availability</text>
-    </svg>
+    ${RADAR}
       <span class="stamp">Local only</span>
     </div>
   </section>

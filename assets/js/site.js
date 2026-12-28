@@ -335,10 +335,115 @@ function setupBackKey() {
   });
 }
 
+
+// ---- Ops-floor touches. Everything here is decoration: it respects prefers-reduced-motion and never blocks a tool.
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// UTC wall clock in the status strip, like the clocks on a SOC's wall.
+function setupClock() {
+  const el = document.getElementById("utc-clock");
+  if (!el) return;
+  const tick = () => { el.textContent = new Date().toISOString().slice(11, 19); };
+  tick();
+  setInterval(tick, 1000);
+}
+
+// Page titles "decrypt" from random glyphs into the real text once, on load. Screen readers get the real text.
+function decryptTitles() {
+  if (calm) return;
+  const LOWER = "abcdefghknopqrsuvxyz", UPPER = "ABCDEFGHKNOPRSUVXYZ";
+  for (const h1 of document.querySelectorAll(".hero h1, .tool-head h1")) {
+    h1.setAttribute("aria-label", h1.textContent.replace(/\s+/g, " ").trim());
+    const walker = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push({ node: walker.currentNode, text: walker.currentNode.nodeValue });
+    const total = nodes.reduce((n, x) => n + x.text.length, 0);
+    h1.style.minHeight = `${h1.offsetHeight}px`;
+    h1.style.maxHeight = `${h1.offsetHeight}px`;
+    const start = performance.now();
+    const DURATION = 700;
+    const frame = (now) => {
+      const done = Math.min(1, (now - start) / DURATION);
+      let seen = 0;
+      for (const n of nodes) {
+        n.node.nodeValue = [...n.text]
+          .map((ch, i) => (/[\s.,]/.test(ch) || (seen + i) / total < done ? ch : (ch === ch.toUpperCase() ? UPPER : LOWER)[(Math.random() * 19) | 0]))
+          .join("");
+        seen += n.text.length;
+      }
+      if (done < 1) requestAnimationFrame(frame);
+      else {
+        for (const n of nodes) n.node.nodeValue = n.text;
+        h1.style.minHeight = h1.style.maxHeight = "";
+      }
+    };
+    requestAnimationFrame(frame);
+  }
+}
+
+// Cards tilt towards the pointer with a soft glare; the hero's grid lights up under the pointer.
+function setupPointerFx() {
+  if (calm || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  document.addEventListener("pointermove", (e) => {
+    const card = e.target.closest?.(".card");
+    if (card) {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--rx", `${((0.5 - y) * 9).toFixed(2)}deg`);
+      card.style.setProperty("--ry", `${((x - 0.5) * 11).toFixed(2)}deg`);
+      card.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
+      card.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
+      card.classList.add("tilting");
+    }
+    const hero = e.target.closest?.(".hero, .tool-head");
+    if (hero) {
+      const r = hero.getBoundingClientRect();
+      hero.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      hero.style.setProperty("--my", `${e.clientY - r.top}px`);
+    }
+  }, { passive: true });
+  document.addEventListener("pointerout", (e) => {
+    const card = e.target.closest?.(".card");
+    if (card && !card.contains(e.relatedTarget)) card.classList.remove("tilting");
+  });
+}
+
+// Night-shift CRT look: the footer button, or type "night" anywhere outside a text field ("c" is taken by the case notebook).
+function setupCrt() {
+  const html = document.documentElement;
+  const btn = document.getElementById("crt-toggle");
+  const sync = () => btn?.setAttribute("aria-pressed", String(html.dataset.crt === "on"));
+  const toggle = () => {
+    if (html.dataset.crt === "on") delete html.dataset.crt;
+    else html.dataset.crt = "on";
+    try {
+      if (html.dataset.crt === "on") localStorage.setItem("sockit-crt", "on");
+      else localStorage.removeItem("sockit-crt");
+    } catch { /* storage blocked: still switches for this page */ }
+    sync();
+  };
+  btn?.addEventListener("click", toggle);
+  let typed = "";
+  document.addEventListener("keydown", (e) => {
+    const el = document.activeElement;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName) || el?.isContentEditable || e.ctrlKey || e.metaKey || e.altKey) return;
+    typed = (typed + e.key.toLowerCase()).slice(-5);
+    if (typed === "night") { typed = ""; toggle(); }
+  });
+  sync();
+}
+
+// The home radar is SMIL-animated; hold it still for people who asked for less motion.
+if (calm) document.querySelector(".radar")?.pauseAnimations?.();
+
 setupSearch();
 setupDrawer();
 setupBackKey();
 rememberTool();
+setupClock();
+decryptTitles();
+setupPointerFx();
+setupCrt();
 setupTheme();
 const casePanel = setupCasePanel({ copyText, download: saveFile });
 setupPalette(casePanel);

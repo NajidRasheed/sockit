@@ -28,6 +28,14 @@
 </head>
 <body data-root="{{root}}" class="{{bodyClass}}">
 <a class="skip-link" href="#main">Skip to content</a>
+<div class="ops-strip" role="note" aria-label="Site status">
+  <div class="wrap">
+    <span class="ops-item"><span class="led" aria-hidden="true"></span>Status: <b>nominal</b></span>
+    <span class="ops-item ops-wide">Uploads: <b>0 bytes</b></span>
+    <span class="ops-item ops-wide">CSP: <b>connect-src 'none'</b></span>
+    <span class="ops-item ops-clock">UTC <b id="utc-clock">--:--:--</b></span>
+  </div>
+</div>
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="{{root}}" aria-label="SOCkit home">
@@ -57,7 +65,7 @@
 <footer class="site-footer">
   <div class="wrap">
     <span>SOCkit: free tools for SOC analysts. Everything runs in your browser.</span>
-    <span><a href="{{root}}about/">About</a> · <a href="{{root}}privacy/">Privacy</a> · <a href="https://github.com/NajidRasheed/sockit" rel="noopener">Source</a> · Built by Najid Rasheed</span>
+    <span><a href="{{root}}about/">About</a> · <a href="{{root}}privacy/">Privacy</a> · <a href="https://github.com/NajidRasheed/sockit" rel="noopener">Source</a> · Built by Najid Rasheed · <button type="button" class="linkish" id="crt-toggle" title="Shortcut: type night anywhere">Night-shift CRT</button></span>
   </div>
 </footer>
 </body>

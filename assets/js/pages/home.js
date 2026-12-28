@@ -119,3 +119,47 @@ document.getElementById("recent-clear").addEventListener("click", () => {
 });
 showRecent();
 addEventListener("pageshow", showRecent);
+
+// ---- Demo alert queue in the hero: fictional alerts roll in and get routed to the tool that triages them.
+const FEED = [
+  ["high", "Password spray: 41 accounts from 203.0.113.45", "signin-log-analyzer"],
+  ["high", "User reported “MFA re-registration” email", "phishing-triage"],
+  ["medium", "WINWORD.EXE spawned powershell.exe -enc", "process-tree"],
+  ["high", "Host calls cdn-update.example every 60 s ±10%", "beacon-detector"],
+  ["medium", "Event 4625 burst, sub-status 0xC000006A", "windows-event-lookup"],
+  ["low", "Safe Links URL in a ticket needs unwrapping", "url-unwrapper"],
+  ["high", "LOLBin download flagged on a finance laptop", "lolbin-explainer"],
+  ["medium", "capture-0412.pcapng attached to escalation", "pcap-analyzer"],
+  ["low", "AADSTS50074 on a VIP sign-in", "entra-signin-errors"],
+  ["medium", "invoice_8841.pdf.exe quarantined", "file-inspector"],
+  ["high", "Shadow copies deleted on FS-02", "triage-playbooks"],
+  ["low", "Look-alike domain acrnebank.example registered", "homoglyph-checker"],
+];
+const feed = document.getElementById("feed");
+if (feed) {
+  const root = document.body.dataset.root ?? "./";
+  const stamp = () => new Date().toISOString().slice(11, 19) + "Z";
+  let next = 0;
+  const line = ([sev, text, slug], settled) => {
+    const tool = BY_SLUG.get(slug);
+    const status = h("span.feed-status", {}, settled ? "routed ✓" : "triaging…");
+    const li = h(
+      `li.feed-line.s-${sev}${settled ? "" : ".fresh"}`,
+      {},
+      h("time.feed-time", {}, stamp()),
+      h(`span.feed-sev.sev-${sev}`, {}, sev),
+      h("a.feed-text", { href: `${root}tools/${slug}/` }, text, h("span.feed-tool", {}, ` → ${tool?.name ?? slug}`)),
+      status,
+    );
+    if (!settled) setTimeout(() => { status.textContent = "routed ✓"; li.classList.remove("fresh"); }, 1400);
+    return li;
+  };
+  const push = (settled = false) => {
+    feed.prepend(line(FEED[next++ % FEED.length], settled));
+    while (feed.children.length > 4) feed.lastElementChild.remove();
+  };
+  for (let i = 0; i < 4; i++) push(true);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    setInterval(() => { if (!document.hidden && !feed.matches(":hover, :focus-within")) push(); }, 2800);
+  }
+}
