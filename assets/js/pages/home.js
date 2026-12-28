@@ -88,3 +88,34 @@ for (const chip of chips) {
     show(chip.dataset.intent);
   });
 }
+
+// ---- "Recently opened": tool pages record their slug in localStorage (see site.js rememberTool); show those cards here.
+const recent = document.getElementById("recent");
+function showRecent() {
+  let slugs = [];
+  try {
+    slugs = JSON.parse(localStorage.getItem("sockit-recent") ?? "[]");
+  } catch {
+    /* storage blocked: no recent row */
+  }
+  const cards = (Array.isArray(slugs) ? slugs : [])
+    .map((slug) => results.querySelector(`.card[href$="tools/${CSS.escape(String(slug))}/"]`))
+    .filter(Boolean)
+    .map((card) => {
+      const copy = card.cloneNode(true);
+      copy.hidden = false;
+      return copy;
+    });
+  document.getElementById("recent-grid").replaceChildren(...cards);
+  recent.hidden = !cards.length;
+}
+document.getElementById("recent-clear").addEventListener("click", () => {
+  try {
+    localStorage.removeItem("sockit-recent");
+  } catch {
+    /* ignore */
+  }
+  showRecent();
+});
+showRecent();
+addEventListener("pageshow", showRecent);

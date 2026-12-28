@@ -1,7 +1,7 @@
 // The case notebook: findings, indicators and notes collected from any tool while you work one alert.
 // Kept in sessionStorage, so it follows you from tool to tool in this tab and is gone when the tab closes.
 
-import { formatCase } from "./lib/ticket.js";
+import { DEFANG_TYPES, SEV_ORDER, defang, formatCase } from "./lib/ticket.js";
 import { sendTo } from "./handoff.js";
 
 const KEY = "sockit-case";
@@ -96,6 +96,7 @@ export function setupCasePanel({ copyText, download }) {
     button("Copy ticket note", "small primary", () => copyText(caseText())),
     button("Incident note →", "small", () => sendTo("incident-note-builder", caseText())),
     button("Download .txt", "small ghost", () => download(`sockit-case-${new Date().toISOString().slice(0, 10)}.txt`, caseText())),
+    button("Print / PDF", "small ghost", () => printCaseReport(caseItems())),
     button("Clear", "small ghost danger", () => save([])),
   );
   panel.append(head, hint, list, actions);
@@ -142,4 +143,61 @@ export function setupCasePanel({ copyText, download }) {
   });
   render();
   return { open: openPanel };
+}
+
+// ---- printable report: a one-off section shown only by the print stylesheet, then removed again.
+
+function table(head, rows) {
+  const t = el("table");
+  const tr = el("tr");
+  for (const h of head) tr.append(el("th", null, h));
+  const tbody = el("tbody");
+  for (const r of rows) {
+    const row = el("tr");
+    for (const c of r) row.append(el("td", null, c));
+    tbody.append(row);
+  }
+  t.append(el("thead"), tbody);
+  t.tHead.append(tr);
+  return t;
+}
+
+export function printCaseReport(items) {
+  const findings = items.filter((i) => i.kind === "finding").sort((a, b) => (SEV_ORDER[a.severity] ?? 9) - (SEV_ORDER[b.severity] ?? 9));
+  const iocs = items.filter((i) => i.kind === "ioc");
+  const notes = items.filter((i) => i.kind === "note");
+  const tools = [...new Set(items.map((i) => i.tool).filter(Boolean))];
+  const techniques = [...new Set(findings.map((f) => f.attack).filter(Boolean))];
+  const count = (s) => findings.filter((f) => f.severity === s).length;
+
+  const r = el("section", "print-report");
+  r.append(
+    el("h1", null, "Case report"),
+    el("p", "pr-meta", `Generated ${new Date().toISOString().replace(/\.\d{3}Z$/, "Z")} with SOCkit · ${tools.length} tool${tools.length === 1 ? "" : "s"}: ${tools.join(", ") || "–"}`),
+    el("p", "pr-sum", `${findings.length} findings (high ${count("high")}, medium ${count("medium")}, low ${count("low")}, info ${count("info")}) · ${iocs.length} indicators · ${notes.length} notes`),
+  );
+  if (findings.length) {
+    r.append(el("h2", null, "Findings"), table(["Severity", "Finding", "ATT&CK", "Source"], findings.map((f) => [String(f.severity ?? "").toUpperCase(), f.title + (f.detail ? ` — ${f.detail}` : ""), f.attack ?? "", f.tool ?? ""])));
+  }
+  if (techniques.length) r.append(el("h2", null, "ATT&CK techniques"), el("p", null, techniques.join(", ")));
+  if (iocs.length) {
+    r.append(el("h2", null, "Indicators (defanged)"), table(["Type", "Value", "Source"], iocs.map((i) => [i.type, DEFANG_TYPES.has(i.type) ? defang(i.value) : i.value, i.tool ?? ""])));
+  }
+  if (notes.length) {
+    const ul = el("ul");
+    for (const n of notes) ul.append(el("li", null, n.text));
+    r.append(el("h2", null, "Notes"), ul);
+  }
+  if (!items.length) r.append(el("p", null, "The case is empty."));
+  r.append(el("p", "pr-foot", "Prepared in the browser with SOCkit. Nothing in this report was uploaded anywhere."));
+
+  document.querySelector(".print-report")?.remove();
+  document.body.append(r);
+  document.body.classList.add("printing-case");
+  const done = () => {
+    document.body.classList.remove("printing-case");
+    r.remove();
+  };
+  addEventListener("afterprint", done, { once: true });
+  print();
 }

@@ -1,16 +1,16 @@
 // One plain-text ticket-note format for every tool, so a paste into ServiceNow, Jira or a SIEM case looks the same
 // whichever tool produced it. Plain text on purpose: those fields often render Markdown badly or not at all.
 
-const SEV_ORDER = { high: 0, medium: 1, low: 2, info: 3 };
+export const SEV_ORDER = { high: 0, medium: 1, low: 2, info: 3 };
 const SEV_LABEL = { high: "HIGH", medium: "MEDIUM", low: "LOW", info: "INFO" };
 
-const defang = (v) =>
+export const defang = (v) =>
   String(v)
     .replace(/^http/i, "hxxp")
     .replace(/\./g, "[.]")
     .replace(/@/g, "[@]");
 
-const DEFANG_TYPES = new Set(["ipv4", "ipv6", "domain", "url", "email"]);
+export const DEFANG_TYPES = new Set(["ipv4", "ipv6", "domain", "url", "email"]);
 
 /**
  * formatTicket({ tool, summary?, findings?: [{ severity, title, detail?, attack? }], iocs?: [{ value, type }],

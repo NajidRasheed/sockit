@@ -200,6 +200,9 @@ export const TECHNIQUES = [
   t("T1560.001", "Archive via Utility", [CO], "7z / rar / zip / tar of document folders, often with a password (-p)."),
   // ---- Lateral movement, C2, impact
   t("T1534", "Internal Spearphishing", [LM], "A compromised mailbox sending phishing links or attachments to colleagues."),
+  t("T1571", "Non-Standard Port", [C2], "HTTP or TLS on a port that does not match the protocol (e.g. HTTPS to 8081 or 4444); compare protocol detected in proxy or Zeek logs with the destination port."),
+  t("T1040", "Network Sniffing", [CA, DI], "Packet capture tools on endpoints (Wireshark, tcpdump, pktmon, netsh trace start) and NICs switched to promiscuous mode."),
+  t("T1552", "Unsecured Credentials", [CA], "Passwords in clear text: files, registry, scripts, or unencrypted network protocols such as FTP, Telnet, HTTP Basic auth and POP3/IMAP without TLS."),
   t("T1095", "Non-Application Layer Protocol", [C2], "Raw TCP/UDP sockets (System.Net.Sockets.TCPClient, /dev/tcp, nc) to uncommon ports."),
   t("T1573.002", "Asymmetric Cryptography", [C2], "openssl s_client or TLS-wrapped reverse shells to non-standard hosts and ports."),
   t("T1496", "Resource Hijacking", [IM], "Cryptominers: xmrig, stratum+tcp:// pools, sustained high CPU."),

@@ -1,0 +1,27 @@
+<div class="panel" id="drop">
+  <label for="file">Reported email <span class="hint">drop an .eml file here or choose one. Read by your browser only: nothing is uploaded, opened or run.</span></label>
+  <input type="file" id="file" accept=".eml,.txt,.msg,message/rfc822">
+  <label for="input">Or paste the raw message source <span class="hint">all headers, a blank line, then the body (Outlook: File › Properties shows headers only; save the message as .eml for the full source)</span></label>
+  <textarea id="input" spellcheck="false" rows="8" placeholder="Received: from …&#10;Authentication-Results: …&#10;From: …&#10;Subject: …&#10;&#10;Message body…"></textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" data-sample="phish">Credential phish (MFA reset)</button>
+    <button type="button" class="ghost" data-sample="invoice">Invoice with HTML attachment</button>
+    <button type="button" class="ghost" data-sample="newsletter">Clean internal newsletter</button>
+    <button type="button" class="ghost" id="clear">Clear</button>
+  </div>
+  <p class="hint">Outlook .msg files are not supported (they are a binary OLE format): drag the message to a folder or use File › Save As to get an .eml first. Analyse live malware only inside an isolated VM.</p>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>What it does</h2>
+  <p>One report for a user-reported email. It runs the checks of the Email Header Analyzer, EML Attachment Extractor, HTML Link Inspector, URL Unwrapper, Homoglyph Checker and Hidden Character Detector on the same message, then adds up a score you can check line by line.</p>
+  <ul>
+    <li><strong>Sender &amp; authentication:</strong> SPF, DKIM and DMARC from <code>Authentication-Results</code>, the Received chain, Reply-To and Return-Path on other domains, a display name that shows a different address, free-mail senders posing as a company, outsiders using your organisation's name, and sender domains that imitate the recipient's domain.</li>
+    <li><strong>Links:</strong> Safe Links and Proofpoint wrappers are unwrapped first. Then: link text that shows a different destination, look-alike and punycode domains, raw IP hosts, shorteners, free hosting, direct file downloads and credential forms.</li>
+    <li><strong>Attachments:</strong> true type from magic bytes, SHA-256, double extensions, HTML/SVG files (and whether they hold a password form), disk images, shortcuts, scripts, macro-enabled Office files, ZIPs with executables inside or a password.</li>
+    <li><strong>Body:</strong> a short, visible list of phrases for urgency, credential requests, payment changes, gift cards and MFA resets, plus invisible characters and hidden HTML text.</li>
+  </ul>
+  <h2>How the score works</h2>
+  <p>Each signal adds a fixed number of points, shown in the breakdown table with the evidence. The total is capped at 100. Under 20 is <em>Likely safe</em>, 20–44 <em>Suspicious</em>, 45 and over <em>Likely phishing</em>. When a dangerous payload is present (executable, script, shortcut, disk image or macro attachment, a ZIP holding one, HTML smuggling, a credential form, or a link straight to a file) and the score is 40 or more, the verdict is <em>Malicious attachment/link likely</em>.</p>
+  <p>Failed authentication adds points, but a pass never takes points away: a compromised supplier mailbox passes SPF, DKIM and DMARC. The score is a triage aid, not a final answer. A low score does not prove an email is safe; a newly registered domain that does not imitate yours, a QR code in an image or a request made only in plain words can slip through.</p>
+</section>

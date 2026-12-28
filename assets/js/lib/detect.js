@@ -89,12 +89,23 @@ export function detect(text) {
   const attachment = /^Content-Disposition:\s*attachment/im.test(s);
   if ((multipart || attachment) && (emailHeaders.length || basicHeaders.size >= 2)) {
     const what = [multipart && "MIME multipart body", attachment && "attachment parts"].filter(Boolean).join(" with ");
+    add("phishing-triage", 98, "Looks like a full reported email: get one scored phishing verdict");
     add("eml-attachment-extractor", 96, `Looks like a full .eml message: ${what}`);
     add("email-header-analyzer", 84, `Its header block can be checked for spoofing (${listOf(emailHeaders.length ? emailHeaders : [...basicHeaders])})`);
   } else if (emailHeaders.length >= 2 || (emailHeaders.length === 1 && basicHeaders.size >= 2)) {
     add("email-header-analyzer", 93, `Looks like raw email headers: ${listOf(emailHeaders)}`);
+    const hasBody = /\r?\n\r?\n\S/.test(headBlock);
+    add("phishing-triage", hasBody ? 95 : 80, hasBody ? "Raw email with headers and a body: get a scored phishing verdict" : "Email headers: a scored verdict (body checks need the full message)");
   } else if (emailHeaders.length === 1 || basicHeaders.size >= 3) {
     add("email-header-analyzer", 62, `Has email header fields: ${listOf([...emailHeaders, ...basicHeaders])}`);
+  }
+
+  // ---- process creation events (Sysmon 1 / Security 4688) and sign-in logs
+  if (/<EventID[^>]*>\s*(?:1|4688)\s*<\/EventID>/.test(headBlock) || /^(?:Process Create:|A new process has been created\.)/m.test(headBlock)) {
+    add("process-tree", 91, "Process creation events: build the parent/child process tree");
+  }
+  if (/sshd\[\d+\]: (?:Failed password|Accepted (?:password|publickey)|Invalid user)/.test(headBlock) || /Sign-in error code|AADSTS\d{5}.*\b(?:Failure|Interrupted)\b|<EventID[^>]*>\s*462[45]\s*<\/EventID>/.test(headBlock)) {
+    add("signin-log-analyzer", 90, "Sign-in log: look for spraying, brute force and MFA fatigue");
   }
 
   // ---- HTML

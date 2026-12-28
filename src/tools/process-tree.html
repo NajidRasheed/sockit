@@ -1,0 +1,35 @@
+<div class="panel">
+  <label for="input">Process-creation events <span class="hint">Sysmon Event ID 1 or Security 4688 (XML or text copied from Event Viewer), JSON / NDJSON (Defender DeviceProcessEvents, Elastic ECS, Sentinel) or CSV with a header row. Formats can be mixed.</span></label>
+  <textarea id="input" spellcheck="false" rows="10" placeholder="&lt;Event&gt;…&lt;EventID&gt;1&lt;/EventID&gt;…&lt;Data Name=&quot;Image&quot;&gt;C:\Windows\System32\cmd.exe&lt;/Data&gt;…&lt;/Event&gt;"></textarea>
+  <div class="toolbar">
+    <label for="file">Open a file</label>
+    <input type="file" id="file" accept=".xml,.json,.ndjson,.jsonl,.csv,.txt,.log">
+  </div>
+  <div class="toolbar">
+    <button type="button" class="ghost" data-sample="macro">Macro dropper (Sysmon XML)</button>
+    <button type="button" class="ghost" data-sample="webshell">Web shell on IIS (4688 XML)</button>
+    <button type="button" class="ghost" data-sample="hok">Recon &amp; lateral movement (EDR JSON)</button>
+    <button type="button" class="ghost" id="clear">Clear</button>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<div class="panel" id="tree-panel" hidden>
+  <div class="toolbar top">
+    <h2 id="tree-title">Process tree</h2>
+    <span class="spacer"></span>
+    <label class="check"><input type="checkbox" id="only-flagged"> Only flagged branches</label>
+    <input type="search" id="filter" placeholder="Filter: name, PID, user or command line" aria-label="Filter the tree">
+  </div>
+  <div id="tree"></div>
+</div>
+<section class="about-tool">
+  <h2>How it works</h2>
+  <ul>
+    <li><strong>Linking:</strong> a child is joined to its parent by <code>ProcessGuid</code> / <code>ParentProcessGuid</code> when the events have them (Sysmon, ECS <code>entity_id</code>). Otherwise it uses the parent PID: the most recent process with that PID that started before the child, on the same host and with the same image name as the recorded parent. That copes with PID reuse.</li>
+    <li><strong>Missing parents</strong> show as grey "ghost" roots, named from the child's <code>ParentImage</code> / <code>ParentProcessName</code> when the event has it.</li>
+    <li><strong>Lineage checks:</strong> Office or browsers starting shells, script hosts starting PowerShell, web server workers starting shells (web shells), shells under <code>services.exe</code>, <code>WmiPrvSE.exe</code> or <code>wsmprovhost.exe</code> (PsExec, WMI and WinRM execution), and system processes with the wrong parent or folder.</li>
+    <li><strong>Command-line checks:</strong> encoded or hidden PowerShell and download cradles, LOLBin abuse (rundll32, regsvr32, mshta, certutil, bitsadmin), LSASS dumps, shadow copy and backup deletion, log clearing, scheduled tasks, Run keys, new services and accounts.</li>
+    <li><strong>Recon bursts:</strong> three or more different discovery tools (whoami, net, nltest, ipconfig, systeminfo, quser, tasklist…) from the same parent within 10 minutes.</li>
+  </ul>
+  <p>Everything runs in your browser; nothing is uploaded. The checks are patterns, not proof: admin scripts and installers can trip them. Look at the whole branch before deciding.</p>
+</section>

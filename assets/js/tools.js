@@ -120,6 +120,18 @@ export const TOOLS = [
     description: "Interactive runbooks for 19 alerts juniors see most, from phishing and ransomware to insider threat and leaked cloud keys: checklists, KQL/SPL queries, true vs false positive signs and when to escalate." },
   { slug: "sigma-converter", job: "Sigma YAML → KQL / SPL / Elastic", finds: ["log","report"], name: "Sigma Rule Converter", category: "response",
     description: "Convert a Sigma detection rule into Microsoft Defender XDR / Sentinel KQL, Splunk SPL and Elastic queries, with ATT&CK tags and warnings for anything that does not convert exactly." },
+  { slug: "beacon-detector", job: "Connection logs → regular C2 callbacks", finds: ["log","ip","url"], name: "C2 Beacon Detector", category: "decode", isNew: true,
+    description: "Find machine-regular callbacks in proxy, firewall, DNS or Zeek logs. Scores each source → destination pair on interval regularity, jitter and data size, and explains the score." },
+  { slug: "signin-log-analyzer", job: "Sign-in log → spray, brute force & MFA fatigue", finds: ["log","ip"], name: "Sign-in Log Analyzer", category: "triage", isNew: true,
+    description: "Paste or open an Entra ID, Windows 4624/4625, Linux auth.log or generic CSV sign-in log to find password spraying, brute force, MFA fatigue, impossible travel and legacy-auth abuse, with per-user and per-IP tables." },
+  { slug: "process-tree", job: "Process events → parent/child tree", finds: ["log","command"], name: "Process Tree Builder", category: "triage", isNew: true,
+    description: "Paste Sysmon 1, Security 4688, EDR JSON or CSV process events and get a parent→child process tree. Suspicious lineage such as Office spawning shells, web shells, PsExec/WMI execution, LSASS dumps and masquerading is flagged with ATT&CK IDs." },
+  { slug: "pcap-analyzer", job: "Packet capture → conversations, DNS, TLS & creds", finds: ["file","ip","url","token"], name: "PCAP Analyzer", category: "files", isNew: true,
+    description: "Open a .pcap or .pcapng in your browser and get conversations, top talkers, DNS, HTTP, TLS SNI with JA3, clear-text logins, beaconing and port-scan hints, plus the IOCs." },
+  { slug: "phishing-triage", job: "Reported email → scored phishing verdict", finds: ["email","url","file"], name: "Phishing Triage Report", category: "triage", featured: true, isNew: true,
+    description: "Drop a reported .eml or paste the raw source for one explainable verdict: SPF/DKIM/DMARC, look-alike senders, unwrapped links, risky attachments and pressure language, with a scored breakdown, IOCs, hunt queries and purge steps." },
+  { slug: "soc-training-lab", job: "Fictional alert → verdict practice", finds: ["email","log","command","report"], name: "SOC Alert Training Lab", category: "response", featured: true, isNew: true,
+    description: "Work 16 short, fictional alerts (phishing, identity, endpoint, network, cloud): read the evidence, choose a verdict and next steps, then get scored with explanations and a full debrief." },
 ];
 export const toolBySlug = (slug) => TOOLS.find((t) => t.slug === slug);
 export const categoryOf = (tool) => CATEGORIES.find((c) => c.id === tool.category);

@@ -50,7 +50,7 @@ const DRAWER = `<button class="side-tab" type="button" data-drawer-open aria-con
 function card(tool, root = "{{root}}") {
   const cat = categoryOf(tool);
   return `<a class="card c-${cat.color}" href="${root}tools/${tool.slug}/" data-finds="${tool.finds.join(" ")}">
-      <span class="card-band"><span class="card-icon">${icon(tool.slug)}</span><span class="case">${caseId(tool)}</span></span>
+      <span class="card-band"><span class="card-icon">${icon(tool.slug)}</span>${tool.isNew ? '<span class="new-tag">New</span>' : ""}<span class="case">${caseId(tool)}</span></span>
       <span class="card-body">
         <h3>${esc(tool.name)}</h3>
         <span class="job">${esc(tool.job)}</span>
@@ -114,6 +114,11 @@ page({
   <nav class="index" aria-label="Divisions">
     ${CATEGORIES.map((c) => `<a class="c-${c.color}" href="#cat-${c.id}"><span class="div-code">DIV ${division(c)}</span>${esc(c.name)}<span class="n">${TOOLS.filter((t) => t.category === c.id).length}</span></a>`).join("")}
   </nav>
+  <section class="section recent" id="recent" aria-labelledby="recent-h" hidden>
+    <div class="section-head"><h2 id="recent-h"><span class="tri" aria-hidden="true"></span>Recently opened</h2><p>Saved in this browser only. <button type="button" class="small ghost" id="recent-clear">Clear</button></p></div>
+    <div class="grid" id="recent-grid"></div>
+  </section>
+  <div class="start">
   <section class="paste" id="paste" aria-labelledby="paste-h">
     <h2 id="paste-h">Paste anything</h2>
     <p class="hint">An alert, email headers, a log line, a URL, a hash, a command… SOCkit recognises it and suggests the right tool.</p>
@@ -129,8 +134,9 @@ page({
       ${INTENTS.map((i) => `<button type="button" class="finder-chip" data-intent="${i.id}" aria-pressed="false">${esc(i.label)}</button>`).join("")}
     </div>
     <p class="finder-status hint" id="finder-status" aria-live="polite"></p>
-    <div class="grid" id="finder-results" hidden>${TOOLS.map((t) => card(t)).join("")}</div>
   </section>
+  </div>
+  <div class="grid" id="finder-results" hidden>${TOOLS.map((t) => card(t)).join("")}</div>
   <section class="section c-lemon" aria-labelledby="featured">
     <div class="section-head"><h2 id="featured"><span class="tri" aria-hidden="true"></span><span class="div-code">P1</span>Priority queue</h2><p>Open these first when a new alert lands.</p></div>
     <div class="grid">${featured.map((t) => card(t)).join("")}</div>
@@ -163,7 +169,7 @@ for (const tool of TOOLS) {
     <span class="stamp">Local only · nothing uploaded</span>
   </div>
   ${readFileSync(srcFile, "utf8")}
-  <section class="section" aria-labelledby="related-h">
+  <section class="section related" aria-labelledby="related-h">
     <div class="section-head"><h2 id="related-h"><span class="tri" aria-hidden="true"></span>Related files</h2></div>
     <div class="grid">${related.map((t) => card(t)).join("")}</div>
   </section>

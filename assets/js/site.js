@@ -309,6 +309,19 @@ function registerOffline() {
 }
 
 // Backspace goes back a page, like older browsers did, but never while typing or in an open dialog.
+// Remember the last few tools opened, newest first, for the home page's "Recently opened" row.
+function rememberTool() {
+  const slug = location.pathname.match(/\/tools\/([a-z0-9-]+)\/?$/)?.[1];
+  if (!slug) return;
+  try {
+    const list = JSON.parse(localStorage.getItem("sockit-recent") ?? "[]");
+    const next = [slug, ...(Array.isArray(list) ? list : []).filter((s) => s !== slug)].slice(0, 4);
+    localStorage.setItem("sockit-recent", JSON.stringify(next));
+  } catch {
+    /* storage blocked: nothing to remember */
+  }
+}
+
 function setupBackKey() {
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Backspace" || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
@@ -325,6 +338,7 @@ function setupBackKey() {
 setupSearch();
 setupDrawer();
 setupBackKey();
+rememberTool();
 setupTheme();
 const casePanel = setupCasePanel({ copyText, download: saveFile });
 setupPalette(casePanel);

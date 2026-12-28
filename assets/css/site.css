@@ -653,3 +653,104 @@ body { line-height: 1.6; }
 .case-panel, dialog.palette, .sendto-menu, .update-bar { border: 1px solid var(--border); box-shadow: var(--float-shadow); }
 details.sendto > summary { border-color: var(--border); }
 .attack-tag { border-color: var(--border); }
+
+/* ---- "New" tag on recently added tool cards (set isNew in tools.js) */
+.new-tag { margin-left: auto; margin-right: 8px; padding: 1px 8px; border-radius: 999px; background: var(--ink); color: var(--surface); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* ---- C2 beacon detector */
+.beacon-hist { display: flex; align-items: flex-end; gap: 2px; height: 64px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.beacon-hist span { flex: 1; min-height: 2px; background: var(--c, var(--accent)); border-radius: 2px 2px 0 0; }
+.beacon-hist span.gap { background: var(--muted); opacity: 0.5; }
+.beacon-hist-axis { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); }
+tr.beacon-more td { padding-top: 0; }
+tr.beacon-more details > summary { cursor: pointer; font-size: 0.82rem; color: var(--muted); }
+tr.beacon-more pre { max-height: 260px; overflow: auto; background: var(--surface-2); padding: 8px; border-radius: 6px; }
+
+/* ---- sign-in log analyzer */
+.signin-histo { display: grid; gap: 4px; }
+.signin-histo-row { display: grid; grid-template-columns: max-content 1fr max-content; gap: 10px; align-items: center; font-size: 0.8rem; }
+.signin-histo-row .meter { margin: 0; }
+.signin-histo-label, .signin-histo-count { color: var(--muted); }
+details.evidence { margin-top: 8px; }
+details.evidence > summary { cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+details.evidence .table-wrap { margin-top: 6px; }
+
+/* ---- home layout: five divisions in one row, paste + finder side by side, finder results below both */
+@media (min-width: 1000px) {
+  .index { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .index a { font-size: 0.9rem; }
+  .start { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; align-items: start; }
+  .start > .paste, .start > .finder { margin-top: 34px; }
+}
+.paste-input { min-height: 104px; }
+#finder-results:not([hidden]) { margin-top: 20px; }
+.recent .section-head p { display: flex; align-items: center; gap: 10px; }
+
+/* ---- process tree builder */
+.ptree, .ptree ul { list-style: none; margin: 0; padding-left: 0; }
+.ptree { overflow-x: auto; max-width: 100%; }
+.ptree .sendto-menu { max-width: calc(100vw - 32px); }
+.ptree ul { padding-left: 18px; margin-left: 8px; border-left: 1px dashed var(--border); }
+.ptree li { margin: 4px 0; }
+.pt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 2px 6px; border-radius: 6px; }
+.pt-name { font-weight: 700; }
+.pt-meta { color: var(--muted); font-size: 0.82rem; }
+.pt-flags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.pt-flagged > .pt-row { background: var(--surface-2); }
+.pt-flagged.pt-high > .pt-row { box-shadow: inset 3px 0 0 var(--high); }
+.pt-flagged.pt-medium > .pt-row { box-shadow: inset 3px 0 0 var(--medium); }
+.pt-flagged.pt-low > .pt-row { box-shadow: inset 3px 0 0 var(--low); }
+.pt-ghost > .pt-row .pt-name { font-style: italic; color: var(--muted); }
+.pt-cmd { margin: 2px 0 0 6px; font-size: 0.85rem; }
+.pt-cmd > summary { cursor: pointer; color: var(--muted); overflow-wrap: anywhere; }
+.pt-cmd pre { white-space: pre-wrap; word-break: break-all; margin: 6px 0; }
+.pt-why { margin: 4px 0; padding-left: 18px; font-size: 0.85rem; }
+
+/* ---- PCAP analyzer + drop zones */
+.pcap-stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.pcap-stat { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: var(--surface); display: flex; flex-direction: column; gap: 2px; }
+.pcap-stat-value { font: 700 1.1rem var(--mono); color: var(--ink); }
+.pcap-stat-label { font-size: 0.78rem; color: var(--muted); }
+#drop.dragging { outline: 2px dashed var(--c, var(--accent)); outline-offset: 4px; background: var(--c-tint, transparent); }
+
+/* ---- SOC alert training lab */
+.tl-h { margin: 0; }
+.tl-meta { margin: 4px 0 8px; }
+.tl-qhint { margin: 4px 0 8px; }
+.tl-q + .tl-q { margin-top: 12px; }
+.tl-q-right { border-color: var(--ok); }
+.tl-q-wrong { border-color: var(--high); }
+.tl-options { display: grid; gap: 6px; }
+.tl-opt { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-weight: 400; }
+.tl-opt input { margin-top: 3px; accent-color: var(--accent); flex: none; }
+.tl-opt:hover { background: var(--surface); }
+.tl-opt.is-correct { border-color: var(--ok); background: var(--ok-soft); }
+.tl-opt.is-wrong { border-color: var(--high); background: var(--high-soft); }
+.tl-mark { margin-left: auto; }
+.tl-status { margin: 10px 0 4px; }
+.tl-explain { margin: 0; }
+.tl-score-line { margin: 0; font-size: 1.25rem; }
+.tl-score-note { margin: 6px 0 0; }
+.tl-attack { margin-bottom: 12px; }
+.tl-evidence > summary .hint { font-weight: 400; }
+.tl-tools { margin: 0; padding-left: 18px; }
+
+/* ---- printing: tool pages print their results only; the case notebook prints a clean report */
+.print-report { display: none; }
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff !important; color: #111 !important; }
+  .site-header, .site-footer, .side-tab, .drawer, .drawer-backdrop, .toolbar, .update-bar, .palette, .sendto-menu, .pivots, .ioc-actions, .about-tool, .related, .case-fab, .case-panel, .theme-toggle { display: none !important; }
+  .panel, .card, .tool-head, .hero { box-shadow: none !important; }
+  details { break-inside: avoid; }
+  details > *:not(summary) { display: block; }
+  body.printing-case > *:not(.print-report) { display: none !important; }
+  body.printing-case .print-report { display: block; font: 11pt/1.45 system-ui, sans-serif; }
+  .print-report h1 { font-size: 20pt; margin: 0 0 4px; }
+  .print-report h2 { font-size: 13pt; margin: 18px 0 6px; border-bottom: 1px solid #999; }
+  .print-report table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  .print-report th, .print-report td { border: 1px solid #bbb; padding: 4px 6px; text-align: left; vertical-align: top; word-break: break-word; }
+  .print-report th { background: #eee; }
+  .print-report tr { break-inside: avoid; }
+  .pr-meta, .pr-foot { color: #555; font-size: 9pt; }
+}

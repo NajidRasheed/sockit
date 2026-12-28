@@ -1,0 +1,29 @@
+<div class="panel">
+  <label for="input">Sign-in log <span class="hint">Entra ID sign-in export (CSV or JSON), Windows Security 4624 / 4625 / 4771 / 4776 (XML or CSV), Linux auth.log / secure, or any CSV with time, user, IP and result columns. Up to 200,000 rows.</span></label>
+  <textarea id="input" spellcheck="false" rows="10" placeholder="Date (UTC),Username,IP address,Location,Status,Sign-in error code,Client app,User agent&#10;2026-12-20T09:01:00Z,j.doe@northwind-trading.example,203.0.113.45,&quot;Amsterdam, NL&quot;,Failure,50126,Authenticated SMTP,BAV2ROPC"></textarea>
+  <div class="toolbar">
+    <label for="file">Open a file</label>
+    <input type="file" id="file" accept=".csv,.tsv,.json,.ndjson,.jsonl,.xml,.log,.txt">
+  </div>
+  <div class="toolbar">
+    <button type="button" class="ghost" data-sample="entra">Spray &amp; MFA fatigue (Entra CSV)</button>
+    <button type="button" class="ghost" data-sample="windows">Brute force then RDP (Windows XML)</button>
+    <button type="button" class="ghost" data-sample="linux">SSH brute force (auth.log)</button>
+    <button type="button" class="ghost" id="clear">Clear</button>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>What this looks for</h2>
+  <ul>
+    <li><strong>Password spray</strong> (T1110.003): one IP, or a few IPs in the same /24, failing against five or more accounts within an hour with only a few tries each.</li>
+    <li><strong>Brute force</strong> (T1110.001): ten or more failures for one account within an hour, from any number of IPs. Raised to <em>brute force then success</em> when the account signs in within the next hour.</li>
+    <li><strong>Success after failures from the same IP</strong> (T1078), and Entra codes that are only returned once the password was right (for example 53003 or 50079) coming from an IP that was also failing.</li>
+    <li><strong>MFA fatigue</strong> (T1621): three or more denied, ignored or failed MFA prompts (500121, 50074, or an MFA result saying denied / did not respond) for one user within an hour, and whether a success followed. MFA prompts reported as fraud are flagged too.</li>
+    <li><strong>Impossible travel</strong> (T1078): successive successful sign-ins faster than 900 km/h when the log has coordinates; otherwise a change of country within an hour.</li>
+    <li><strong>Legacy authentication</strong> (IMAP, POP, SMTP, ActiveSync, "Other clients"…) and <strong>scripted user agents</strong> such as python-requests, curl, Go-http-client, axios and BAV2ROPC.</li>
+    <li><strong>Windows:</strong> 4625 sub-status 0xC000006A (wrong password), 0xC0000064 (no such user) and 0xC0000234 (locked out); successful logon type 10 (RDP) or 3 (network) from an outside IP.</li>
+    <li><strong>Linux:</strong> SSH invalid-user guessing and successful root logins.</li>
+  </ul>
+  <p>Times are read as UTC when the log does not say otherwise (Windows CSV exports use the exporting machine's local time). Location comes only from the log itself; there is no GeoIP lookup. Everything runs in your browser; the log is never uploaded.</p>
+</section>

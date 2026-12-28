@@ -116,10 +116,10 @@ export function scanText(text) {
   for (const w of words) {
     const wchars = [...w[0]];
     const scripts = new Set(wchars.map(scriptOf).filter((s) => s !== "Common"));
-    const start = [...String(text).slice(0, w.index)].length;
     const mixed = scripts.has("Latin") && (scripts.has("Cyrillic") || scripts.has("Greek"));
     const allConfusable = !scripts.has("Latin") && wchars.length > 1 && wchars.every((ch) => CONFUSABLES[ch] || scriptOf(ch) === "Common");
     if (!mixed && !allConfusable) continue;
+    const start = [...String(text).slice(0, w.index)].length;
     wchars.forEach((ch, k) => {
       const sc = scriptOf(ch);
       if ((sc === "Cyrillic" || sc === "Greek") && CONFUSABLES[ch]) {

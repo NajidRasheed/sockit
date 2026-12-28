@@ -1,0 +1,23 @@
+<div class="panel" id="drop">
+  <label for="file">Capture file <span class="hint">.pcap or .pcapng, up to about 200 MB. It is read by your browser only: nothing is uploaded.</span></label>
+  <input type="file" id="file" accept=".pcap,.pcapng,.cap,.pcap0,application/vnd.tcpdump.pcap">
+  <div class="toolbar">
+    <button type="button" class="ghost" id="sample">Load sample capture</button>
+    <button type="button" class="ghost" id="clear">Clear</button>
+  </div>
+  <p class="hint">You can also drop a capture file on this box. Big files take a few seconds and the page pauses while they are read.</p>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>What it pulls out</h2>
+  <ul>
+    <li><strong>Formats:</strong> classic pcap (either byte order, micro- or nanosecond timestamps) and pcapng (enhanced and simple packet blocks, per-interface timestamp resolution). Link types: Ethernet with 802.1Q VLAN tags, raw IP, Linux cooked capture (SLL and SLL2) and BSD loopback. IPv4 (fragments are counted, not reassembled), IPv6 with its common extension headers, TCP, UDP, ICMP and ICMPv6.</li>
+    <li><strong>Who talked to whom:</strong> conversations with packets and bytes each way, and top talkers marked private or public.</li>
+    <li><strong>DNS:</strong> every name asked for, its record types, answers (A, AAAA, CNAME and more) and response codes. Long random-looking labels, TXT query volume, NXDOMAIN bursts and DGA-looking names are flagged.</li>
+    <li><strong>HTTP:</strong> method, Host, URI, user-agent and status. Executable or script downloads (by extension, content type or an <code>MZ</code> header in the body) and tool user-agents such as curl, Python, PowerShell and CertUtil are flagged.</li>
+    <li><strong>TLS:</strong> the server name (SNI), offered version, ALPN and the JA3 fingerprint with its MD5 from each ClientHello. TLS straight to an internet IP with no SNI, and SNI on unusual ports, are flagged.</li>
+    <li><strong>Clear-text logins:</strong> FTP, HTTP Basic, POP3, IMAP and SMTP AUTH PLAIN/LOGIN. Passwords are masked until you click show. Telnet sessions are noted.</li>
+    <li><strong>Behaviour:</strong> beaconing (eight or more connection starts to the same destination at steady intervals) and port scans (one source sending SYNs to 20 or more ports or hosts and getting few answers).</li>
+  </ul>
+  <p>This is a first look to decide where to dig, not a replacement for Wireshark or Zeek. Only the first 2,000,000 packets are read. TCP streams are not reassembled, so a request split across segments may be missed, and encrypted traffic shows only its handshake. JA3 hashes are best compared against fingerprints from your own environment.</p>
+</section>

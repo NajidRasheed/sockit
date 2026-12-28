@@ -1,0 +1,33 @@
+<div class="panel">
+  <label for="input">Connection log <span class="hint">Zeek conn / http / dns.log, Squid access.log, CSV or JSON with time, source and destination, or plain log lines. Up to 200,000 lines.</span></label>
+  <textarea id="input" spellcheck="false" rows="10" placeholder="timestamp,src_ip,dst_host,dst_port,bytes_out&#10;2026-12-20T08:00:00Z,10.0.5.23,cdn-update.example,443,412"></textarea>
+  <div class="toolbar">
+    <label for="file" class="check">Or open a file</label>
+    <input type="file" id="file" accept=".log,.txt,.csv,.tsv,.json,.ndjson">
+  </div>
+  <div class="toolbar">
+    <label for="min-events" class="check">Minimum check-ins</label>
+    <input type="number" id="min-events" class="inline-input" min="3" max="1000" step="1" value="6">
+    <label for="min-span" class="check">Minimum span (minutes)</label>
+    <input type="number" id="min-span" class="inline-input" min="0" step="1" value="10">
+  </div>
+  <label for="allowlist" class="label-gap">Allowlist <span class="hint">(IPs, CIDR ranges or domains to ignore, one per line; a domain also covers its subdomains)</span></label>
+  <textarea id="allowlist" spellcheck="false" rows="2" placeholder="updates.vendor.example&#10;192.0.2.123"></textarea>
+  <div class="toolbar">
+    <button type="button" class="ghost" data-sample="proxy">Proxy CSV: 60 s beacon</button>
+    <button type="button" class="ghost" data-sample="zeek">Zeek conn.log: 5 min beacon</button>
+    <button type="button" class="ghost" data-sample="dns">DNS JSON: subdomain beacon</button>
+    <button type="button" class="ghost" id="clear">Clear</button>
+  </div>
+</div>
+<div id="results" class="stack" aria-live="polite"></div>
+<section class="about-tool">
+  <h2>How it works</h2>
+  <ul>
+    <li><strong>Group and time.</strong> Events are grouped by source, destination and port. Requests less than a second apart count as one check-in. For DNS, queries are grouped by the parent domain, so random subdomains of one domain land together.</li>
+    <li><strong>Score 0–100</strong> from five parts: how evenly intervals sit around the median (Bowley skew), how tight they are (median absolute deviation, which ignores the odd long gap), the share of intervals near the dominant one, how much of the time span regular check-ins cover, and how alike the request sizes are. Fewer than about 20 intervals lowers the score. The idea follows the RITA beacon analysis; the exact weights are SOCkit's own.</li>
+    <li><strong>Sleep and jitter.</strong> Malware often sleeps a fixed time plus a random jitter (for example 60 s ±20%). The tool estimates both, and notes intervals that are whole multiples of the sleep (missed check-ins while a laptop was asleep).</li>
+    <li><strong>Formats.</strong> Zeek TSV (with the <code>#fields</code> line), Squid native access.log, CSV/TSV with a header row, JSON arrays or NDJSON (Elastic ECS names such as <code>source.ip</code>, <code>destination.port</code>, <code>url.domain</code>, <code>dns.question.name</code> work), and plain lines where the first timestamp and the first two addresses are used.</li>
+  </ul>
+  <p><strong>Regular does not mean malicious.</strong> NTP, software update checks, antivirus and EDR heartbeats, telemetry and mail clients all call home on a timer. Review each hit, then add confirmed services to the allowlist. Real beacons may also use long sleeps (hours) or heavy jitter, so a low score is not proof of safety. Everything runs in your browser; nothing is uploaded.</p>
+</section>

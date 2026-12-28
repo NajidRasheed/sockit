@@ -1,0 +1,34 @@
+<nav class="panel" aria-labelledby="tl-pick-h">
+  <div class="toolbar top">
+    <h2 id="tl-pick-h" class="pb-pick-title">Pick an alert to work</h2>
+    <span class="spacer"></span>
+    <label for="tl-cat" class="hint">Category</label>
+    <select id="tl-cat" class="inline-select">
+      <option value="">All categories</option>
+    </select>
+    <label for="tl-diff" class="hint">Difficulty</label>
+    <select id="tl-diff" class="inline-select">
+      <option value="0">Any difficulty</option>
+      <option value="1">Easy</option>
+      <option value="2">Medium</option>
+      <option value="3">Hard</option>
+    </select>
+  </div>
+  <p class="hint" id="tl-progress"></p>
+  <ul class="pb-grid" id="tl-list"></ul>
+  <div class="toolbar">
+    <button type="button" class="small ghost" id="tl-reset">Reset progress</button>
+  </div>
+</nav>
+<div id="tl-view" class="pb-view"></div>
+<section class="about-tool">
+  <h2>How the lab works</h2>
+  <p>Each scenario is a short, fully fictional alert with the evidence an analyst would pull: email headers, sign-in logs, process trees, command lines, DNS and proxy logs, cloud audit events. Read the alert, open the evidence, answer the questions, then check your answers to see the explanations and a debrief of the whole investigation.</p>
+  <ul>
+    <li><strong>Verdicts are mixed.</strong> Most alerts are real attacks, but some are false positives (the suspected thing did not happen) or benign true positives (the rule fired correctly on authorised activity, such as an approved change). Telling these apart is most of the job.</li>
+    <li><strong>Scoring:</strong> single-choice questions are worth 2 points. Multi-select questions are worth 1 point per correct option, and each wrong pick takes a point away (never below zero), so guessing every box does not pay.</li>
+    <li><strong>Use the other tools.</strong> Evidence with an "Open in…" button goes straight into the matching SOCkit tool (for example the PowerShell decoder or the web log analyzer). Use your browser's Back button to return.</li>
+    <li><strong>Direct links:</strong> add <code>#scenario-id</code> to the address to open one scenario, handy for interview practice or sharing with a colleague.</li>
+  </ul>
+  <p>All names, domains, IP addresses and logs are invented; IPs come from the documentation ranges. Your completed scenarios and best scores are kept in this browser's local storage under <code>sockit-training</code> so you can see your progress next time. Nothing is uploaded, and "Reset progress" deletes it.</p>
+</section>
