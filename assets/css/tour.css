@@ -1,0 +1,106 @@
+/* Guided tour (coach marks) for assets/js/tour.js: a dim backdrop with a spotlight hole around the target,
+   a tooltip card with an arrow, a pulsing ring and an animated hand for "click" steps. The overlay itself
+   never takes pointer events (only the card does), so the page stays fully usable during the tour.
+   JS sets only positions/sizes through CSSOM; everything visual lives here. Light + dark themes. */
+
+.tour {
+  --tour-dim: rgb(12 17 32 / 56%);
+  --tour-ring: var(--lemon);
+  --tour-ease: cubic-bezier(0.22, 0.8, 0.26, 1);
+  position: fixed; inset: 0; z-index: 1000; pointer-events: none;
+  opacity: 0; transition: opacity 0.2s ease;
+}
+:root[data-theme="dark"] .tour { --tour-dim: rgb(0 0 0 / 60%); }
+.tour.is-in { opacity: 1; }
+.tour.is-out { opacity: 0; }
+
+/* spotlight: the huge shadow is the backdrop, the box itself is the hole */
+.tour-spot {
+  position: fixed; left: 50%; top: 50%; width: 0; height: 0; border-radius: 10px;
+  box-shadow: 0 0 0 9999px var(--tour-dim), 0 0 0 2px var(--tour-ring) inset;
+  transition: left 0.35s var(--tour-ease), top 0.35s var(--tour-ease), width 0.35s var(--tour-ease), height 0.35s var(--tour-ease), border-radius 0.35s;
+}
+.tour.is-center .tour-spot { box-shadow: 0 0 0 9999px var(--tour-dim); border-radius: 50%; }
+.tour-spot.is-pulse::after {
+  content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 3px solid var(--tour-ring);
+  animation: tour-pulse 1.4s ease-out infinite;
+}
+@keyframes tour-pulse { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.12); } }
+
+/* card */
+.tour-card {
+  position: fixed; left: 50%; top: 50%; width: min(360px, calc(100vw - 16px)); padding: 16px 18px 14px;
+  pointer-events: auto; background: var(--surface); color: var(--text); font: 14px/1.5 var(--sans);
+  border: 2px solid var(--ink); border-radius: var(--card-r, 12px); box-shadow: 5px 5px 0 var(--ink), 0 18px 40px rgb(0 0 0 / 22%);
+  transform: scale(0.96); transition: left 0.35s var(--tour-ease), top 0.35s var(--tour-ease), transform 0.2s var(--tour-ease);
+}
+:root[data-theme="dark"] .tour-card { border-color: var(--border); box-shadow: 0 0 0 1px rgb(255 255 255 / 4%), 0 18px 44px rgb(0 0 0 / 55%); }
+.tour.is-in .tour-card { transform: scale(1); }
+.tour.is-out .tour-card { transform: scale(0.96); }
+.tour-card:focus, .tour-card:focus-visible { outline: none; } /* the card has a strong border already */
+
+.tour-count { margin: 0 0 4px; font: 700 0.7rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.tour-title { margin: 0 0 6px; font-size: 1.05rem; color: var(--ink); }
+.tour-body { color: var(--text); }
+.tour-body > :last-child { margin-bottom: 0; }
+.tour-body code, .tour-body kbd { padding: 1px 5px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); }
+.tour-hint {
+  display: inline-flex; align-items: center; gap: 7px; margin: 10px 0 0; padding: 4px 10px; border-radius: 999px;
+  background: var(--lemon-soft, #fff1bd); color: var(--lemon-ink, #6b5200); font: 700 0.76rem/1.3 var(--sans);
+}
+.tour-hint[hidden] { display: none; }
+.tour-hint::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: tour-blink 1.2s ease-in-out infinite; }
+@keyframes tour-blink { 50% { opacity: 0.25; } }
+
+.tour-progress { height: 4px; margin: 14px 0 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.tour-bar { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--sky), var(--ok)); transition: width 0.35s var(--tour-ease); }
+.tour-actions { display: flex; align-items: center; gap: 8px; }
+.tour-spacer { flex: 1; }
+.tour-actions button[hidden] { display: none; }
+.tour-skip { font-size: 0.8rem; color: var(--muted); }
+
+/* content cross-fade between steps */
+.tour-swap { animation: tour-swap 0.28s var(--tour-ease); }
+@keyframes tour-swap { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* arrow: a rotated square on the edge facing the target; JS sets its left (top/bottom) or top (left/right) */
+.tour-arrow { position: absolute; width: 14px; height: 14px; background: var(--surface); border: 2px solid var(--ink); transform: translate(-50%, -50%) rotate(45deg); }
+:root[data-theme="dark"] .tour-arrow { border-color: var(--border); }
+.tour-card[data-place="bottom"] .tour-arrow { top: 0; border-right: 0; border-bottom: 0; }
+.tour-card[data-place="top"] .tour-arrow { top: 100%; border-left: 0; border-top: 0; }
+.tour-card[data-place="right"] .tour-arrow { left: 0; border-top: 0; border-right: 0; }
+.tour-card[data-place="left"] .tour-arrow { left: 100%; border-bottom: 0; border-left: 0; }
+.tour-card[data-place="center"] .tour-arrow, .tour-card[data-place="dock"] .tour-arrow, .tour-card:not([data-place]) .tour-arrow { display: none; }
+.tour-card[data-place="center"], .tour-card:not([data-place]) { transform-origin: center; }
+
+/* hand pointer for "click" steps: glides (transition) to the target centre, then taps (keyframes) */
+.tour-hand {
+  position: fixed; left: 50%; top: 50%; width: 34px; height: 34px; margin: -4px 0 0 -13px; opacity: 0;
+  transition: left 0.7s var(--tour-ease), top 0.7s var(--tour-ease), opacity 0.25s;
+}
+.tour-hand.is-on { opacity: 1; }
+.tour-hand.no-anim { transition: none; }
+.tour-hand-i { position: relative; width: 100%; height: 100%; transform-origin: 40% 10%; }
+.tour-hand.is-on .tour-hand-i { animation: tour-tap 1.3s ease-in-out 0.7s infinite; }
+.tour-hand svg { width: 100%; height: 100%; display: block; fill: #fff; stroke: #1d2b4f; stroke-width: 1.6; stroke-linejoin: round; filter: drop-shadow(2px 3px 2px rgb(0 0 0 / 35%)); }
+.tour-hand-i::after { /* the tap ripple at the fingertip */
+  content: ""; position: absolute; left: 12px; top: 3px; width: 2px; height: 2px; border-radius: 50%;
+  box-shadow: 0 0 0 0 var(--tour-ring); opacity: 0;
+}
+.tour-hand.is-on .tour-hand-i::after { animation: tour-ripple 1.3s ease-out 0.7s infinite; }
+@keyframes tour-tap { 0%, 100% { transform: none; } 30% { transform: translate(1px, 3px) scale(0.9); } 45% { transform: none; } }
+@keyframes tour-ripple { 0%, 25% { opacity: 0; box-shadow: 0 0 0 0 var(--tour-ring); } 32% { opacity: 1; } 70%, 100% { opacity: 0; box-shadow: 0 0 0 16px var(--tour-ring); } }
+
+/* narrow screens: dock the card to the bottom edge */
+.tour-card.is-docked {
+  left: 8px !important; right: 8px; top: auto !important; bottom: 8px; width: auto; max-height: 55vh; overflow-y: auto;
+  transform: translateY(12px);
+}
+.tour.is-in .tour-card.is-docked { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tour, .tour-spot, .tour-card, .tour-bar, .tour-hand { transition: none !important; }
+  .tour-swap, .tour-spot.is-pulse::after, .tour-hint::before, .tour-hand.is-on .tour-hand-i, .tour-hand.is-on .tour-hand-i::after { animation: none !important; }
+  .tour-card, .tour.is-in .tour-card { transform: none; }
+  .tour-spot.is-pulse::after { opacity: 1; }
+}

@@ -1,41 +1,70 @@
-<section class="panel" id="ss-pick" aria-labelledby="ss-pick-h">
-  <h2 id="ss-pick-h" class="pb-pick-title">Pick a shift</h2>
-  <p class="hint">Alerts drop into your queue on a simulated clock (1 real second = 15 seconds of shift time). Work each one before its SLA runs out: read the evidence, classify it, pick the action, set the severity and write the ticket note.</p>
-  <ul class="ss-shifts" id="ss-shifts"></ul>
-  <label class="check"><input type="checkbox" id="ss-coach"> Coach mode: show the answer and explanation after each ticket</label>
+<section class="ss-pick" id="ss-pick" aria-labelledby="ss-pick-h">
+  <div class="ss-pick-head">
+    <div>
+      <h2 id="ss-pick-h">Choose a level</h2>
+      <p class="hint">Start with the tutorial. Each level takes a training aid away: multiple choice becomes the full ticket, hints start to cost points, highlights and suggested searches disappear, and the SLAs tighten. Score <span id="ss-unlock-at">60</span>% on a level to unlock the next one.</p>
+    </div>
+    <div class="ss-progress" aria-live="polite"><span><b id="ss-passed">0</b> of <span id="ss-total">7</span> levels passed</span><span class="ss-progress-bar"><span id="ss-progress-fill"></span></span></div>
+  </div>
+  <div class="ss-tiers" id="ss-levels"></div>
 </section>
 
 <section class="ss-run" id="ss-run" hidden aria-label="Shift in progress">
-  <div class="panel ss-bar">
-    <span class="ss-clock" aria-label="Shift clock"><span class="led" aria-hidden="true"></span><b id="ss-clock">00:00</b></span>
+  <div class="ss-bar">
+    <span class="ss-lvl" id="ss-lvl"></span>
+    <span class="ss-clock" aria-label="Shift clock"><span class="led" aria-hidden="true"></span><b id="ss-clock">T+00:00</b></span>
     <span class="ss-stat"><b id="ss-open">0</b> in queue</span>
     <span class="ss-stat"><b id="ss-done">0</b> closed</span>
     <span class="ss-stat"><b id="ss-left">0</b> still to arrive</span>
+    <span class="ss-stat" id="ss-hints-wrap"><b id="ss-hints">0</b> hints used</span>
     <span class="spacer"></span>
+    <button type="button" class="small ghost" id="ss-tour" hidden>Replay walkthrough</button>
     <button type="button" class="small ghost" id="ss-pause">Pause</button>
     <button type="button" class="small" id="ss-end">End shift</button>
   </div>
-  <div class="ss-grid">
-    <section class="panel ss-queue-panel" aria-labelledby="ss-queue-h">
-      <h2 id="ss-queue-h" class="ss-h">Alert queue</h2>
+  <div class="ss-console">
+    <aside class="ss-pane ss-queue-pane" aria-labelledby="ss-queue-h">
+      <h2 id="ss-queue-h" class="ss-pane-h">Alert queue</h2>
       <ol class="ss-queue" id="ss-queue"></ol>
       <p class="hint" id="ss-queue-empty">Waiting for the first alert…</p>
+    </aside>
+    <section class="ss-pane ss-center" aria-label="Investigation">
+      <div class="ss-tabs" role="tablist" aria-label="Investigation views">
+        <button type="button" role="tab" id="ss-tab-overview" aria-controls="ss-overview" aria-selected="true">Overview</button>
+        <button type="button" role="tab" id="ss-tab-search" aria-controls="ss-search" aria-selected="false">Log search</button>
+      </div>
+      <div class="ss-tabpanel" id="ss-overview" role="tabpanel" aria-labelledby="ss-tab-overview"></div>
+      <div class="ss-tabpanel" id="ss-search" role="tabpanel" aria-labelledby="ss-tab-search" hidden>
+        <form class="ss-q-form" id="ss-q-form" role="search">
+          <label class="visually-hidden" for="ss-q">Search query</label>
+          <span class="ss-q-prompt" aria-hidden="true">&gt;</span>
+          <input id="ss-q" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="index=wineventlog EventCode=4625 | stats count by user">
+          <button type="submit" id="ss-q-run">Search</button>
+          <button type="button" class="ghost" id="ss-q-help-btn" aria-expanded="false" aria-controls="ss-q-help">Syntax</button>
+        </form>
+        <div class="ss-q-help" id="ss-q-help" hidden></div>
+        <div class="ss-suggest" id="ss-suggest"></div>
+        <div class="ss-search-body">
+          <aside class="ss-fields" id="ss-fields" aria-label="Fields"></aside>
+          <div class="ss-results" id="ss-results" aria-live="polite"></div>
+        </div>
+      </div>
     </section>
-    <section class="panel ss-work" id="ss-work" aria-live="polite"></section>
+    <aside class="ss-pane ss-side" id="ss-side" aria-label="Hints and ticket"></aside>
   </div>
 </section>
 
-<section class="panel" id="ss-report" hidden aria-labelledby="ss-report-h"></section>
+<section class="panel ss-report" id="ss-report" hidden aria-labelledby="ss-report-h"></section>
 
 <section class="about-tool">
   <h2>How the simulator works</h2>
-  <p>This is a practice shift for a level 1 SOC analyst role. Unlike the <a href="../soc-training-lab/">Training Lab</a>, which asks questions about one alert at a time, here alerts keep arriving while you work, each with an SLA, and you decide what to pick up first.</p>
+  <p>This is practice for a level 1 SOC analyst role. Alerts arrive in a queue while you work. You investigate each one with the alert details, enrichment and a log search, then make the call. Unlike the <a href="../soc-training-lab/">Training Lab</a>, which asks about one alert at a time, here you also choose what to pick up first.</p>
   <ul>
-    <li><strong>Each ticket is scored out of 100:</strong> disposition 40 (true positive, benign true positive or false positive), action 25 (close, escalate, or escalate and request containment), severity 15 (one level off earns half), ticket note 10 and SLA 10.</li>
-    <li><strong>The note counts.</strong> L2 needs the key indicators: the account, host, IP or domain and what happened. The note score checks that they are mentioned.</li>
+    <li><strong>Levels:</strong> a guided tutorial, two easy levels (pick one of four calls, free hints, highlighted indicators, suggested searches), two intermediate levels (the full ticket: disposition, action, severity and a note; hints cost 5 points) and two hard levels (no hints, no coach, no evidence cards, tighter SLAs).</li>
+    <li><strong>Log search</strong> takes a subset of SPL: <code>index=proxy user=s.duarte</code>, <code>"failed password"</code>, <code>EventCode=4625 | stats count by user, src_ip | sort -count</code>, <code>top</code>, <code>timechart span=1m count</code>, <code>dedup</code>, <code>where</code> and more. Click a field value to filter on it.</li>
+    <li><strong>Each ticket is scored out of 100:</strong> disposition 40 (true positive, benign true positive or false positive), action 25 (close, escalate, or escalate and request containment), severity 15, ticket note 10 and SLA 10. Parts a level doesn't ask for are left out and the rest scaled up.</li>
     <li><strong>The worst mistake is closing a real attack.</strong> The review flags missed incidents, SLA breaches and over-escalations separately.</li>
-    <li><strong>SLAs</strong> follow the severity the rule raised: critical 15 minutes, high 30, medium 60, low 120 (shift time). Pause whenever you need to.</li>
-    <li><strong>Use the other tools.</strong> Evidence with an "Open in…" button goes to the matching SOCkit tool. The shift pauses and is restored when you come back.</li>
+    <li><strong>SLAs</strong> follow the severity the rule raised (critical 15 minutes, high 30, medium 60, low 120 of shift time; 1 real second = 15 seconds), scaled by the level.</li>
   </ul>
-  <p>All people, hosts, domains and IP addresses are invented; IPs come from the documentation ranges. Your best score per shift is kept in this browser under <code>sockit-shiftsim</code>, and a shift in progress under <code>sockit-shiftsim-run</code> in session storage. Nothing is uploaded.</p>
+  <p>All people, hosts, domains and IP addresses are invented; IPs come from the documentation ranges. Your best score per level is kept in this browser under <code>sockit-shiftsim</code>, and a shift in progress under <code>sockit-shiftsim-run</code> in session storage. Nothing is uploaded.</p>
 </section>

@@ -132,7 +132,7 @@ export const TOOLS = [
     description: "Drop a reported .eml or paste the raw source for one explainable verdict: SPF/DKIM/DMARC, look-alike senders, unwrapped links, risky attachments and pressure language, with a scored breakdown, IOCs, hunt queries and purge steps." },
   { slug: "soc-training-lab", job: "Fictional alert → verdict practice", finds: ["email","log","command","report"], name: "SOC Alert Training Lab", category: "response", featured: true, isNew: true,
     description: "Work 16 short, fictional alerts (phishing, identity, endpoint, network, cloud): read the evidence, choose a verdict and next steps, then get scored with explanations and a full debrief." },
-  { slug: "soc-shift-simulator", job: "Live alert queue → shift review", finds: ["log","email","command","report"], name: "SOC L1 Shift Simulator", category: "response", featured: true, isNew: true,
+  { slug: "soc-shift-simulator", job: "Live alert queue → shift review", finds: ["log","email","command","report"], name: "SOC L1 Shift Simulator", category: "response", featured: true, isNew: true, wide: true,
     description: "Run a simulated L1 shift: fictional alerts arrive on a clock with SLAs. Investigate the evidence, classify, close or escalate, write ticket notes, then get a scored review and a shift handover." },
 ];
 export const toolBySlug = (slug) => TOOLS.find((t) => t.slug === slug);

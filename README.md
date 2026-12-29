@@ -11,7 +11,7 @@ so the emails, logs and payloads you paste **never leave your machine**.
 
 [![Build and deploy](https://github.com/NajidRasheed/sockit/actions/workflows/deploy.yml/badge.svg)](https://github.com/NajidRasheed/sockit/actions/workflows/deploy.yml)
 ![Tools](https://img.shields.io/badge/tools-54-ff7a59)
-![Tests](https://img.shields.io/badge/tests-343%20passing-2fd3a0)
+![Tests](https://img.shields.io/badge/tests-376%20passing-2fd3a0)
 ![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-4b9bff)
 ![Uploads](https://img.shields.io/badge/uploads-0%20(CSP--enforced)-9b7bff)
 ![Offline](https://img.shields.io/badge/works-offline%20(PWA)-1d2b4f)
@@ -48,11 +48,11 @@ SOCkit puts those jobs in one place that **can't** see your data, and joins them
 - 🧭 **A workspace, not a list.** A top bar of icon tabs (with a live case-notebook count) and a three-column desk: your shift stats and a daily checklist on the left, the paste box and tool feed in the centre, and new tools, suggestions and shortcuts on the right. Every tool page opens with a header card and a side rail of related tools.
 - ⌨️ **Keyboard first.** `Ctrl K` jumps to any tool, `/` searches, `C` opens the case, `Backspace` goes back.
 - 🎯 **Built for triage, not general dev work.** LOLBins, Safe Links, DMARC, AADSTS sign-in errors, 4625 codes, LSASS access masks, YARA, ATT&CK: the things that actually show up in an analyst's queue.
-- 🕹️ **Practise a real L1 shift.** The shift simulator drops fictional alerts into a queue on a clock with SLAs. You investigate the evidence, decide true or false positive, close or escalate, write the ticket note, then get a scored review and a shift handover.
+- 🕹️ **Practise a real L1 shift.** The full-screen shift simulator has seven levels, from an animated tutorial through easy, intermediate and hard. Fictional alerts drop into a queue on a clock with SLAs, and you investigate each one in a SIEM-style log search (an SPL subset with `stats`, `top`, `timechart`, field sidebar and timeline) before you make the call. Easy levels give four options, free hints and highlighted indicators. Harder levels take those aids away: you fill the full ticket, hints cost points and then disappear, the evidence cards go, and SLAs tighten. Each shift ends with a scored review and a shift handover.
 - 🔎 **One click from indicator to reputation.** IPs, domains, URLs, hashes and CVEs get VirusTotal, AbuseIPDB, urlscan, MalwareBazaar and NVD links. They're plain links, so an indicator only leaves your machine when you click one.
 - 📨 **Built for the phishing queue.** Open a reported `.eml`, hash its attachments, expose lying links in the HTML, then turn the IOCs into Sentinel, Splunk and Elastic hunt queries.
 - 🧭 **Find the tool by what's on your desk.** Pick *an email*, *a file*, *a command*… and SOCkit shows only the tools for it.
-- 🧪 **Tested against reference implementations.** 343 unit tests. The CVSS scores match FIRST's published examples, and the certificate parser is checked field by field against Node's own X.509 parser.
+- 🧪 **Tested against reference implementations.** 376 unit tests. The CVSS scores match FIRST's published examples, and the certificate parser is checked field by field against Node's own X.509 parser.
 - 🪶 **Zero install, zero accounts, zero runtime dependencies.** Static files, plain JavaScript, light and dark themes.
 
 ## Screenshots
@@ -189,7 +189,7 @@ You need Node.js 18+, and only for building and testing. The site itself has no 
 ```bash
 git clone https://github.com/NajidRasheed/sockit.git
 cd sockit
-npm test                          # 244 unit tests for every tool's logic
+npm test                          # 376 unit tests for every tool's logic
 node build.mjs                    # writes the site to dist/
 python -m http.server -d dist     # open http://localhost:8000
 ```

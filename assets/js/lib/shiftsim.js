@@ -353,33 +353,75 @@ export const ALERTS = [
   },
 ];
 
-/** Preset shifts: which alerts arrive and when (minutes after the shift starts). */
-export const SHIFTS = [
-  {
-    id: "onboarding",
-    name: "Onboarding shift",
-    level: "Easy",
-    blurb: "Five alerts, spread out. Learn the queue, the SLA timers and the ticket form.",
-    queue: [["eicar-test", 0], ["phish-payroll", 3], ["scanner-approved", 10], ["travel-vpn", 18], ["macro-ps", 26]],
-  },
-  {
-    id: "day",
-    name: "Day shift",
-    level: "Medium",
-    blurb: "Eight alerts with a mix of real attacks, approved changes and noisy rules.",
-    queue: [["travel-vpn", 0], ["phish-payroll", 2], ["da-change", 6], ["scanner-approved", 9], ["beacon-cdn", 14], ["rare-updater", 18], ["exfil-leaver", 24], ["dns-vendor", 30]],
-  },
-  {
-    id: "night",
-    name: "Bad night",
-    level: "Hard",
-    blurb: "Twelve alerts, several at once, three of them critical. Prioritise or breach SLAs.",
-    queue: [["rare-updater", 0], ["brute-svc", 1], ["mfa-fatigue", 3], ["dns-vendor", 4], ["spray-imap", 7], ["eicar-test", 9], ["webshell-iis", 11], ["beacon-cdn", 13], ["da-change", 16], ["macro-ps", 18], ["exfil-leaver", 22], ["travel-vpn", 25]],
-  },
+/**
+ * The campaign: a tutorial, then easy, intermediate and hard levels. Each level lists which alerts arrive and
+ * when (minutes after the shift starts), and its `rules` say which training aids are on. Climbing the levels
+ * takes the aids away one by one: multiple choice becomes the full ticket form, hints start to cost points and
+ * then disappear, highlights and suggested searches go, the coach goes quiet, the evidence cards vanish (you
+ * find it with the log search) and the SLAs tighten.
+ */
+export const TIERS = {
+  tutorial: { label: "Tutorial", blurb: "A guided walkthrough of one alert." },
+  easy: { label: "Easy", blurb: "Multiple choice, free hints and highlights." },
+  intermediate: { label: "Intermediate", blurb: "The full ticket form; hints cost points." },
+  hard: { label: "Hard", blurb: "No hints, no coach, evidence only through the log search." },
+};
+
+const AIDS = {
+  choice: { mode: "choice", severity: false, note: false, hints: "free", highlight: true, queries: true, coach: true, evidence: true, sla: false, slaFactor: 1, pause: true },
+  ticket: { mode: "ticket", severity: true, note: true, hints: "paid", highlight: false, queries: true, coach: true, evidence: true, sla: true, slaFactor: 1, pause: true },
+  raw: { mode: "ticket", severity: true, note: true, hints: "off", highlight: false, queries: false, coach: false, evidence: false, sla: true, slaFactor: 1, pause: true },
+};
+
+/** Points taken off a ticket for each hint revealed when hints are "paid". */
+export const HINT_COST = 5;
+
+/** Best score needed on a level to unlock the next one. */
+export const UNLOCK_AT = 60;
+
+export const LEVELS = [
+  { id: "tutorial", tier: "tutorial", name: "Your first alert", blurb: "A guided tour of the queue, the log search, hints and the ticket, with one phishing report.", tutorial: true,
+    queue: [["phish-payroll", 0]], rules: { ...AIDS.choice } },
+  { id: "easy-1", tier: "easy", name: "First day", blurb: "Three alerts, no clock pressure. Pick the right call from four options.",
+    queue: [["eicar-test", 0], ["travel-vpn", 2], ["macro-ps", 5]], rules: { ...AIDS.choice } },
+  { id: "easy-2", tier: "easy", name: "Morning queue", blurb: "Four alerts and the SLA timers switch on, at double the normal time.",
+    queue: [["scanner-approved", 0], ["brute-svc", 2], ["rare-updater", 6], ["dns-vendor", 10]], rules: { ...AIDS.choice, sla: true, slaFactor: 2 } },
+  { id: "int-1", tier: "intermediate", name: "Day shift", blurb: "Six alerts with the full ticket: disposition, action, severity and a note. Hints cost 5 points.",
+    queue: [["travel-vpn", 0], ["da-change", 3], ["beacon-cdn", 7], ["rare-updater", 10], ["mfa-fatigue", 14], ["eicar-test", 18]], rules: { ...AIDS.ticket, slaFactor: 1.5 } },
+  { id: "int-2", tier: "intermediate", name: "Busy afternoon", blurb: "Eight alerts at real SLAs. No suggested searches: write your own queries.",
+    queue: [["phish-payroll", 0], ["da-change", 2], ["scanner-approved", 5], ["beacon-cdn", 8], ["exfil-leaver", 12], ["dns-vendor", 15], ["webshell-iis", 19], ["rare-updater", 23]], rules: { ...AIDS.ticket, queries: false } },
+  { id: "hard-1", tier: "hard", name: "Night shift", blurb: "Ten alerts. No hints or coach, and no evidence cards: everything comes from the log search.",
+    queue: [["dns-vendor", 0], ["brute-svc", 1], ["exfil-leaver", 4], ["scanner-approved", 6], ["spray-imap", 9], ["rare-updater", 12], ["macro-ps", 14], ["mfa-fatigue", 17], ["travel-vpn", 21], ["da-change", 24]], rules: { ...AIDS.raw } },
+  { id: "hard-2", tier: "hard", name: "Bad night", blurb: "Twelve alerts in bursts, SLAs cut by a quarter and no pause button. Prioritise or breach.",
+    queue: [["rare-updater", 0], ["brute-svc", 1], ["mfa-fatigue", 3], ["dns-vendor", 4], ["spray-imap", 7], ["eicar-test", 9], ["webshell-iis", 11], ["beacon-cdn", 13], ["da-change", 16], ["macro-ps", 18], ["exfil-leaver", 22], ["travel-vpn", 25]], rules: { ...AIDS.raw, slaFactor: 0.75, pause: false } },
 ];
 
+/** The training aids a level gives, as short labels for the level card (on = still helping you). */
+export function aidList(rules) {
+  return [
+    ["Multiple choice", rules.mode === "choice"],
+    [rules.hints === "paid" ? `Hints (−${HINT_COST} each)` : "Free hints", rules.hints !== "off"],
+    ["Highlighted indicators", rules.highlight],
+    ["Suggested searches", rules.queries],
+    ["Evidence cards", rules.evidence],
+    ["Coach after each ticket", rules.coach],
+    [rules.sla ? (rules.slaFactor === 1 ? "Normal SLAs" : rules.slaFactor > 1 ? `SLAs ×${rules.slaFactor}` : `SLAs cut to ×${rules.slaFactor}`) : "No SLA timers", !rules.sla || rules.slaFactor > 1],
+    ["Pause", rules.pause],
+  ];
+}
+
 export const alertById = (id) => ALERTS.find((a) => a.id === id);
-export const shiftById = (id) => SHIFTS.find((s) => s.id === id);
+export const levelById = (id) => LEVELS.find((l) => l.id === id);
+
+/** SLA in minutes for an alert under a level's rules (Infinity when the level has no SLA timers). */
+export const slaMinutes = (alert, rules = AIDS.ticket) => (rules.sla ? SLA_MIN[alert.severity] * rules.slaFactor : Infinity);
+
+/** A level is open if it is one of the first two or the previous level's best score reached UNLOCK_AT. */
+export function isUnlocked(progress, levelId) {
+  const i = LEVELS.findIndex((l) => l.id === levelId);
+  if (i < 0) return false;
+  return i <= 1 || (progress.best[LEVELS[i - 1].id] ?? -1) >= UNLOCK_AT;
+}
 
 /** Score one note: the share of indicator groups it mentions (0..1). Notes under 20 characters score 0. */
 export function noteCoverage(alert, note) {
@@ -389,31 +431,44 @@ export function noteCoverage(alert, note) {
   return { ratio: (alert.note.length - missing.length) / alert.note.length, missing };
 }
 
+/** Full marks for each part of a ticket. Parts a level does not ask for are left out and the rest scaled to 100. */
+export const PART_MAX = { disposition: 40, action: 25, severity: 15, note: 10, sla: 10 };
+
 /**
- * Score one ticket out of 100: disposition 40, action 25, severity 15, note 10, SLA 10.
- * ticket = { disposition, action, severity, note }; minutes = time from arrival to submit (simulated).
+ * Score one ticket out of 100.
+ * ticket = { disposition, action, severity, note, hints }; minutes = time from arrival to submit (simulated).
  * A ticket of null means the alert was left in the queue at the end of the shift.
+ * rules (from the level) decide which parts count; the default is the full ticket at normal SLAs.
  */
-export function scoreTicket(alert, ticket, minutes) {
+export function scoreTicket(alert, ticket, minutes, rules = AIDS.ticket) {
   const key = alert.answer;
+  const counted = Object.keys(PART_MAX).filter((p) => (p === "severity" ? rules.severity : p === "note" ? rules.note : p === "sla" ? rules.sla : true));
+  const zero = Object.fromEntries(counted.map((p) => [p, 0]));
   if (!ticket) {
-    return { total: 0, parts: { disposition: 0, action: 0, severity: 0, note: 0, sla: 0 }, flags: [key.disposition === "tp" ? "missed-incident" : "unworked"], missing: [] };
+    return { total: 0, parts: zero, max: Object.fromEntries(counted.map((p) => [p, PART_MAX[p]])), flags: [key.disposition === "tp" ? "missed-incident" : "unworked"], missing: [], penalty: 0 };
   }
   const flags = [];
-  const disposition = ticket.disposition === key.disposition ? 40 : 0;
+  const got = {};
+  got.disposition = ticket.disposition === key.disposition ? 40 : 0;
   if (key.disposition === "tp" && ticket.disposition !== "tp") flags.push("missed-incident");
   if (key.disposition !== "tp" && ticket.disposition === "tp") flags.push("over-escalation");
   const escalating = (a) => a === "escalate" || a === "contain";
-  const action = ticket.action === key.action ? 25 : escalating(ticket.action) && escalating(key.action) ? 12 : 0;
+  got.action = ticket.action === key.action ? 25 : escalating(ticket.action) && escalating(key.action) ? 12 : 0;
   if (key.action === "contain" && ticket.action !== "contain") flags.push("no-containment");
   const gap = Math.abs(SEVERITIES.indexOf(ticket.severity) - SEVERITIES.indexOf(key.severity));
-  const severity = gap === 0 ? 15 : gap === 1 ? 7 : 0;
+  got.severity = gap === 0 ? 15 : gap === 1 ? 7 : 0;
   const cov = noteCoverage(alert, ticket.note);
-  const note = Math.round(10 * cov.ratio);
-  const withinSla = Number.isFinite(minutes) && minutes <= SLA_MIN[alert.severity];
-  if (!withinSla) flags.push("sla-breach");
-  const sla = withinSla ? 10 : 0;
-  return { total: disposition + action + severity + note + sla, parts: { disposition, action, severity, note, sla }, flags, missing: cov.missing };
+  got.note = Math.round(10 * cov.ratio);
+  const withinSla = Number.isFinite(minutes) && minutes <= slaMinutes(alert, rules);
+  if (rules.sla && !withinSla) flags.push("sla-breach");
+  got.sla = withinSla ? 10 : 0;
+  const parts = Object.fromEntries(counted.map((p) => [p, got[p]]));
+  const max = Object.fromEntries(counted.map((p) => [p, PART_MAX[p]]));
+  const earned = counted.reduce((n, p) => n + parts[p], 0);
+  const possible = counted.reduce((n, p) => n + max[p], 0);
+  const penalty = rules.hints === "paid" ? HINT_COST * (ticket.hints ?? 0) : 0;
+  const total = Math.max(0, Math.round((100 * earned) / possible) - penalty);
+  return { total, parts, max, flags, missing: rules.note ? cov.missing : [], penalty };
 }
 
 export function gradeFor(percent) {
@@ -421,8 +476,8 @@ export function gradeFor(percent) {
 }
 
 /** Sum up a shift. results: [{ alert, ticket, minutes }] for every alert in the shift (ticket null if unworked). */
-export function shiftReport(results) {
-  const scored = results.map((r) => ({ ...r, score: scoreTicket(r.alert, r.ticket, r.minutes) }));
+export function shiftReport(results, rules = AIDS.ticket) {
+  const scored = results.map((r) => ({ ...r, score: scoreTicket(r.alert, r.ticket, r.minutes, rules) }));
   const total = scored.reduce((n, r) => n + r.score.total, 0);
   const percent = scored.length ? Math.round(total / scored.length) : 0;
   const worked = scored.filter((r) => r.ticket);
@@ -440,8 +495,8 @@ export function shiftReport(results) {
 }
 
 /** A shift handover note in the plain style L1 teams paste into chat or the shift log. */
-export function handoverText(shift, report) {
-  const lines = [`Shift handover: ${shift.name} (SOCkit simulator)`, `Alerts: ${report.results.length}, worked ${report.worked}, score ${report.percent}% (${report.grade})`, ""];
+export function handoverText(level, report) {
+  const lines = [`Shift handover: ${level.name} (SOCkit simulator)`, `Alerts: ${report.results.length}, worked ${report.worked}, score ${report.percent}% (${report.grade})`, ""];
   const open = report.results.filter((r) => r.ticket && r.ticket.action !== "close");
   const closed = report.results.filter((r) => r.ticket && r.ticket.action === "close");
   const left = report.results.filter((r) => !r.ticket);
@@ -464,22 +519,22 @@ export function handoverText(shift, report) {
 
 export const entityLine = (alert) => Object.values(alert.entity).join(" · ");
 
-// ---- best scores per shift, kept in localStorage under PROGRESS_KEY
+// ---- best scores per level, kept in localStorage under PROGRESS_KEY
 
 export function parseProgress(raw) {
   try {
     const data = JSON.parse(raw ?? "{}");
     const best = {};
-    for (const [id, v] of Object.entries(data?.best ?? {})) if (shiftById(id) && Number.isFinite(v) && v >= 0 && v <= 100) best[id] = v;
+    for (const [id, v] of Object.entries(data?.best ?? {})) if (levelById(id) && Number.isFinite(v) && v >= 0 && v <= 100) best[id] = v;
     return { best };
   } catch {
     return { best: {} };
   }
 }
 
-export function recordBest(progress, shiftId, percent) {
-  const prev = progress.best[shiftId];
-  return { best: { ...progress.best, [shiftId]: prev == null ? percent : Math.max(prev, percent) } };
+export function recordBest(progress, levelId, percent) {
+  const prev = progress.best[levelId];
+  return { best: { ...progress.best, [levelId]: prev == null ? percent : Math.max(prev, percent) } };
 }
 
 /** Problems with the data (used by the tests): unknown ids, unsafe IPs, empty answer parts. */
@@ -496,6 +551,10 @@ export function validateData(toolSlugs = null, techniqueIds = null) {
     for (const e of a.evidence) if (toolSlugs && e.tool && !toolSlugs.has(e.tool)) errors.push(`${a.id}: tool ${e.tool}`);
     for (const t of a.attack) if (techniqueIds && !techniqueIds.has(t)) errors.push(`${a.id}: technique ${t}`);
   }
-  for (const s of SHIFTS) for (const [id] of s.queue) if (!ids.has(id)) errors.push(`${s.id}: unknown alert ${id}`);
+  for (const l of LEVELS) {
+    if (!TIERS[l.tier]) errors.push(`${l.id}: tier`);
+    for (const [id] of l.queue) if (!ids.has(id)) errors.push(`${l.id}: unknown alert ${id}`);
+    if (l.queue.some(([, m], i, q) => i > 0 && m < q[i - 1][1])) errors.push(`${l.id}: arrivals out of order`);
+  }
   return errors;
 }
