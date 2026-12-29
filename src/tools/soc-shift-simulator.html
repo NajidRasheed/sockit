@@ -1,0 +1,41 @@
+<section class="panel" id="ss-pick" aria-labelledby="ss-pick-h">
+  <h2 id="ss-pick-h" class="pb-pick-title">Pick a shift</h2>
+  <p class="hint">Alerts drop into your queue on a simulated clock (1 real second = 15 seconds of shift time). Work each one before its SLA runs out: read the evidence, classify it, pick the action, set the severity and write the ticket note.</p>
+  <ul class="ss-shifts" id="ss-shifts"></ul>
+  <label class="check"><input type="checkbox" id="ss-coach"> Coach mode: show the answer and explanation after each ticket</label>
+</section>
+
+<section class="ss-run" id="ss-run" hidden aria-label="Shift in progress">
+  <div class="panel ss-bar">
+    <span class="ss-clock" aria-label="Shift clock"><span class="led" aria-hidden="true"></span><b id="ss-clock">00:00</b></span>
+    <span class="ss-stat"><b id="ss-open">0</b> in queue</span>
+    <span class="ss-stat"><b id="ss-done">0</b> closed</span>
+    <span class="ss-stat"><b id="ss-left">0</b> still to arrive</span>
+    <span class="spacer"></span>
+    <button type="button" class="small ghost" id="ss-pause">Pause</button>
+    <button type="button" class="small" id="ss-end">End shift</button>
+  </div>
+  <div class="ss-grid">
+    <section class="panel ss-queue-panel" aria-labelledby="ss-queue-h">
+      <h2 id="ss-queue-h" class="ss-h">Alert queue</h2>
+      <ol class="ss-queue" id="ss-queue"></ol>
+      <p class="hint" id="ss-queue-empty">Waiting for the first alert…</p>
+    </section>
+    <section class="panel ss-work" id="ss-work" aria-live="polite"></section>
+  </div>
+</section>
+
+<section class="panel" id="ss-report" hidden aria-labelledby="ss-report-h"></section>
+
+<section class="about-tool">
+  <h2>How the simulator works</h2>
+  <p>This is a practice shift for a level 1 SOC analyst role. Unlike the <a href="../soc-training-lab/">Training Lab</a>, which asks questions about one alert at a time, here alerts keep arriving while you work, each with an SLA, and you decide what to pick up first.</p>
+  <ul>
+    <li><strong>Each ticket is scored out of 100:</strong> disposition 40 (true positive, benign true positive or false positive), action 25 (close, escalate, or escalate and request containment), severity 15 (one level off earns half), ticket note 10 and SLA 10.</li>
+    <li><strong>The note counts.</strong> L2 needs the key indicators: the account, host, IP or domain and what happened. The note score checks that they are mentioned.</li>
+    <li><strong>The worst mistake is closing a real attack.</strong> The review flags missed incidents, SLA breaches and over-escalations separately.</li>
+    <li><strong>SLAs</strong> follow the severity the rule raised: critical 15 minutes, high 30, medium 60, low 120 (shift time). Pause whenever you need to.</li>
+    <li><strong>Use the other tools.</strong> Evidence with an "Open in…" button goes to the matching SOCkit tool. The shift pauses and is restored when you come back.</li>
+  </ul>
+  <p>All people, hosts, domains and IP addresses are invented; IPs come from the documentation ranges. Your best score per shift is kept in this browser under <code>sockit-shiftsim</code>, and a shift in progress under <code>sockit-shiftsim-run</code> in session storage. Nothing is uploaded.</p>
+</section>

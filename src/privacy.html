@@ -44,14 +44,16 @@
         <li><code>sockit-theme</code><span>Your light/dark theme choice.</span></li>
         <li><code>sockit-recent</code><span>The names of the last four tools you opened (only the tool names, for the home page's “Recently opened” row; <em>Clear</em> there removes them).</span></li>
         <li><code>sockit-shift</code><span>Which items of the home page's shift checklist you ticked today. It resets every UTC day.</span></li>
+        <li><code>sockit-shiftsim</code><span>Your best score for each shift in the SOC L1 Shift Simulator.</span></li>
         <li><code>sockit-crt</code><span>Whether you switched on the Night-shift CRT look.</span></li>
         <li><code>sockit-training</code><span>Which SOC Alert Training Lab scenarios you have completed and your best score for each. It stores no answers or other text, and <em>Reset progress</em> on that page deletes it.</span></li>
       </ul>
-      <p>Three features keep data in <em>session</em> storage, which belongs to this one browser tab, never leaves your device and is wiped when you close the tab:</p>
+      <p>Four features keep data in <em>session</em> storage, which belongs to this one browser tab, never leaves your device and is wiped when you close the tab:</p>
       <ul class="pv-keys">
         <li><code>sockit-handoff</code><span><strong>Send to</strong>: when you send a value to another tool, it is parked here just long enough for the next page to read it, then deleted.</span></li>
         <li><code>sockit-case</code><span><strong>Case notebook</strong>: findings and indicators you add with “+ Case” are kept here so they follow you between tools. Use <em>Clear</em> in the notebook, or close the tab, to remove them.</span></li>
         <li><code>sockit-playbook</code><span><strong>Triage playbooks</strong>: the steps you tick and the notes you write are kept here, so they survive a trip to a linked tool and back. <em>Reset</em> clears them, and so does closing the tab.</span></li>
+        <li><code>sockit-shiftsim-run</code><span><strong>Shift simulator</strong>: the shift in progress (clock, tickets and drafts), so it survives a trip to a linked tool and back. It is deleted when the shift ends or the tab closes.</span></li>
       </ul>
       <p class="pv-callout">Nothing else you paste into a tool is stored.</p>
     </section>
@@ -97,8 +99,8 @@
       </section>
       <section class="surface-card pf-card" aria-labelledby="pv-storage">
         <h2 class="rail-title" id="pv-storage">Storage keys</h2>
-        <p class="pv-small">Local: <code>sockit-theme</code> <code>sockit-recent</code> <code>sockit-crt</code> <code>sockit-training</code> <code>sockit-shift</code></p>
-        <p class="pv-small">This tab only: <code>sockit-handoff</code> <code>sockit-case</code> <code>sockit-playbook</code></p>
+        <p class="pv-small">Local: <code>sockit-theme</code> <code>sockit-recent</code> <code>sockit-crt</code> <code>sockit-training</code> <code>sockit-shift</code> <code>sockit-shiftsim</code></p>
+        <p class="pv-small">This tab only: <code>sockit-handoff</code> <code>sockit-case</code> <code>sockit-playbook</code> <code>sockit-shiftsim-run</code></p>
       </section>
     </div>
   </aside>

@@ -865,3 +865,4 @@ details.evidence .table-wrap { margin-top: 6px; }
   .led, .feed-line.fresh { animation: none; }
   .card.tilting { transform: none; }
 }
+.pill.critical { color: #fff; background: var(--high); }

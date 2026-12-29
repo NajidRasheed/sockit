@@ -2,6 +2,7 @@
 export const ICONS = {
   "pcap-analyzer": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M6 15h2.5l1.5-3 2.5 6 1.5-3H18"/>',
   "phishing-triage": '<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><rect x="8" y="9" width="8" height="6" rx="1"/><path d="m8 10 4 3 4-3"/>',
+  "soc-shift-simulator": '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 13l2.5-3 2 2 3.5-4.5L17 10"/>',
   "soc-training-lab": '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',
   "process-tree": '<rect x="3" y="3" width="6" height="5" rx="1"/><rect x="15" y="10" width="6" height="5" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/><path d="M6 8v11h9M6 12.5h9"/>',
   "signin-log-analyzer": '<circle cx="9" cy="7" r="3.5"/><path d="M3 20v-1a6 6 0 0 1 9-5.2"/><path d="M14 21v-4M17.5 21v-7M21 21v-10"/>',

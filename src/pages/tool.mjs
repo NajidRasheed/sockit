@@ -10,6 +10,7 @@ function railRow({ esc, icon, categoryOf }, t, detail = t.job) {
 const PRACTICE = [
   { slug: "triage-playbooks", pitch: "Step-by-step runbooks that say which tool to open next." },
   { slug: "soc-training-lab", pitch: "Fictional alerts to practise a verdict before a real one lands." },
+  { slug: "soc-shift-simulator", pitch: "A timed L1 shift: queue, SLAs, tickets and a scored review." },
 ];
 
 export function toolBody(ctx, { tool, category, related, content }) {
