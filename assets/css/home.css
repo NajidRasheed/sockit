@@ -119,7 +119,17 @@
 .hm-see { flex: none; height: auto; padding: 4px 12px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--surface); box-shadow: 2px 2px 0 var(--c); color: var(--ink); font: 700 0.76rem var(--sans); cursor: pointer; white-space: nowrap; }
 .hm-see:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--c); border-color: var(--ink); }
 .hm-see-n { flex: none; font: 700 0.72rem var(--mono); color: var(--muted); padding-top: 4px; }
-.hm-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px 14px; }
+.hm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+/* compact cards on the home desk: same band, outlined icon and colour shadow, about 40% less height */
+.hm-grid .card-band { padding: 7px 10px; }
+.hm-grid .card-icon { width: 36px; height: 36px; border-radius: 10px; box-shadow: 2px 2px 0 var(--ink); }
+.hm-grid .card-icon .ico { width: 20px; height: 20px; }
+.hm-grid .card-band .case { font-size: 0.64rem; padding: 1px 6px; }
+.hm-grid .card-body { gap: 5px; padding: 9px 11px 11px; }
+.hm-grid .card h3 { font-size: 0.92rem; }
+.hm-grid .job { font-size: 0.68rem; padding: 2px 6px; }
+.hm-grid .card p { font-size: 0.78rem; }
+.hm-grid .card .open { font-size: 0.7rem; margin-top: 4px; }
 .hm-grid .card { margin: 0 4px 4px 0; }
 .is-collapsed .hm-grid > .card:nth-child(n + 7) { display: none; }
 .hm-more {
@@ -175,7 +185,7 @@ body:has(.hm) .site-footer { margin-top: 40px; }
   .hm-foot { grid-column: 1 / -1; }
 }
 @media (max-width: 900px) {
-  .hm-grid { grid-template-columns: minmax(0, 1fr); }
+  .hm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero.hm-hero { grid-template-columns: minmax(0, 1fr) 130px; }
 }
 @media (max-width: 760px) {
