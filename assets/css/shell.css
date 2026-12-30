@@ -53,3 +53,34 @@ body { background: var(--app-bg); }
 }
 :root:not([data-crt="on"]) .site-header { background: color-mix(in srgb, var(--surface) 92%, transparent); }
 :root[data-crt="on"] { --app-bg: var(--bg); }
+
+/* voice input (assets/js/voice.js): a mic button next to a search box or answer draft */
+.mic { position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none; vertical-align: middle; }
+.mic-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; min-width: 34px; padding: 0 8px;
+  border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; box-shadow: none; font: 600 0.82rem var(--sans);
+}
+.mic-btn.with-label { padding: 0 12px; }
+.mic-btn:hover { border-color: var(--ink); }
+.mic-ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mic.on .mic-btn { background: var(--high); border-color: var(--high); color: #fff; animation: mic-pulse 1.2s ease-in-out infinite; }
+@keyframes mic-pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--high) 30%, transparent); } }
+.mic-status { font-size: 0.76rem; color: var(--muted); white-space: nowrap; }
+.mic-status:empty { display: none; }
+.mic-status.bad { color: var(--high); white-space: normal; }
+.mic-panel {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 60; width: min(340px, 90vw); padding: 12px; border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--border); box-shadow: 0 10px 30px rgb(0 0 0 / 25%); font-size: 0.84rem; color: var(--text); white-space: normal;
+}
+.mic-panel p { margin: 0 0 10px; }
+.mic-panel-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { .mic.on .mic-btn { animation: none; } }
+
+/* header search: mic sits inside the box, left of the "/" hint */
+.search .mic { position: absolute; right: 30px; top: 50%; transform: translateY(-50%); }
+.search .mic-panel { left: auto; right: -30px; }
+.search .mic-btn { height: 26px; min-width: 26px; padding: 0 4px; border: 0; background: transparent; color: var(--muted); }
+.search .mic-btn:hover { color: var(--ink); }
+.search .mic-ico { width: 16px; height: 16px; }
+.search .mic-status { position: absolute; top: calc(100% + 4px); right: -30px; padding: 4px 8px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); z-index: 61; }
+.search:has(.mic) input { padding-right: 60px; }

@@ -1,3 +1,4 @@
+import { micButton } from "../voice.js";
 import {
   CARDS, DECKS, MAX_BOX, PROGRESS_KEY, RATINGS, buildSession, cardById, cramSession, deckById, deckStats, dueCards,
   emptyProgress, grade, newCards, parseProgress, searchCards, shuffle, summarize,
@@ -18,6 +19,8 @@ const overviewEl = $("#fc-overview");
 const resetBtn = $("#fc-reset");
 const browseDeck = $("#fc-browse-deck");
 const searchInput = $("#fc-search");
+const searchMic = micButton(searchInput);
+if (searchMic) searchInput.after(searchMic);
 const listEl = $("#fc-list");
 const browseCount = $("#fc-browse-count");
 

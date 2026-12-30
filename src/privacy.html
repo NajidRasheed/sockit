@@ -48,6 +48,7 @@
         <li><code>sockit-flashcards</code><span>For each SOC Flashcards card you have studied: its review box and next due date. No other text. <em>Reset progress</em> on that page deletes it.</span></li>
         <li><code>sockit-flashcards-decks</code><span>Which SOC Flashcards decks you last selected.</span></li>
         <li><code>sockit-interview</code><span>Your self-ratings for SOC Interview Prep questions (question ids and a rating only, never your answers).</span></li>
+        <li><code>sockit-voice-cloud</code><span>Set only if you chose <em>Always allow</em> for voice input when on-device recognition wasn't available (see below).</span></li>
         <li><code>sockit-crt</code><span>Whether you switched on the Night-shift CRT look.</span></li>
         <li><code>sockit-training</code><span>Which SOC Alert Training Lab scenarios you have completed and your best score for each. It stores no answers or other text, and <em>Reset progress</em> on that page deletes it.</span></li>
       </ul>
@@ -67,13 +68,18 @@
       <p>Some results show small links such as <em>VirusTotal</em>, <em>AbuseIPDB</em> or <em>urlscan</em> next to an indicator. SOCkit itself still sends nothing: these are ordinary links that open in a new tab, and only when you click one does that single indicator go to that site, under its own privacy policy. Pages use <code>no-referrer</code>, so the site does not learn which SOCkit page you came from.</p>
     </section>
 
+    <section class="surface-card pf-sec pv-sec c-sky" aria-labelledby="pv-voice">
+      <h2 id="pv-voice"><span class="pv-num">06</span>Voice input</h2>
+      <p>The mic buttons (tool search, cheat sheets, flashcards, interview answers) use your browser's own speech recognition. When the browser can recognise speech <strong>on this device</strong>, SOCkit uses that, and no audio leaves your computer. If it can download an on-device speech model, SOCkit offers that first. Only if neither is possible does it ask before using the browser's online speech service, which sends your audio to the browser's vendor (in Chrome, Google) to be turned into text. That is the browser's service, not SOCkit's: the site still sends nothing itself, and typing never involves it. Your microphone is only on while the mic button is red.</p>
+    </section>
+
     <section class="surface-card pf-sec pv-sec c-mint" aria-labelledby="pv-off">
-      <h2 id="pv-off"><span class="pv-num">06</span>Offline mode</h2>
+      <h2 id="pv-off"><span class="pv-num">07</span>Offline mode</h2>
       <p>On first visit a service worker saves a copy of SOCkit's own pages and scripts in your browser's cache, so every tool keeps working with no network, for example on a locked-down jump box. You can also install SOCkit as an app from your browser's address bar. The service worker only ever downloads SOCkit's own files from this site; it never sees or sends what you type.</p>
     </section>
 
     <section class="surface-card pf-sec pv-sec c-sky" aria-labelledby="pv-host">
-      <h2 id="pv-host"><span class="pv-num">07</span>Hosting</h2>
+      <h2 id="pv-host"><span class="pv-num">08</span>Hosting</h2>
       <p>The site is static files served by GitHub Pages. Like any web host, GitHub sees the request for each page (your IP address and the page URL), but never anything you type into a tool. The source code is public on <a href="https://github.com/NajidRasheed/sockit">GitHub</a>.</p>
     </section>
   </div>

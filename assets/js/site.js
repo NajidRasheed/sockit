@@ -3,6 +3,7 @@
 import { TOOLS, CATEGORIES } from "./tools.js";
 import { applyHandoff } from "./handoff.js";
 import { caseItems, onCaseChange, setupCasePanel } from "./case.js";
+import { micButton } from "./voice.js";
 
 const root = document.body.dataset.root ?? "./";
 
@@ -50,6 +51,9 @@ function setupSearch() {
   };
 
   input.addEventListener("input", render);
+  // voice search: speak a tool name or what you hold ("decode powershell")
+  const mic = micButton(input);
+  if (mic) input.after(mic);
   input.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" && matches.length) { active = (active + 1) % matches.length; highlight(); e.preventDefault(); }
     else if (e.key === "ArrowUp" && matches.length) { active = (active - 1 + matches.length) % matches.length; highlight(); e.preventDefault(); }

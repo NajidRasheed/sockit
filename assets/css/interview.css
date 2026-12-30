@@ -126,3 +126,6 @@
   .iv-mode { flex: 1 1 auto; padding: 0 10px; }
   .iv-actions > * { flex: 1 1 auto; }
 }
+.iv-voice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 8px; }
+.iv-voice .hint { margin: 0; }
+.iv-voice .mic-btn { height: 38px; font-size: 0.9rem; }

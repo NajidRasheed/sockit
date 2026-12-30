@@ -1,3 +1,4 @@
+import { micButton } from "../voice.js";
 import {
   CATEGORIES, DRAFTS_KEY, LEVELS, PROGRESS_KEY, QUESTIONS, RATINGS,
   buildMock, catName, categoryStats, coverage, filterQuestions, formatTime, mockSummary, nextQuestion,
@@ -174,7 +175,9 @@ function draftBox(q) {
   const ta = h("textarea.iv-draft", { "aria-label": "Your answer draft", placeholder: "Answer out loud, or draft it here. Bullet points are fine.", spellcheck: "true" });
   ta.value = drafts[q.id] ?? "";
   ta.addEventListener("input", () => saveDraft(q.id, ta.value));
-  return h("div.iv-draft-wrap", {}, ta, h("p.hint", {}, "Drafts stay in this tab only (session storage) and are cleared when you close it. Nothing is uploaded."));
+  const mic = micButton(ta, { append: true, continuous: true, label: "Answer by voice" });
+  return h("div.iv-draft-wrap", {}, mic ? h("div.iv-voice", {}, mic, h("span.hint", {}, "Speak your answer as you would in the interview; the words land in the draft box.")) : null, ta,
+    h("p.hint", {}, mic ? "Drafts stay in this tab only (session storage) and are cleared when you close it. Typed text is never uploaded; for voice, see the note when you first press the mic." : "Drafts stay in this tab only (session storage) and are cleared when you close it. Nothing is uploaded."));
 }
 
 // ---- Browse
@@ -201,9 +204,10 @@ function renderBrowse() {
     ));
   };
   search.addEventListener("input", draw);
+  const searchMic = micButton(search);
   level.addEventListener("change", draw);
   main.replaceChildren(h("div.panel.iv-panel", {},
-    h("div.iv-browse-bar", {}, search, level), count, list));
+    h("div.iv-browse-bar", {}, search, searchMic, level), count, list));
   draw();
 }
 

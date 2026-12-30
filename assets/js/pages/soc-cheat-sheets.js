@@ -1,3 +1,4 @@
+import { micButton } from "../voice.js";
 import { SHEETS, searchSheets, highlightParts, toMarkdown } from "../lib/cheatsheets.js";
 import { $, h, copyText } from "../ui.js";
 
@@ -5,6 +6,8 @@ const root = document.body?.dataset.root ?? "../../";
 document.body.classList.add("cs-page");
 
 const q = $("#cs-q");
+const qMic = micButton(q);
+if (qMic) q.after(qMic);
 const grid = $("#cs-grid");
 const chips = $("#cs-chips");
 const count = $("#cs-count");
