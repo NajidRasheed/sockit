@@ -1,11 +1,15 @@
-/* App shell, laid out like a professional-network feed: a slim top bar of icon-over-label links, a centred
-   1128px page and cards on a soft background. SOCkit keeps its own colours, logo and card styles. */
+/* App shell, laid out like a professional-network feed: a slim top bar of icon-over-label links, a page that
+   uses the full screen width (side padding only; capped at 2400px for ultra-wide monitors) and cards on a soft
+   background. The rails grow a little on large screens. SOCkit keeps its own colours, logo and card styles. */
 
-:root { --page-w: 1128px; --rail-l: 225px; --rail-r: 300px; --gap: 24px; --card-r: 10px; --app-bg: #f4f2ee; }
+:root { --page-pad: clamp(12px, 2vw, 32px); --page-w: 2400px; --rail-l: 240px; --rail-r: 320px; --gap: 24px; --card-r: 10px; --app-bg: #f4f2ee; }
 :root[data-theme="dark"] { --app-bg: #0f121b; }
 :root[data-crt="on"] { --app-bg: var(--bg); }
 body { background: var(--app-bg); }
-.wrap { width: min(var(--page-w), 100% - 32px); }
+.wrap { width: min(var(--page-w), 100% - 2 * var(--page-pad)); }
+@media (min-width: 1600px) { :root { --rail-l: 280px; --rail-r: 360px; } }
+/* long prose stays readable on a wide page */
+.about-tool > p, .about-tool > ul, .hint { max-width: 110ch; }
 
 /* top bar */
 .site-header .wrap { height: 56px; gap: 14px; }

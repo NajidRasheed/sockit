@@ -135,7 +135,7 @@
    starts at --app-chrome = strip + header (86px; 184px on mobile). Measured in Chrome at 1600/1000/375px.
    Size app panes with e.g. height: calc(100vh - var(--app-top) - 24px). --app-pad is the side padding. */
 .tool-wide {
-  --app-top: 57px; --app-chrome: 86px; --app-pad: clamp(12px, 2vw, 28px);
+  --app-top: 57px; --app-chrome: 86px; --app-pad: var(--page-pad);
   width: auto; max-width: none; margin-inline: 0; padding-inline: var(--app-pad);
 }
 .tool-wide .crumbs { margin: 10px 0 8px; font-size: 0.82rem; }

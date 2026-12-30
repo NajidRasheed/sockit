@@ -119,7 +119,7 @@
 .hm-see { flex: none; height: auto; padding: 4px 12px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--surface); box-shadow: 2px 2px 0 var(--c); color: var(--ink); font: 700 0.76rem var(--sans); cursor: pointer; white-space: nowrap; }
 .hm-see:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--c); border-color: var(--ink); }
 .hm-see-n { flex: none; font: 700 0.72rem var(--mono); color: var(--muted); padding-top: 4px; }
-.hm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; }
+.hm-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px 14px; }
 .hm-grid .card { margin: 0 4px 4px 0; }
 .is-collapsed .hm-grid > .card:nth-child(n + 7) { display: none; }
 .hm-more {
