@@ -1,0 +1,29 @@
+<div class="iv">
+  <div class="iv-modes" role="tablist" aria-label="Mode">
+    <button type="button" role="tab" class="iv-mode" id="iv-tab-browse" data-mode="browse" aria-controls="iv-main">Browse</button>
+    <button type="button" role="tab" class="iv-mode" id="iv-tab-practise" data-mode="practise" aria-controls="iv-main">Practise</button>
+    <button type="button" role="tab" class="iv-mode" id="iv-tab-mock" data-mode="mock" aria-controls="iv-main">Mock interview</button>
+    <span class="iv-keys hint" aria-hidden="true"><kbd>R</kbd> reveal · <kbd>N</kbd> next</span>
+  </div>
+  <div class="iv-layout">
+    <aside class="iv-side panel" aria-labelledby="iv-side-h">
+      <h2 id="iv-side-h" class="iv-side-title">Categories</h2>
+      <ul class="iv-cats" id="iv-cats"></ul>
+      <p class="hint iv-overall" id="iv-overall"></p>
+      <button type="button" class="small ghost" id="iv-reset">Reset progress</button>
+    </aside>
+    <section class="iv-main" id="iv-main" role="tabpanel"></section>
+  </div>
+</div>
+<section class="about-tool">
+  <h2>How to use interview prep</h2>
+  <p>A bank of SOC L1 and L2 analyst interview questions covering fundamentals, networking, Windows and Active Directory, Linux, phishing, malware, incident response, scenarios, queries and behavioural questions. Each one comes with the key points a strong answer covers, a model answer, common weak answers and likely follow-up questions.</p>
+  <ul>
+    <li><strong>Browse</strong> to read and search the whole bank. Pick a category on the left to narrow it.</li>
+    <li><strong>Practise</strong> one question at a time. Answer out loud or type a draft against the optional 2-minute timer, then reveal the key points and tick the ones you covered. Rate yourself honestly: questions you have never seen come first, then the ones you marked "Again".</li>
+    <li><strong>Mock interview</strong> gives you 8 mixed questions, always including at least one scenario and one behavioural question. At the end you get coverage per question and a study list of weak topics you can copy.</li>
+    <li><strong>Behavioural questions</strong> come with STAR guidance (Situation, Task, Action, Result) rather than a script: use your own real examples.</li>
+  </ul>
+  <p>Model answers are a guide, not something to memorise word for word. Interviewers care more about a clear, methodical approach than a perfect recital. All names, IPs and domains in the questions are invented, and IPs come from the documentation ranges.</p>
+  <p>Privacy: your self-ratings (question id, rating and when) are kept in this browser's local storage under <code>sockit-interview</code>. Answer drafts you type are kept only in session storage (<code>sockit-interview-drafts</code>), so they disappear when you close the tab; they are never saved permanently or uploaded. "Reset progress" deletes your ratings.</p>
+</section>

@@ -1,0 +1,19 @@
+<div class="cs-app">
+  <div class="cs-bar surface-card" role="search">
+    <div class="cs-search">
+      <label class="visually-hidden" for="cs-q">Search the cheat sheets</label>
+      <input type="search" id="cs-q" autocomplete="off" spellcheck="false" placeholder="Search sheets: 4625, logon type 10, summarize, port 445, NXDOMAIN…">
+      <kbd aria-hidden="true">/</kbd>
+    </div>
+    <button type="button" class="small ghost" id="cs-clear">Clear</button>
+    <span class="hint cs-count" id="cs-count" aria-live="polite"></span>
+    <button type="button" class="small" id="cs-print-all">Print all</button>
+  </div>
+  <nav class="cs-chips" id="cs-chips" aria-label="Jump to a sheet"></nav>
+  <div class="cs-grid" id="cs-grid"></div>
+</div>
+<section class="about-tool">
+  <h2>Quick references, not the whole story</h2>
+  <p>These sheets cover what an L1 analyst reaches for most: Windows and Sysmon event IDs, logon types and failure codes, process red flags, Linux logs, ports, web and DNS triage, SIEM query syntax, email authentication, the incident response lifecycle, a triage checklist, ATT&amp;CK tactics, Wireshark filters and IOC regexes. Search across all of them at once, copy any sheet as Markdown for your notes, or print a single sheet to keep on the desk.</p>
+  <p>Field names, defaults and codes vary by product version and parser. Treat these as starting points and confirm against your own SIEM schema and vendor documentation. The linked tools go deeper on each topic.</p>
+</section>

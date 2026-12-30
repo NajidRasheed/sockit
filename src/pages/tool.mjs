@@ -12,6 +12,9 @@ const PRACTICE = [
   { slug: "triage-playbooks", pitch: "Step-by-step runbooks that say which tool to open next." },
   { slug: "soc-training-lab", pitch: "Fictional alerts to practise a verdict before a real one lands." },
   { slug: "soc-shift-simulator", pitch: "A timed L1 shift: queue, SLAs, tickets and a scored review." },
+  { slug: "soc-flashcards", pitch: "Spaced-repetition cards: event IDs, ports, ATT&CK and more." },
+  { slug: "soc-interview-prep", pitch: "Interview questions with the points a strong answer covers." },
+  { slug: "soc-cheat-sheets", pitch: "Printable one-page references for the console." },
 ];
 
 export function toolBody(ctx, { tool, category, related, content }) {

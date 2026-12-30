@@ -1,0 +1,114 @@
+/* SOC Cheat Sheets (tools/soc-cheat-sheets). Everything is scoped to .cs-* classes or body.cs-page because every
+   stylesheet loads on every page. Colours come from the .c-<colour> helpers in site.css (--c, --c-soft, --c-ink). */
+
+.cs-app { min-width: 0; }
+
+/* ---- top bar: search + count + print all; sticks under the site header while scrolling */
+.cs-bar {
+  position: sticky; top: calc(var(--app-top, 61px) + 6px); z-index: 3;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; margin-bottom: 10px;
+}
+.cs-search { position: relative; flex: 1 1 320px; min-width: 0; }
+.cs-search input {
+  width: 100%; height: 40px; padding: 0 36px 0 12px; border-radius: 8px; border: 1.5px solid var(--border);
+  background: var(--surface); color: var(--text); font: inherit; font-size: 0.95rem;
+}
+.cs-search input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.cs-search kbd {
+  position: absolute; right: 9px; top: 50%; transform: translateY(-50%); pointer-events: none;
+  border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; color: var(--muted); font-size: 0.75rem; background: var(--surface-2);
+}
+.cs-count { margin: 0; white-space: nowrap; }
+
+/* ---- chip row: jump to a sheet */
+.cs-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.cs-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--c); background: var(--c-tint); color: var(--c-ink); font-size: 0.8rem; font-weight: 600;
+  text-decoration: none; line-height: 1.5;
+}
+.cs-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); flex: none; }
+.cs-chip:hover { background: var(--c-soft); }
+.cs-chip[data-off="true"] { opacity: 0.45; border-style: dashed; }
+
+/* ---- masonry-ish grid: CSS columns so short sheets pack under each other */
+.cs-grid { column-width: 400px; column-gap: 16px; }
+.cs-empty { column-span: all; }
+.cs-sheet {
+  break-inside: avoid; display: inline-block; width: 100%; margin: 0 0 16px; vertical-align: top;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--card-r, 10px); overflow: hidden;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 2%), 0 2px 4px rgb(0 0 0 / 4%);
+  scroll-margin-top: calc(var(--app-top, 61px) + 80px);
+}
+.cs-head { padding: 12px 14px 10px; background: var(--c-tint); border-top: 5px solid var(--c); border-bottom: 1px solid var(--border); }
+.cs-head h2 { margin: 0 0 2px; font-size: 1.08rem; color: var(--c-ink); }
+.cs-blurb { margin: 0 0 8px; color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
+.cs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cs-link { margin-left: auto; font-size: 0.82rem; font-weight: 600; color: var(--c-ink); }
+.cs-body { padding: 4px 14px 12px; }
+.cs-sec + .cs-sec { margin-top: 4px; }
+.cs-sec-title { margin: 12px 0 6px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.cs-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cs-sec-head .cs-sec-title { margin-bottom: 6px; }
+.cs-mini { height: 24px; padding: 0 8px; font-size: 0.74rem; }
+
+/* tables: wrap long values, scroll only if a table truly cannot fit */
+.cs-scroll { overflow-x: auto; max-width: 100%; border: 1px solid var(--border); border-radius: 6px; }
+.cs-table { font-size: 0.82rem; }
+.cs-table th, .cs-table td { padding: 5px 8px; overflow-wrap: anywhere; }
+.cs-table th { background: var(--surface-2); }
+.cs-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 45%, transparent); }
+.cs-table td.cs-key { font-family: var(--mono); font-size: 0.8rem; font-weight: 700; color: var(--c-ink); min-width: 5ch; }
+
+.cs-page .cs-table td.cs-key-short { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+.cs-list { margin: 0; padding-left: 18px; font-size: 0.86rem; }
+.cs-list li + li { margin-top: 3px; }
+
+.cs-code {
+  margin: 0; padding: 10px 12px; max-width: 100%; overflow-x: auto; border-radius: 6px;
+  background: var(--surface-2); border: 1px solid var(--border); font-size: 0.78rem; line-height: 1.5; white-space: pre;
+}
+.cs-partial { margin: 0; padding: 8px 14px 12px; font-size: 0.8rem; color: var(--muted); }
+
+mark.cs-mark { background: var(--lemon); color: #1f1d1a; border-radius: 3px; padding: 0 1px; }
+
+@media (max-width: 760px) { .cs-bar { position: static; } }
+@media (max-width: 600px) {
+  .cs-grid { column-width: auto; columns: 1; }
+  .cs-link { margin-left: 0; }
+  .cs-body { padding: 2px 10px 10px; }
+  .cs-head { padding: 10px; }
+}
+
+/* ---- printing: only the sheets, black on white, one sheet per page */
+@media print {
+  body.cs-page .ops-strip, body.cs-page .crumbs, body.cs-page .tp-top, body.cs-page .tp-bar, body.cs-page .tp-rail,
+  body.cs-page .tp-next, body.cs-page .tp-below, body.cs-page .about-tool,
+  .cs-bar, .cs-chips, .cs-actions, .cs-partial, .cs-mini, .cs-empty { display: none !important; }
+  body.cs-page main, body.cs-page .wrap { width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  body.cs-page .tp-grid { display: block !important; }
+  .cs-grid { columns: auto !important; column-width: auto !important; display: block; }
+  .cs-sheet {
+    display: block; width: auto; margin: 0; border: 0; border-radius: 0; box-shadow: none !important; overflow: visible;
+    break-before: page; break-inside: auto; background: #fff; color: #000;
+  }
+  .cs-grid > .cs-sheet:first-child { break-before: auto; }
+  body.cs-print-one .cs-sheet:not(.cs-print-target) { display: none !important; }
+  body.cs-print-one .cs-print-target { break-before: auto; }
+  .cs-head { background: #fff !important; border: 0; border-top: 4px solid #000; border-bottom: 1.5px solid #000; padding: 6px 0 4px; }
+  .cs-head h2 { color: #000 !important; font-size: 15pt; }
+  .cs-blurb { color: #333 !important; font-size: 9pt; margin: 0; }
+  .cs-body { padding: 0; }
+  .cs-sec { break-inside: avoid-page; }
+  .cs-sec-title { color: #000 !important; font-size: 9pt; margin: 8px 0 3px; break-after: avoid; }
+  .cs-scroll { overflow: visible !important; border: 0; }
+  .cs-table { font-size: 8.5pt; color: #000; }
+  .cs-table thead { display: table-header-group; }
+  .cs-table tr { break-inside: avoid; }
+  .cs-table th, .cs-table td { border: 1px solid #999 !important; padding: 2px 5px; background: #fff !important; color: #000 !important; }
+  .cs-table th { background: #eee !important; }
+  .cs-table td.cs-key { color: #000 !important; }
+  .cs-list { font-size: 9pt; color: #000; }
+  .cs-code { background: #fff !important; border: 1px solid #999; color: #000; font-size: 8pt; white-space: pre-wrap; overflow: visible; break-inside: avoid; }
+  mark.cs-mark { background: none; color: inherit; padding: 0; }
+}

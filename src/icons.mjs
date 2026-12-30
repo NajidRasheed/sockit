@@ -1,5 +1,8 @@
 // Line icons for each tool (24×24, drawn with currentColor strokes). Used by build.mjs only.
 export const ICONS = {
+  "soc-flashcards": '<rect x="6" y="3" width="15" height="12" rx="2"/><path d="M3 7v11a2 2 0 0 0 2 2h12"/><path d="M10 9h7M10 12h4"/>',
+  "soc-interview-prep": '<path d="M4 5h16v10H9l-5 4z"/><path d="M10 8.5a2 2 0 1 1 2.5 1.9V11.5M12 13.5v.01"/>',
+  "soc-cheat-sheets": '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 11h7M9 14h7M9 17h4"/>',
   "pcap-analyzer": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M6 15h2.5l1.5-3 2.5 6 1.5-3H18"/>',
   "phishing-triage": '<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><rect x="8" y="9" width="8" height="6" rx="1"/><path d="m8 10 4 3 4-3"/>',
   "soc-shift-simulator": '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 13l2.5-3 2 2 3.5-4.5L17 10"/>',

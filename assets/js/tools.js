@@ -134,6 +134,12 @@ export const TOOLS = [
     description: "Work 16 short, fictional alerts (phishing, identity, endpoint, network, cloud): read the evidence, choose a verdict and next steps, then get scored with explanations and a full debrief." },
   { slug: "soc-shift-simulator", job: "Live alert queue → shift review", finds: ["log","email","command","report"], name: "SOC L1 Shift Simulator", category: "response", featured: true, isNew: true, wide: true,
     description: "Run a simulated L1 shift: fictional alerts arrive on a clock with SLAs. Investigate the evidence, classify, close or escalate, write ticket notes, then get a scored review and a shift handover." },
+  { slug: "soc-flashcards", job: "Study deck → spaced repetition", finds: ["log","report"], name: "SOC Flashcards", category: "response", featured: true, isNew: true,
+    description: "Spaced-repetition flashcards for SOC L1 knowledge: Windows event IDs, ports, logon types, ATT&CK tactics, email authentication, malware types, incident response phases and more. Progress stays in your browser." },
+  { slug: "soc-interview-prep", job: "Interview question → model answer", finds: ["report"], name: "SOC Interview Prep", category: "response", featured: true, isNew: true,
+    description: "Practise SOC analyst interview questions: fundamentals, networking, Windows, Linux, phishing, incident scenarios and behavioural questions, each with the key points a strong answer covers. Self-rate and drill the weak ones." },
+  { slug: "soc-cheat-sheets", job: "Topic → printable quick reference", finds: ["log","ip","command"], name: "SOC Cheat Sheets", category: "reference", featured: true, isNew: true, wide: true,
+    description: "Searchable, printable quick references: Windows and Sysmon event IDs, logon types, Kerberos codes, Linux log locations, common ports, HTTP status codes, SPL vs KQL, NIST incident response and a triage checklist." },
 ];
 export const toolBySlug = (slug) => TOOLS.find((t) => t.slug === slug);
 export const categoryOf = (tool) => CATEGORIES.find((c) => c.id === tool.category);
