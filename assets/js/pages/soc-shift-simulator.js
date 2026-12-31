@@ -349,7 +349,7 @@ function renderResults(res, logs) {
     put(out, head("Statistics", res.rows.length),
       res.rows.length
         ? h("div.ss-table-wrap", {}, h("table.data.ss-stats", {},
-          h("thead", {}, h("tr", {}, res.columns.map((c) => h("th", { scope: "col" }, c)))),
+          h("thead", {}, h("tr", {}, res.columns.map((c, i) => h(`th${res.rows.length && res.rows.every((r) => typeof r[i] === "number") ? ".num" : ""}`, { scope: "col" }, c)))),
           h("tbody", {}, res.rows.map((row) => h("tr", {}, row.map((cell) => h(`td${typeof cell === "number" ? ".num" : ""}`, {}, marked(cell, run.selected))))))))
         : h("p.hint", {}, "No results."));
     return;

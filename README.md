@@ -10,7 +10,7 @@ so the emails, logs and payloads you paste **never leave your machine**.
 ### [▶ Open SOCkit](https://najidrasheed.github.io/sockit/)
 
 [![Build and deploy](https://github.com/NajidRasheed/sockit/actions/workflows/deploy.yml/badge.svg)](https://github.com/NajidRasheed/sockit/actions/workflows/deploy.yml)
-![Tools](https://img.shields.io/badge/tools-54-ff7a59)
+![Tools](https://img.shields.io/badge/tools-57-ff7a59)
 ![Tests](https://img.shields.io/badge/tests-405%20passing-2fd3a0)
 ![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-4b9bff)
 ![Uploads](https://img.shields.io/badge/uploads-0%20(CSP--enforced)-9b7bff)
@@ -44,7 +44,7 @@ SOCkit puts those jobs in one place that **can't** see your data, and joins them
 - Σ **Sigma → KQL / SPL / Elastic.** Paste a Sigma rule and get Defender, Sentinel, Splunk and Elastic queries, with honest warnings for fields a backend can't express.
 - 🧩 **ATT&CK on every finding.** Encoded PowerShell, password spray, MFA fatigue, double extensions, log clearing and more are tagged with their technique ID, one click from the ATT&CK lookup.
 - ✈️ **Works offline.** Install it as an app; a service worker keeps every tool working on an air-gapped jump box.
-- 📡 **Feels like an ops room.** A radar sweeps around the CIA triad, a demo alert queue routes fictional alerts to the right tool, and a UTC wall clock sits in the status strip. Type `night` (or use the footer switch) for a green-phosphor CRT night shift. Motion switches off when your OS asks for reduced motion.
+- 📡 **Feels like an ops room.** A radar sweeps around the CIA triad, a demo alert queue routes fictional alerts to the right tool. Type `night` (or use the footer switch) for a green-phosphor CRT night shift. Motion switches off when your OS asks for reduced motion.
 - 🧭 **A workspace, not a list.** A top bar of icon tabs (with a live case-notebook count) and a three-column desk: your shift stats and a daily checklist on the left, the paste box and tool feed in the centre, and new tools, suggestions and shortcuts on the right. Every tool page opens with a header card and a side rail of related tools.
 - ⌨️ **Keyboard first.** `Ctrl K` jumps to any tool, `/` searches, `C` opens the case, `Backspace` goes back.
 - 🎯 **Built for triage, not general dev work.** LOLBins, Safe Links, DMARC, AADSTS sign-in errors, 4625 codes, LSASS access masks, YARA, ATT&CK: the things that actually show up in an analyst's queue.
@@ -59,13 +59,13 @@ SOCkit puts those jobs in one place that **can't** see your data, and joins them
 
 ## Screenshots
 
-| Find tools by what you're holding | Phishing header analysis |
+| L1 shift simulator: queue, SPL-style log search, ticket | Phishing header analysis |
 |---|---|
-| <img src="docs/screenshots/finder-dark.jpg" alt="The 'What are you holding?' finder showing six tools for a file, in dark mode"> | <img src="docs/screenshots/email-header-analyzer.jpg" alt="Email Header Analyzer flagging SPF and DMARC failures, a Reply-To mismatch and display-name spoofing"> |
+| <img src="docs/screenshots/shift-simulator.jpg" alt="SOC L1 Shift Simulator on a hard level: alert queue, a stats count by EventCode, src_ip search table and the ticket form"> | <img src="docs/screenshots/email-header-analyzer.jpg" alt="Email Header Analyzer flagging SPF and DMARC failures, a Reply-To mismatch and display-name spoofing"> |
 | **Dark mode, CIA-triad home** | **Light mode** |
 | <img src="docs/screenshots/home-dark.jpg" alt="SOCkit home page in dark mode"> | <img src="docs/screenshots/home-light.jpg" alt="SOCkit home page in light mode"> |
 
-Every tool is one click from anywhere: the **▲ All tools** tab on the left edge slides out an index, `/` focuses search and `Ctrl K` opens the command palette.
+Every tool is one click from anywhere: the **All tools** button on every tool page slides out an index, `/` focuses search and `Ctrl K` opens the command palette.
 
 ## The tools
 

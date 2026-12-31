@@ -169,6 +169,7 @@ html.ss-live .tool-wide .crumbs, html.ss-live .tool-wide .tp-bar, html.ss-live .
 .ss-table-wrap { overflow: auto; }
 .ss-stats { font-size: 0.82rem; }
 .ss-stats td.num { text-align: right; font-family: var(--mono); }
+.ss-stats th.num { text-align: right; }
 
 /* side: hints, ticket, feedback */
 .ss-hints { padding: 10px; border-radius: 8px; background: var(--lemon-tint); border: 1px solid var(--lemon-soft); margin-bottom: 12px; }
