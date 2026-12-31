@@ -76,10 +76,9 @@ function describe(item) {
 }
 
 export function setupCasePanel({ copyText, download }) {
-  const fab = button("", "case-fab", () => (panel.hidden ? openPanel() : closePanel()));
-  fab.setAttribute("aria-controls", "case-panel");
-  fab.setAttribute("aria-expanded", "false");
-  fab.title = "Case notebook (C)";
+  // Opened from the header's Case button (or any [data-case-open], or the C key); focus returns to the opener.
+  let opener = null;
+  const openers = () => document.querySelectorAll("[data-case-open]");
 
   const panel = el("aside", "case-panel");
   panel.id = "case-panel";
@@ -100,11 +99,9 @@ export function setupCasePanel({ copyText, download }) {
     button("Clear", "small ghost danger", () => save([])),
   );
   panel.append(head, hint, list, actions);
-  document.body.append(fab, panel);
+  document.body.append(panel);
 
   function render(items = caseItems()) {
-    fab.textContent = `Case · ${items.length}`;
-    fab.hidden = !items.length && panel.hidden;
     list.replaceChildren(
       ...(items.length
         ? items.map((item, i) => {
@@ -119,18 +116,19 @@ export function setupCasePanel({ copyText, download }) {
         : [el("li", "empty", "Empty. Use “+ Case” next to any finding or indicator.")]),
     );
   }
-  function openPanel() {
+  function openPanel(from = document.activeElement) {
+    opener = from;
     panel.hidden = false;
-    fab.hidden = false;
-    fab.setAttribute("aria-expanded", "true");
+    openers().forEach((b) => b.setAttribute("aria-expanded", "true"));
     render();
     panel.querySelector("button")?.focus({ preventScroll: true });
   }
   function closePanel() {
     panel.hidden = true;
-    fab.setAttribute("aria-expanded", "false");
+    openers().forEach((b) => b.setAttribute("aria-expanded", "false"));
     render();
-    fab.focus({ preventScroll: true });
+    opener?.focus?.({ preventScroll: true });
+    opener = null;
   }
 
   onCaseChange(render);
@@ -142,7 +140,8 @@ export function setupCasePanel({ copyText, download }) {
     if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "c") panel.hidden ? openPanel() : closePanel();
   });
   render();
-  return { open: openPanel };
+  openers().forEach((b) => { b.setAttribute("aria-controls", "case-panel"); b.setAttribute("aria-expanded", "false"); });
+  return { open: openPanel, toggle: (from) => (panel.hidden ? openPanel(from) : closePanel()) };
 }
 
 // ---- printable report: a one-off section shown only by the print stylesheet, then removed again.

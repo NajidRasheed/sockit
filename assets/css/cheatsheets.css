@@ -82,7 +82,7 @@ mark.cs-mark { background: var(--lemon); color: #1f1d1a; border-radius: 3px; pad
 
 /* ---- printing: only the sheets, black on white, one sheet per page */
 @media print {
-  body.cs-page .ops-strip, body.cs-page .crumbs, body.cs-page .tp-top, body.cs-page .tp-bar, body.cs-page .tp-rail,
+  body.cs-page .crumbs, body.cs-page .tp-bar, body.cs-page .tp-rail,
   body.cs-page .tp-next, body.cs-page .tp-below, body.cs-page .about-tool,
   .cs-bar, .cs-chips, .cs-actions, .cs-partial, .cs-mini, .cs-empty { display: none !important; }
   body.cs-page main, body.cs-page .wrap { width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }

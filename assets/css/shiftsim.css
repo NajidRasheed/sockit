@@ -47,7 +47,6 @@
 
 /* ---- running shift: hide page chrome, console fills the screen */
 html.ss-live .tool-wide .crumbs, html.ss-live .tool-wide .tp-bar, html.ss-live .tool-wide .tp-below, html.ss-live .tool-wide .about-tool { display: none; }
-html.ss-live .ops-strip { display: none; }
 .ss-run { --bar-h: 48px; margin-top: 8px; }
 .ss-bar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; min-height: var(--bar-h); padding: 6px 14px;

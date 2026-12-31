@@ -18,7 +18,7 @@ const PRACTICE = [
 ];
 
 export function toolBody(ctx, { tool, category, related, content }) {
-  const { esc, icon, caseId, division, INTENTS, TOOLS } = ctx;
+  const { esc, icon, division, INTENTS, TOOLS } = ctx;
   const div = division(category);
   const inputs = tool.finds.map((id) => INTENTS.find((i) => i.id === id)).filter(Boolean);
   const inCat = TOOLS.filter((t) => t.category === tool.category);
@@ -63,29 +63,26 @@ export function toolBody(ctx, { tool, category, related, content }) {
           <a class="tp-more" href="{{root}}privacy/">How SOCkit handles data →</a>
         </section>`;
   const crumbs = `<nav class="crumbs" aria-label="Breadcrumb"><a href="{{root}}">SOCkit</a> / <a href="{{root}}#cat-${category.id}">${esc(category.name)}</a> / <span aria-current="page">${esc(tool.name)}</span></nav>`;
-  const pills = (start) => `${start ? `<a class="tp-pill primary" href="#workbench">Start using it ↓</a>
-            ` : ""}<button type="button" class="tp-pill" data-case-open>Open case notebook</button>
-            <a class="tp-pill" href="{{root}}#tools">All ${TOOLS.length} tools</a>`;
+  // One slim header bar for every tool, so the tool itself starts near the top of the screen.
+  const bar = `<header class="tp-bar surface-card">
+    <span class="tp-bar-ico">${icon(tool.slug, "ico mini")}</span>
+    <div class="tp-bar-text">
+      <h1>${esc(tool.name)}</h1>
+      <p class="tp-headline">${esc(tool.job)}</p>
+    </div>
+    <span class="stamp tp-stamp">Local only · nothing uploaded</span>
+    <div class="tp-actions">
+      <button type="button" class="tp-pill" data-drawer-open aria-controls="drawer">All ${TOOLS.length} tools</button>
+    </div>
+  </header>`;
 
-  if (tool.wide) return wideBody(ctx, { tool, content, crumbs, pills, cards: [aboutCard, relCard, moreCard, privacyCard, practiceCard, keysCard] });
+  if (tool.wide) return wideBody({ esc, tool, content, crumbs, bar, cards: [aboutCard, relCard, moreCard, privacyCard, practiceCard, keysCard] });
 
   return `<div class="wrap tool-page">
   ${crumbs}
   <div class="tp-grid">
     <div class="tp-main">
-      <header class="tp-top surface-card">
-        <div class="tp-banner" aria-hidden="true"><span class="tp-banner-code">DIV ${div} · ${caseId(tool)}</span></div>
-        <div class="tp-top-body">
-          <span class="tp-avatar">${icon(tool.slug)}</span>
-          <span class="stamp tp-stamp">Local only · nothing uploaded</span>
-          <h1>${esc(tool.name)}</h1>
-          <p class="tp-headline">${esc(tool.job)}</p>
-          <p class="file-meta">CASE ${caseId(tool)} <span>·</span> DIV ${div} <span>·</span> ${esc(category.name)}</p>
-          <div class="tp-actions">
-            ${pills(true)}
-          </div>
-        </div>
-      </header>
+      ${bar}
       <div class="tp-work" id="workbench">
 ${content}
       </div>
@@ -110,22 +107,12 @@ ${content}
 </div>`;
 }
 
-// Full-width "app" layout for tools flagged wide: true (e.g. the shift simulator): a compact one-row header so the
-// app starts high on the screen, the tool across the whole viewport, then the side cards as a grid below it.
-function wideBody({ esc, icon }, { tool, content, crumbs, pills, cards }) {
+// Full-width "app" layout for tools flagged wide: true (e.g. the shift simulator): the tool across the whole
+// viewport, then the side cards as a grid below it.
+function wideBody({ esc, tool, content, crumbs, bar, cards }) {
   return `<div class="wrap tool-page tool-wide">
   ${crumbs}
-  <header class="tp-bar surface-card">
-    <span class="tp-bar-ico">${icon(tool.slug, "ico mini")}</span>
-    <div class="tp-bar-text">
-      <h1>${esc(tool.name)}</h1>
-      <p class="tp-headline">${esc(tool.job)}</p>
-    </div>
-    <span class="stamp tp-stamp">Local only · nothing uploaded</span>
-    <div class="tp-actions">
-            ${pills(false)}
-    </div>
-  </header>
+  ${bar}
   <div class="tp-work" id="workbench">
 ${content}
   </div>

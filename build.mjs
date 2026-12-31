@@ -37,8 +37,7 @@ const caseId = (tool) => `SK-${String(ORDERED.indexOf(tool) + 1).padStart(2, "0"
 const division = (cat) => "ABCDEFGH"[CATEGORIES.indexOf(cat)];
 
 // Slide-out side index listing every tool; links keep {{root}} so page() can resolve them.
-const DRAWER = `<button class="side-tab" type="button" data-drawer-open aria-controls="drawer" aria-expanded="false"><span>▲ All tools</span></button>
-<div class="drawer-backdrop" data-drawer-close hidden></div>
+const DRAWER = `<div class="drawer-backdrop" data-drawer-close hidden></div>
 <aside class="drawer" id="drawer" aria-label="All tools" inert>
   <div class="drawer-head"><strong>Field index</strong><span>${TOOLS.length} tools</span><button type="button" class="small ghost" data-drawer-close aria-label="Close the tools panel">✕</button></div>
   <label class="visually-hidden" for="drawer-filter">Filter tools</label>

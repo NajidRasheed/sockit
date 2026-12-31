@@ -26,12 +26,8 @@
 .hm-triad .v-c { fill: var(--coral); } .hm-triad .v-i { fill: var(--lavender); } .hm-triad .v-a { fill: var(--sky); }
 
 /* ---------- left rail: analyst profile */
-.hm-profile { overflow: hidden; text-align: center; padding: 0 0 4px; }
-.hm-banner { display: flex; height: 58px; border-bottom: 1.5px solid var(--ink); }
-.hm-banner span { flex: 1; background-color: var(--c); background-image: repeating-linear-gradient(-45deg, rgb(255 255 255 / 22%) 0 6px, transparent 6px 14px); }
-.hm-avatar-lg { width: 72px; height: 72px; margin: -38px auto 8px; position: relative; box-shadow: 3px 3px 0 var(--lemon); }
-.hm-profile h2 { margin: 0; font-size: 1.1rem; color: var(--ink); }
-.hm-sub { margin: 2px 12px 12px; color: var(--muted); font-size: 0.8rem; }
+.hm-profile { overflow: hidden; padding: 12px 0 4px; }
+.hm-profile h2 { margin: 0 14px 8px; font-size: 1rem; color: var(--ink); }
 .hm-stats { list-style: none; margin: 0; padding: 6px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .hm-stat {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: auto; padding: 6px 14px;
@@ -174,7 +170,7 @@
 body:has(.hm) .site-footer { margin-top: 40px; }
 
 /* ---------- CRT: phosphor everything */
-:root[data-crt="on"] .hm-banner span, :root[data-crt="on"] .hm-mini-ico { background-image: none; }
+:root[data-crt="on"] .hm-mini-ico { background-image: none; }
 :root[data-crt="on"] .hm-mini-ico { color: var(--c); background-color: var(--c-soft); }
 
 /* ---------- responsive */
@@ -201,7 +197,7 @@ body:has(.hm) .site-footer { margin-top: 40px; }
 @media (max-width: 520px) {
   .hero.hm-hero { grid-template-columns: minmax(0, 1fr); padding: 16px; }
   .hm-hero-art { display: none; }
-  .hm-avatar:not(.hm-avatar-lg) { display: none; }
+  .hm-avatar { display: none; }
   .hm-sec-head { flex-wrap: wrap; }
   .hm-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -210,7 +206,12 @@ body:has(.hm) .site-footer { margin-top: 40px; }
 }
 
 /* ---------- left rail: shift checklist */
-.hm-check { padding: 14px 14px 12px; }
+.hm-check { padding: 12px 14px; }
+.hm-check summary { cursor: pointer; list-style: none; margin: 0; }
+.hm-check summary::-webkit-details-marker { display: none; }
+.hm-check summary .rail-title::before { content: "▸"; color: var(--muted); transition: transform 0.15s; }
+.hm-check[open] summary { margin-bottom: 8px; }
+.hm-check[open] summary .rail-title::before { transform: rotate(90deg); }
 .hm-check-n { font: 800 0.74rem var(--mono); color: var(--mint-accent); }
 .hm-meter { height: 6px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; margin-bottom: 8px; }
 .hm-meter span { display: block; height: 100%; width: 0; background-color: var(--mint); background-image: repeating-linear-gradient(-45deg, rgb(255 255 255 / 30%) 0 4px, transparent 4px 8px); transition: width 0.3s ease; }

@@ -97,10 +97,7 @@ export function homeBody({ TOOLS, CATEGORIES, INTENTS, categoryOf, icon, esc, ca
 
   <aside class="hm-left" aria-label="Your shift">
     <section class="surface-card hm-profile" aria-labelledby="hm-shift-h">
-      <div class="hm-banner" aria-hidden="true"><span class="c-coral"></span><span class="c-lavender"></span><span class="c-sky"></span><span class="c-mint"></span><span class="c-lemon"></span></div>
-      <span class="hm-avatar hm-avatar-lg" aria-hidden="true">${TRIAD}</span>
       <h2 id="hm-shift-h">Your shift</h2>
-      <p class="hm-sub">Browser-only · nothing uploaded</p>
       <ul class="hm-stats">
         <li><a class="hm-stat" href="#recent"><span>Tools opened</span><b id="stat-recent">0</b></a></li>
         <li><button type="button" class="hm-stat" data-case-open><span>In your case</span><b id="stat-case">0</b></button></li>
@@ -113,14 +110,14 @@ export function homeBody({ TOOLS, CATEGORIES, INTENTS, categoryOf, icon, esc, ca
       </div>
       <a class="hm-profile-foot" href="{{root}}privacy/"><span class="led" aria-hidden="true"></span>Storage stays in this browser</a>
     </section>
-    <section class="surface-card hm-check" aria-labelledby="hm-check-h">
-      <div class="hm-card-head"><h2 class="rail-title" id="hm-check-h">Shift checklist</h2><span class="hm-check-n" id="hm-check-n">0/${CHECKLIST.length}</span></div>
+    <details class="surface-card hm-check">
+      <summary class="hm-card-head"><h2 class="rail-title">Shift checklist</h2><span class="hm-check-n" id="hm-check-n">0/${CHECKLIST.length}</span></summary>
       <div class="hm-meter" aria-hidden="true"><span id="hm-check-bar"></span></div>
       <ul class="hm-check-list">
         ${CHECKLIST.map(([id, label, slug]) => `<li><input type="checkbox" id="chk-${id}" data-check="${id}"><label for="chk-${id}">${esc(label)}</label><a href="{{root}}tools/${slug}/" aria-label="Open the tool for: ${esc(label)}" title="Open the tool">→</a></li>`).join("")}
       </ul>
       <p class="hm-empty">Resets every UTC day.</p>
-    </section>
+    </details>
     <div class="rail-sticky hm-stack">
       <section class="surface-card hm-recent" id="recent" aria-labelledby="recent-h">
         <div class="hm-card-head"><h2 class="rail-title" id="recent-h">Recently opened</h2><button type="button" class="hm-link" id="recent-clear" hidden>Clear</button></div>

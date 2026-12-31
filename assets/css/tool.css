@@ -1,38 +1,14 @@
 /* tool page layout: main column + right rail (src/pages/tool.mjs). Everything is scoped to .tool-page because
    every stylesheet loads on every page. */
 
-.tool-page .crumbs { margin: 18px 0 12px; }
+.tool-page .crumbs { margin: 10px 0 8px; font-size: 0.82rem; }
 .tool-page .crumbs [aria-current] { color: var(--ink); }
 
 .tp-grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--rail-r); gap: var(--gap); align-items: start; }
 .tp-main { min-width: 0; }
 
-/* ---- top card: banner, overlapping avatar, name, headline, meta, actions */
-.tp-top { position: relative; overflow: hidden; margin-bottom: 16px; }
-.tp-banner {
-  position: relative; height: 104px; background-color: var(--c);
-  background-image:
-    repeating-linear-gradient(-45deg, rgb(255 255 255 / 24%) 0 10px, transparent 10px 24px),
-    linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: auto, 22px 22px, 22px 22px;
-  border-bottom: 1px solid var(--border);
-}
-.tp-banner-code {
-  position: absolute; right: 14px; top: 12px; font: 800 0.72rem var(--mono); letter-spacing: 0.16em;
-  color: #1d2b4f; background: rgb(255 255 255 / 70%); border-radius: 4px; padding: 2px 8px;
-}
-.tp-top-body { position: relative; display: flow-root; padding: 0 24px 20px; }
-.tp-avatar {
-  display: grid; place-items: center; width: 112px; height: 112px; margin-top: -60px; margin-bottom: 10px;
-  border-radius: 24px; border: 4px solid var(--surface); color: #1d2b4f; background-color: var(--c);
-  background-image: repeating-linear-gradient(-45deg, rgb(255 255 255 / 22%) 0 6px, transparent 6px 14px);
-  box-shadow: 0 0 0 1px var(--border), 5px 5px 0 var(--ink);
-}
-.tp-avatar .ico { width: 54px; height: 54px; }
-.tp-stamp { position: absolute; top: 16px; right: 24px; }
-.tp-top h1 { margin: 0 0 4px; color: var(--ink); font-size: clamp(1.55rem, 3vw, 2rem); line-height: 1.15; }
-.tp-headline { margin: 0 0 6px; font: 650 1.02rem/1.4 var(--mono); color: var(--c-ink); }
-.tp-top .file-meta { margin: 0 0 14px; color: var(--muted); }
+/* ---- header bar: .tp-bar, below, holds the name, headline, stamp and actions */
+.tp-headline { font: 650 1.02rem/1.4 var(--mono); color: var(--c-ink); }
 .tp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .tp-pill {
   display: inline-flex; align-items: center; height: 34px; padding: 0 16px; border-radius: 999px;
@@ -95,8 +71,6 @@
 }
 
 /* CRT: phosphor colours instead of the pastel fills */
-:root[data-crt="on"] .tp-banner-code { color: var(--bg); background: var(--c); }
-:root[data-crt="on"] .tp-avatar { color: var(--c); background-color: var(--bg); box-shadow: 0 0 0 1px var(--c); }
 :root[data-crt="on"] .tp-pill.primary { background: var(--c); color: var(--bg); border-color: var(--c); }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -113,32 +87,24 @@
 }
 @media (max-width: 760px) {
   .tp-rail-inner { grid-template-columns: minmax(0, 1fr); }
-  .tp-top-body { padding: 0 16px 16px; }
-  .tp-banner { height: 80px; }
-  .tp-avatar { width: 84px; height: 84px; margin-top: -44px; border-radius: 18px; }
-  .tp-avatar .ico { width: 40px; height: 40px; }
-  .tp-stamp { position: static; margin-bottom: 10px; transform: rotate(-2deg); }
   .tp-work .about-tool { padding: 14px 16px; }
 }
 
 @media print {
-  .tp-rail, .tp-actions, .tp-banner { display: none !important; }
+  .tp-rail, .tp-actions { display: none !important; }
   .tp-grid { display: block; }
-  .tp-avatar { margin-top: 0; box-shadow: none; }
 }
 
 /* ---- wide "app" layout (tools with wide: true in tools.js; wideBody() in src/pages/tool.mjs): no right rail, a
    compact one-row header, the tool across the full viewport width, then the side cards as a grid below it.
    --app-top is the sticky .site-header height: its .wrap is 56px tall (shell.css) + a 1px bottom border = 57px.
    Below 760px the header wraps (logo row + full-width search + 52px icon nav) to 155px, and is still sticky.
-   Above it sits the non-sticky .ops-strip (28px + 1px border = 29px, site.css), so before any scroll the content
-   starts at --app-chrome = strip + header (86px; 184px on mobile). Measured in Chrome at 1600/1000/375px.
+   Nothing sits above the header, so before any scroll the content starts at --app-top as well.
    Size app panes with e.g. height: calc(100vh - var(--app-top) - 24px). --app-pad is the side padding. */
 .tool-wide {
-  --app-top: 57px; --app-chrome: 86px; --app-pad: var(--page-pad);
+  --app-top: 57px; --app-pad: var(--page-pad);
   width: auto; max-width: none; margin-inline: 0; padding-inline: var(--app-pad);
 }
-.tool-wide .crumbs { margin: 10px 0 8px; font-size: 0.82rem; }
 .tp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 14px; margin-bottom: 12px; }
 .tp-bar-ico {
   flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px;
@@ -155,9 +121,14 @@
 .tp-below { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; align-items: start; margin-top: 20px; }
 :root[data-crt="on"] .tp-bar-ico { color: var(--c); background: var(--bg); }
 @media (max-width: 760px) {
-  .tool-wide { --app-top: 155px; --app-chrome: 184px; }
-  .tp-bar .tp-actions { margin-left: 0; }
-  .tp-bar .tp-stamp { transform: none; }
+  .tool-wide { --app-top: 155px; }
+  .tool-page .crumbs { display: none; }
+  .tp-bar { flex-wrap: nowrap; gap: 10px; padding: 8px 10px; margin-top: 10px; }
+  .tp-bar-text { flex: 1; display: block; }
+  .tp-bar h1 { font-size: 1.02rem; }
+  .tp-bar .tp-headline { font-size: 0.74rem; }
+  .tp-bar .tp-actions { flex: none; }
+  .tp-bar .tp-stamp { display: none; }
 }
 @media print {
   .tp-below, .tp-bar .tp-actions { display: none !important; }

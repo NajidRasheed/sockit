@@ -98,17 +98,16 @@ document.addEventListener("click", (e) => {
 function setupDrawer() {
   const drawer = document.getElementById("drawer");
   const backdrop = document.querySelector(".drawer-backdrop");
-  const tab = document.querySelector(".side-tab");
   const filter = document.getElementById("drawer-filter");
   if (!drawer) return;
   let opener = null;
 
   const open = (from) => {
-    opener = from ?? tab;
+    opener = from ?? null;
     drawer.inert = false;
     drawer.classList.add("open");
     backdrop.hidden = false;
-    tab?.setAttribute("aria-expanded", "true");
+    document.querySelectorAll("[data-drawer-open][aria-controls]").forEach((b) => b.setAttribute("aria-expanded", "true"));
     document.body.classList.add("drawer-open");
     filter?.focus({ preventScroll: true });
   };
@@ -117,7 +116,7 @@ function setupDrawer() {
     drawer.classList.remove("open");
     drawer.inert = true;
     backdrop.hidden = true;
-    tab?.setAttribute("aria-expanded", "false");
+    document.querySelectorAll("[data-drawer-open][aria-controls]").forEach((b) => b.setAttribute("aria-expanded", "false"));
     document.body.classList.remove("drawer-open");
     opener?.focus({ preventScroll: true });
   };
@@ -332,7 +331,7 @@ function setupTopNav(casePanel) {
   const key = location.pathname.replace(/\/$/, "") === new URL(root, location.href).pathname.replace(/\/$/, "") ? "home" : here;
   const current = document.querySelector(`.tn[data-tn="${key}"]`) ?? (location.pathname.includes("/tools/") ? document.querySelector('.tn[data-tn="tools"]') : null);
   current?.setAttribute("aria-current", "page");
-  document.querySelectorAll("[data-case-open]").forEach((b) => b.addEventListener("click", () => casePanel.open()));
+  document.querySelectorAll("[data-case-open]").forEach((b) => b.addEventListener("click", () => casePanel.toggle(b)));
   const badge = document.getElementById("tn-case-count");
   const sync = (items = caseItems()) => {
     if (!badge) return;
@@ -359,15 +358,6 @@ function setupBackKey() {
 
 // ---- Ops-floor touches. Everything here is decoration: it respects prefers-reduced-motion and never blocks a tool.
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-// UTC wall clock in the status strip, like the clocks on a SOC's wall.
-function setupClock() {
-  const el = document.getElementById("utc-clock");
-  if (!el) return;
-  const tick = () => { el.textContent = new Date().toISOString().slice(11, 19); };
-  tick();
-  setInterval(tick, 1000);
-}
 
 // Page titles "decrypt" from random glyphs into the real text once, on load. Screen readers get the real text.
 function decryptTitles() {
@@ -461,7 +451,6 @@ setupSearch();
 setupDrawer();
 setupBackKey();
 rememberTool();
-setupClock();
 decryptTitles();
 setupPointerFx();
 setupCrt();
